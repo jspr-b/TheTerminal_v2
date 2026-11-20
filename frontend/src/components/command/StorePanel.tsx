@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import type { CommandLocation, CommandView, StorePeriod, StoreSummary, TrackRecord } from "@/lib/api";
+import type { CommandLocation, CommandView, OverviewProduct, StorePeriod, StoreSummary, TrackRecord } from "@/lib/api";
 import { day } from "@/lib/format";
 import type { Attention } from "./attention";
 import CustomerPanel from "./CustomerPanel";
+import LocationPanel from "./LocationPanel";
+import type { PlacedCustomer } from "./GlobeMap";
 import type { CustomerCard } from "@/lib/api";
 
 export const STORE_W = 316;
@@ -142,6 +144,9 @@ export default function StorePanel({
   unplaced,
   bottom,
   customers = null,
+  products = [],
+  people = [],
+  position = null,
 }: {
   open: boolean;
   onClose: () => void;
@@ -153,6 +158,10 @@ export default function StorePanel({
   onLocation: (id: string | null) => void;
   unplaced: number;
   bottom: number;
+  /** For the location card: Kumo per product, customers on the map, and where the chosen location sits. */
+  products?: OverviewProduct[];
+  people?: PlacedCustomer[];
+  position?: [number, number] | null;
   /** A green dot is chosen: the panel shows its customers instead of the store. */
   customers?: { card: CustomerCard | null; loading: boolean; error: string | null; onBack: () => void; onOpen: (id: string) => void } | null;
 }) {
@@ -172,7 +181,7 @@ export default function StorePanel({
       {customers ? (
         <CustomerPanel card={customers.card} loading={customers.loading} error={customers.error} onBack={customers.onBack} onOpen={customers.onOpen} />
       ) : location ? (
-        <LocationView data={data} location={location} onBack={() => onLocation(null)} attention={attention} />
+        <LocationPanel data={data} location={location} position={position} products={products} attention={attention} track={track} people={people} onBack={() => onLocation(null)} />
       ) : (
         <>
           <h2 className="text-[15px] font-semibold">Your store</h2>
@@ -210,36 +219,5 @@ export default function StorePanel({
         </>
       )}
     </aside>
-  );
-}
-
-function LocationView({ data, location, onBack, attention }: { data: CommandView; location: CommandLocation; onBack: () => void; attention: Attention }) {
-  const items = data.products
-    .map((p) => ({ id: p.id, title: p.title, units: p.by_location.find((b) => b.location_id === location.id)?.units ?? 0 }))
-    .filter((p) => p.units !== 0)
-    .sort((a, b) => b.units - a.units);
-  return (
-    <>
-      <button type="button" onClick={onBack} className="mb-2 block text-xs text-accent">
-        ← Your store
-      </button>
-      <h2 className="pr-7 text-[15px] font-semibold">{location.name}</h2>
-      <div className="mb-3 text-[11px] text-muted">{[location.city, location.country].filter(Boolean).join(", ")}</div>
-      <div className="grid grid-cols-2 gap-3">
-        <Kpi value={location.units.toLocaleString()} label="units in stock" />
-        <Kpi value={location.products.toLocaleString()} label="products here" />
-      </div>
-      <div className="mb-1.5 mt-3.5 text-[10px] uppercase tracking-[.07em] text-muted">
-        Stock here <span className="source-chip">Shopify</span>
-      </div>
-      {items.map((p) => (
-        <Link key={p.id} href={`/products/${encodeURIComponent(p.id)}`} className="flex justify-between gap-3 border-b border-white/[0.05] py-1.5 text-xs hover:text-accent">
-          <span className="min-w-0 break-words">
-            {p.title}
-          </span>
-          <span className="font-mono">{p.units.toLocaleString()}</span>
-        </Link>
-      ))}
-    </>
   );
 }

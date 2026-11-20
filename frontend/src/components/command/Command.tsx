@@ -241,6 +241,9 @@ export default function Command() {
               customers={customerId ? { card, loading: card === null && !cardError, error: cardError, onBack: () => openCustomer(null), onOpen: (id) => openCustomer(id) } : null}
               unplaced={unplaced}
               bottom={insets.bottom}
+              products={products}
+              people={people}
+              position={placed.find((l) => l.id === selected)?.position ?? null}
             />
           )}
           {att && <AttentionStrip open={attnOpen} onClose={() => setAttnOpen(false)} a={att} onHover={onHover} />}

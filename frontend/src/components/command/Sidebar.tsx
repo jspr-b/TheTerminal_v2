@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 const NAV: { href: string; label: string }[] = [
-  { href: "/", label: "Command" },
+  { href: "/command", label: "Command" },
   { href: "/products", label: "Products" },
   { href: "/customers", label: "Customers" },
   { href: "/ads", label: "Ads" },
@@ -15,7 +15,7 @@ const NAV: { href: string; label: string }[] = [
 ];
 
 function isActive(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
+  if (href === "/command") return pathname === "/" || pathname.startsWith("/command");
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

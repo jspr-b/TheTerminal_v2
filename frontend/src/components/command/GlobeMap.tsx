@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MapGL, { Layer, Marker, Source, type CircleLayerSpecification, type MapMouseEvent, type MapRef, type ViewStateChangeEvent } from "react-map-gl/mapbox";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { MAPBOX_TOKEN, type CommandLocation, type CustomerDot } from "@/lib/api";
-import { landImage } from "./landImage";
+import { landImage, type View } from "./landImage";
 
 export interface PlacedLocation extends CommandLocation {
   position: [number, number];
@@ -54,9 +54,16 @@ const HOME_ZOOM = 2.7;
 const MIN_ZOOM = 0.9;   // zoom out far enough to see the whole globe
 const MAX_ZOOM = 15;  // street level: customer dots sit on their shipping address
 const IDLE_MS = 4000;   // after you let go, the globe waits this long before drifting back
-const SWAY_MAX_ZOOM = 4; // closer than this the map holds still: the sway is sized for the whole globe
+const SWAY_MAX_ZOOM = 4;
+/** Map layers shown only close up, with the zoom they appear at. */
+const CLOSE_UP: [string, number][] = [
+  ["road-simple", 10], ["bridge-case-simple", 10], ["bridge-simple", 10], ["tunnel-simple", 12],
+  ["road-pedestrian", 14], ["bridge-pedestrian", 14], ["road-path", 15], ["bridge-path", 15],
+  ["road-rail", 11], ["bridge-rail", 11], ["building", 14],
+  ["road-label-simple", 13], ["settlement-subdivision-label", 11], ["settlement-minor-label", 9], ["settlement-major-label", 8],
+]; // closer than this the map holds still: the sway is sized for the whole globe
 
-function NodeShape({ kind, size }: { kind: string; size: number }) {
+export function NodeShape({ kind, size }: { kind: string; size: number }) {
   const stroke = "#7c8cff";
   if (kind === "warehouse") {
     return (
@@ -112,8 +119,8 @@ export default function GlobeMap({
   const [zoom, setZoom] = useState(HOME_ZOOM);
   const motion = useRef({ t0: 0, lastTouch: 0, dragging: false, paused: false, hold: false, hovering: false, pointer: null as [number, number] | null, home: [0, 50] as [number, number] });
   motion.current.paused = paused;
-  // a customer is open: the map holds still on them
-  motion.current.hold = chosenPerson !== null;
+  // a customer or a location is open: the map holds still on it
+  motion.current.hold = chosenPerson !== null || selected !== null;
 
   // Same atmosphere and darkening as the first Terminal map.
   const handleLoad = useCallback(() => {
@@ -141,6 +148,35 @@ export default function GlobeMap({
       }
     }
     paint("country-label", "text-opacity", 0.25);
+    // Close up (customers at their address): streets, rail, buildings and names, so you can tell where you are.
+    // Hidden on the globe, so the overview stays clean. Rail is dashed and violet-grey, roads are plain lines.
+    for (const [id, minzoom] of CLOSE_UP) {
+      if (!map.getLayer(id)) continue;
+      map.setLayoutProperty(id, "visibility", "visible");
+      map.setLayerZoomRange(id, minzoom, 24);
+    }
+    for (const id of ["road-simple", "bridge-simple", "tunnel-simple", "road-pedestrian", "bridge-pedestrian"]) {
+      paint(id, "line-color", ["match", ["get", "class"], ["motorway", "trunk", "primary"], "#4a4f7d", ["secondary", "tertiary"], "#393d63", "#2c2f4d"]);
+      paint(id, "line-opacity", 1);
+    }
+    paint("bridge-case-simple", "line-color", "#080812");
+    for (const id of ["road-path", "bridge-path"]) {
+      paint(id, "line-color", "#2a2d48");
+      paint(id, "line-dasharray", [1, 1]);
+    }
+    for (const id of ["road-rail", "bridge-rail"]) {
+      paint(id, "line-color", "#6f6597");
+      paint(id, "line-width", ["interpolate", ["linear"], ["zoom"], 12, 0.8, 16, 1.6]);
+      paint(id, "line-dasharray", [3, 2]);
+    }
+    paint("building", "fill-color", "#181a30");
+    paint("building", "fill-outline-color", "#24274a");
+    paint("building", "fill-opacity", ["interpolate", ["linear"], ["zoom"], 14, 0, 15, 1]);
+    for (const id of ["road-label-simple", "settlement-subdivision-label", "settlement-minor-label", "settlement-major-label"]) {
+      paint(id, "text-color", id === "road-label-simple" ? "#8d8da6" : "#a9a9c2");
+      paint(id, "text-halo-color", "#080812");
+      paint(id, "text-halo-width", 1.2);
+    }
     if (process.env.NODE_ENV !== "production") (window as unknown as { __map?: unknown }).__map = map;   // dev checks only
     setReady(true);
   }, []);
@@ -240,6 +276,17 @@ export default function GlobeMap({
   // Heat and dots: one image on the globe surface, below the water, so the sea covers them (see landImage.ts).
   // Redrawn after each zoom (rounded) so it stays sharp; between redraws it scales with the map.
   const zoomKey = Math.round(zoom * 4) / 4;
+  // Zoomed in, the heat image covers only the screen (redrawn after each move), so it is never stretched.
+  const [view, setView] = useState<View | null>(null);
+  const trackView = useCallback(() => {
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    if (map.getZoom() <= SWAY_MAX_ZOOM + 0.5) return setView(null);
+    const b = map.getBounds();
+    if (!b) return;
+    const next = { west: b.getWest(), east: b.getEast(), north: b.getNorth(), south: b.getSouth() };
+    setView((prev) => (prev && Math.abs(prev.west - next.west) + Math.abs(prev.north - next.north) + Math.abs(prev.east - next.east) < 1e-6 ? prev : next));
+  }, []);
   const surface = useMemo(
     () =>
       ready
@@ -248,9 +295,10 @@ export default function GlobeMap({
             heat: heatmap && heatmap.points.length > 0 ? heatmap.points : null,
             ramp: heatmap?.ramp ?? null,
             dots: [],
+            view,
           })
         : null,
-    [ready, zoomKey, heatmap],
+    [ready, zoomKey, heatmap, view],
   );
   // Customers: one fixed green point each, the same size at every zoom, at their shipping address.
   const cityPaint = useMemo<CircleLayerSpecification["paint"]>(
@@ -274,7 +322,9 @@ export default function GlobeMap({
 
   const onMove = useCallback(
     (e: MapMouseEvent) => {
-      const all = hits(e);
+      // over a store or warehouse marker: its own label shows, not the customers underneath
+      const overMarker = (e.originalEvent?.target as Element | null)?.closest?.(".mapboxgl-marker");
+      const all = overMarker ? [] : hits(e);
       motion.current.hovering = all.length > 0;
       motion.current.pointer = [e.point.x, e.point.y];
       setTip(all.length ? { x: e.point.x, y: e.point.y, people: all } : null);
@@ -299,7 +349,10 @@ export default function GlobeMap({
         mapStyle="mapbox://styles/mapbox/dark-v11"
         projection="globe"
         onLoad={handleLoad}
-        onMoveEnd={placeLabels}
+        onMoveEnd={() => {
+          placeLabels();
+          trackView();
+        }}
         onClick={(e) => {
           const all = hits(e);
           setTip(null);
@@ -401,7 +454,7 @@ export default function GlobeMap({
       </MapGL>
       {tip && (
         <div className="pointer-events-none absolute z-[8] w-max max-w-[280px] whitespace-normal break-words rounded-[9px] border border-[#4ade80]/40 bg-[#0f0f1c]/96 px-2.5 py-1.5 text-xs" style={{ left: tip.x + 14, top: tip.y - 44 }}>
-          {tip.people.length === 1 ? (
+          {tip.people.length === 1 || tip.people.every((p) => p.dot.id === tip.people[0].dot.id) ? (
             <>
               <b className="font-semibold">Customer {tip.people[0].dot.code}</b>{" "}
               <span className="text-[11px] text-muted">
@@ -416,7 +469,7 @@ export default function GlobeMap({
             </>
           ) : (
             <>
-              <b className="font-semibold">{tip.people.length} customers</b> <span className="text-[11px] text-muted">· {tip.people[0].dot.city}</span>
+              <b className="font-semibold">{new Set(tip.people.map((p) => p.dot.id)).size} customers</b> <span className="text-[11px] text-muted">· {tip.people[0].dot.city}</span>
               <span className="source-chip">Shopify</span>
               <span className="block text-[11px] text-[#86efac]">Click to zoom in on them →</span>
             </>
