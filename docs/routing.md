@@ -1,7 +1,16 @@
-# Routing: Products world and product page
+# Routing: Command, Products world and product page
 
 Every state you can see has its own URL, so refresh, Back and shared links land in the same place.
 Mockups: `docs/mockups/products-world.html` (Products) and `docs/mockups/product-stage.html` (product page).
+
+## Command
+
+| URL | What you see |
+|---|---|
+| `/command` | The globe, Your store panel, attention strip |
+| `/` | Redirects to `/command` |
+
+- Clicking a customer dot or a location changes the right panel only; the URL stays `/command`.
 
 ## Products (one world)
 

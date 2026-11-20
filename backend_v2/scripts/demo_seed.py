@@ -3,7 +3,9 @@
 Prints a dev token for the demo user. The merchant is named "Demo store (made-up data)" so it can
 never be mistaken for a real store.
 """
+import json
 import os
+import pathlib
 import random
 import time
 import uuid
@@ -38,13 +40,23 @@ STREETS = {"NL": ["Lindenstraat", "Kastanjelaan", "Molenweg", "Havenkade", "Tulp
            "DK": ["Lindevej", "Skolegade"], "CZ": ["Lipová", "Školní"]}
 
 
+# Map positions for demo customers: neighbourhood points in each city, each checked against the map's water
+# (scripts/demo_points.json, [lng, lat]). Every address gets its own point, so customers spread over the city.
+POINTS = json.loads((pathlib.Path(__file__).with_name("demo_points.json")).read_text())
+_used: dict[str, int] = {}
+
+
 def address(city, rnd):
-    """A made-up street, postcode and map position close to the city centre."""
-    lat, lng, prefix, cc = CENTRES[city]
+    """A made-up street and postcode, at the city's next unused land point."""
+    _, _, prefix, cc = CENTRES[city]
+    pts = POINTS[city]
+    n = _used.get(city, 0)
+    _used[city] = n + 1
+    lng, lat = pts[n] if n < len(pts) else rnd.choice(pts)
     street = f"{rnd.choice(STREETS[cc])} {rnd.randint(1, 140)}" if cc in ("NL", "DE", "AT", "IT", "DK", "CZ") else f"{rnd.randint(1, 140)} {rnd.choice(STREETS[cc])}"
     zip_ = {"NL": lambda: f"{prefix}{rnd.randint(10, 99)} {rnd.choice('ABCDEFGHJK')}{rnd.choice('ABCDEFGHJK')}", "FR": lambda: f"{prefix}{rnd.randint(1, 20):02d}",
             "GB": lambda: f"{prefix} {rnd.randint(1, 9)}{rnd.choice('ABDEFGHJ')}{rnd.choice('ABDEFGHJ')}"}.get(cc, lambda: f"{prefix}{rnd.randint(10, 99)}")()
-    return {"ship_address1": street, "ship_zip": zip_, "ship_lat": round(lat + rnd.uniform(-.012, .012), 5), "ship_lng": round(lng + rnd.uniform(-.018, .018), 5)}
+    return {"ship_address1": street, "ship_zip": zip_, "ship_lat": lat, "ship_lng": lng}
 
 
 PRODUCTS = [("Linen Shirt", "Shirts", (96.4, 130, 163.2), ["S", "M", "L"]), ("Canvas Tote", "Bags", (110, 150, 189.6), ["One size"]),

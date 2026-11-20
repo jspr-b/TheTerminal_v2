@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Command · location card · mockup</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  Mockup: what clicking a store or warehouse on Command opens. Real demo-shop numbers (20 Nov 2026).
+  Top: general Shopify facts. Lower: more specific. Bottom: Kumo.
+  Kumo forecasts the whole shop per product, never per location (per-location sales are not imported),
+  so Kumo rows always say "whole shop". The per-location forecast is a dashed sample.
+-->
+<style>
+:root{--edge:#24243a;--text:#e7e7f0;--muted:#8d8da6;--dim:#6c6c86;--violet:#7c8cff;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#03030a;color:var(--text);font:13px/1.4 "IBM Plex Sans",Inter,system-ui,sans-serif}
+body{display:flex;gap:28px;padding:22px}
+.left{flex:1;min-width:0;border:1px solid var(--edge);border-radius:14px;background:radial-gradient(circle at 40% 45%,#0f0f1a 0 34%,#080812 35%);position:relative;overflow:hidden}
+.left .note{position:absolute;left:16px;top:14px;font-size:11px;color:var(--dim);max-width:460px}
+.tabs{position:absolute;left:16px;top:58px;display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:12px;color:var(--muted);background:#0c0c16;border:1px solid var(--edge);border-radius:8px;padding:4px 10px;cursor:pointer}
+.tabs button.on{color:var(--text);border-color:var(--violet)}
+aside{width:316px;flex:none;border:1px solid var(--edge);border-radius:13px;background:rgba(15,15,26,.92);padding:14px;overflow:auto;max-height:calc(100vh - 44px)}
+.back{font-size:12px;color:#aab3ff;margin-bottom:8px;display:block}
+.card{border:1px solid rgba(124,140,255,.45);border-radius:11px;background:#12142b;padding:12px}
+.hd{display:flex;gap:10px;align-items:flex-start}
+.shape{width:34px;height:34px;flex:none;display:grid;place-items:center;background:rgba(124,140,255,.16);border:1px solid rgba(124,140,255,.5)}
+.shape.store{border-radius:50%}.shape.warehouse{border-radius:8px}
+.shape i{width:12px;height:12px;background:var(--violet);display:block}.shape.store i{border-radius:50%}.shape.warehouse i{border-radius:3px}
+h2{margin:0;font-size:15px}.sub{font-size:11px;color:var(--muted)}
+.chip{display:inline-block;margin-left:5px;padding:0 5px;border:1px solid var(--edge);border-radius:4px;font-size:9.5px;color:var(--muted);font-weight:400;vertical-align:1px;text-transform:none;letter-spacing:0}
+.chip.k{border-color:rgba(124,140,255,.5);color:#c3c9ff}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:10px;background:rgba(124,140,255,.07);border-radius:9px;padding:8px}
+.kpi b{display:block;font-family:var(--mono);font-size:17px;font-weight:500;line-height:1.2}.kpi span{font-size:10.5px;color:var(--muted)}
+.tier{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.06)}
+.tier h4{margin:0 0 6px;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:500}
+.row{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:12px}
+.row>span:first-child{flex:1;min-width:0;color:var(--muted)}.row>span:last-child{flex:none;max-width:62%;text-align:right;overflow-wrap:anywhere}
+.mono{font-family:var(--mono)}
+.prod{padding:5px 0;font-size:12px;border-bottom:1px solid rgba(255,255,255,.04)}.prod:last-child{border-bottom:0}
+.prod .top{display:flex;justify-content:space-between;gap:8px}.prod .top b{font-weight:500}
+.prod .s{font-size:11px;color:var(--muted)}
+.bar{height:4px;border-radius:2px;background:#24264a;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--violet)}
+.why{font-size:10.5px;color:var(--dim);margin-top:4px;line-height:1.35}
+.flag{display:inline-block;font-size:10.5px;padding:0 6px;border-radius:5px;background:rgba(124,140,255,.16);color:#c3c9ff;white-space:nowrap}
+.sample{border:1px dashed rgba(255,255,255,.25);border-radius:9px;padding:7px 9px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 6px,transparent 6px 12px)}
+.stag{font-size:9.5px;padding:0 5px;border:1px dashed rgba(255,255,255,.35);border-radius:4px;color:#c9c9d8;text-transform:none;letter-spacing:0}
+.res{font-size:10.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="left">
+  <div class="note"><b style="color:var(--muted);font-weight:500">Mockup</b> · the right panel after clicking a store or warehouse on Command. Real demo-shop numbers. Top: general, from Shopify. Lower: more specific. Bottom: Kumo.</div>
+  <div class="tabs" id="tabs"></div>
+</div>
+<aside id="panel" aria-label="Location"></aside>
+<script>
+const D = {"Berlin store": {"kind": "store", "city": "Berlin", "country": "Germany", "units": 667, "products": 16, "share": 32, "zero": 0, "near_c": 17, "near_o": 54, "closest": 42, "prods": [{"t": "Knit Beanie", "here": 5, "all": 53, "f": [33, 47, 66], "res": "inside"}, {"t": "Canvas Tote", "here": 7, "all": 40, "f": [110, 150, 190], "res": "above"}, {"t": "Market Bag", "here": 23, "all": 86, "f": [30, 41, 58], "res": "inside"}, {"t": "Silk Tie", "here": 27, "all": 71, "f": [12, 18, 27], "res": "above"}, {"t": "Wool Scarf", "here": 29, "all": 71, "f": [30, 44, 61], "res": "above"}, {"t": "Poster Set", "here": 30, "all": 69, "f": [6, 10, 16], "res": "below"}, {"t": "Card Holder", "here": 34, "all": 71, "f": [38, 55, 77], "res": "inside"}, {"t": "Limited Print", "here": 39, "all": 85, "f": null, "res": null}, {"t": "Linen Shirt", "here": 42, "all": 179, "f": [96, 130, 163], "res": "inside"}, {"t": "Merino Crew", "here": 44, "all": 198, "f": [30, 44, 63], "res": "inside"}, {"t": "Cotton Tee", "here": 46, "all": 181, "f": [120, 158, 205], "res": "below"}, {"t": "Denim Jacket", "here": 59, "all": 210, "f": [22, 31, 45], "res": "inside"}, {"t": "Bucket Hat", "here": 65, "all": 146, "f": [19, 28, 40], "res": "inside"}, {"t": "Oxford Shirt", "here": 69, "all": 216, "f": [42, 60, 84], "res": "inside"}, {"t": "Rain Shell", "here": 70, "all": 222, "f": [14, 21, 31], "res": "inside"}, {"t": "Leather Belt", "here": 78, "all": 164, "f": [18, 25, 37], "res": "above"}]}, "Lyon warehouse": {"kind": "warehouse", "city": "Lyon", "country": "France", "units": 793, "products": 16, "share": 38, "zero": 0, "near_c": 7, "near_o": 17, "closest": 13, "prods": [{"t": "Wool Scarf", "here": 5, "all": 71, "f": [30, 44, 61], "res": "above"}, {"t": "Knit Beanie", "here": 15, "all": 53, "f": [33, 47, 66], "res": "inside"}, {"t": "Poster Set", "here": 27, "all": 69, "f": [6, 10, 16], "res": "below"}, {"t": "Silk Tie", "here": 27, "all": 71, "f": [12, 18, 27], "res": "above"}, {"t": "Card Holder", "here": 28, "all": 71, "f": [38, 55, 77], "res": "inside"}, {"t": "Canvas Tote", "here": 29, "all": 40, "f": [110, 150, 190], "res": "above"}, {"t": "Market Bag", "here": 30, "all": 86, "f": [30, 41, 58], "res": "inside"}, {"t": "Leather Belt", "here": 32, "all": 164, "f": [18, 25, 37], "res": "above"}, {"t": "Limited Print", "here": 38, "all": 85, "f": null, "res": null}, {"t": "Bucket Hat", "here": 42, "all": 146, "f": [19, 28, 40], "res": "inside"}, {"t": "Denim Jacket", "here": 77, "all": 210, "f": [22, 31, 45], "res": "inside"}, {"t": "Oxford Shirt", "here": 77, "all": 216, "f": [42, 60, 84], "res": "inside"}, {"t": "Cotton Tee", "here": 79, "all": 181, "f": [120, 158, 205], "res": "below"}, {"t": "Rain Shell", "here": 90, "all": 222, "f": [14, 21, 31], "res": "inside"}, {"t": "Merino Crew", "here": 95, "all": 198, "f": [30, 44, 63], "res": "inside"}, {"t": "Linen Shirt", "here": 102, "all": 179, "f": [96, 130, 163], "res": "inside"}]}, "Rotterdam warehouse": {"kind": "warehouse", "city": "Rotterdam", "country": "Netherlands", "units": 602, "products": 16, "share": 29, "zero": 0, "near_c": 18, "near_o": 55, "closest": 89, "prods": [{"t": "Canvas Tote", "here": 4, "all": 40, "f": [110, 150, 190], "res": "above"}, {"t": "Limited Print", "here": 8, "all": 85, "f": null, "res": null}, {"t": "Card Holder", "here": 9, "all": 71, "f": [38, 55, 77], "res": "inside"}, {"t": "Poster Set", "here": 12, "all": 69, "f": [6, 10, 16], "res": "below"}, {"t": "Silk Tie", "here": 17, "all": 71, "f": [12, 18, 27], "res": "above"}, {"t": "Knit Beanie", "here": 33, "all": 53, "f": [33, 47, 66], "res": "inside"}, {"t": "Market Bag", "here": 33, "all": 86, "f": [30, 41, 58], "res": "inside"}, {"t": "Linen Shirt", "here": 35, "all": 179, "f": [96, 130, 163], "res": "inside"}, {"t": "Wool Scarf", "here": 37, "all": 71, "f": [30, 44, 61], "res": "above"}, {"t": "Bucket Hat", "here": 39, "all": 146, "f": [19, 28, 40], "res": "inside"}, {"t": "Leather Belt", "here": 54, "all": 164, "f": [18, 25, 37], "res": "above"}, {"t": "Cotton Tee", "here": 56, "all": 181, "f": [120, 158, 205], "res": "below"}, {"t": "Merino Crew", "here": 59, "all": 198, "f": [30, 44, 63], "res": "inside"}, {"t": "Rain Shell", "here": 62, "all": 222, "f": [14, 21, 31], "res": "inside"}, {"t": "Oxford Shirt", "here": 70, "all": 216, "f": [42, 60, 84], "res": "inside"}, {"t": "Denim Jacket", "here": 74, "all": 210, "f": [22, 31, 45], "res": "inside"}]}};
+const fmt = n => n.toLocaleString("en-GB");
+const RES = { inside: "sold inside Kumo's range", above: "sold more than Kumo's range", below: "sold less than Kumo's range" };
+function render(name) {
+  const l = D[name], store = l.kind === "store";
+  const low = l.prods.slice(0, 5);
+  const fc = l.prods.filter(p => p.f);
+  const short = fc.filter(p => p.f[2] > p.all);
+  const busiest = [...fc].sort((a, b) => b.f[1] - a.f[1]).slice(0, 6);
+  const checked = l.prods.filter(p => p.res), inside = checked.filter(p => p.res === "inside").length;
+  document.getElementById("panel").innerHTML = `
+  <span class="back">← Your store</span>
+  <div class="card">
+    <div class="hd"><span class="shape ${l.kind}"><i></i></span>
+      <div><h2>${name}<span class="chip">Shopify</span></h2><div class="sub">${store ? "Store" : "Warehouse"} · ${l.city}, ${l.country}</div></div></div>
+    <div class="kpi">
+      <div><b>${fmt(l.units)}</b><span>units in stock here</span></div>
+      <div><b>${l.share}%</b><span>of all your stock</span></div>
+      <div><b>${l.products} of 16</b><span>products stocked here</span></div>
+      <div><b>${l.zero}</b><span>products at 0 here</span></div>
+    </div>
+
+    <div class="tier"><h4>Customers around it <span class="chip">Shopify</span></h4>
+      <div class="row"><span>Customers within 50 km, last 14 days</span><span class="mono">${l.near_c}</span></div>
+      <div class="row"><span>Their orders, last 14 days</span><span class="mono">${l.near_o}</span></div>
+      <div class="row"><span>Customers closer to ${store ? "this store" : "this warehouse"} than to any other location</span><span class="mono">${l.closest} of 144</span></div>
+      <div class="why">From the customers' shipping addresses. Shopify does not say which location shipped an order.</div>
+    </div>
+
+    <div class="tier"><h4>Lowest stock here <span class="chip">Shopify</span></h4>
+      ${low.map(p => `<div class="prod"><div class="top"><b>${p.t}</b><span class="mono">${p.here}</span></div>
+        <div class="s">${p.here} here of ${p.all} in all locations</div><div class="bar"><i style="width:${Math.round(p.here / p.all * 100)}%"></i></div></div>`).join("")}
+    </div>
+
+    <div class="tier"><h4>Kumo · next 14 days · whole shop <span class="chip k">Kumo</span></h4>
+      <div class="why" style="margin:0 0 6px">Kumo forecasts each product for the whole shop, not per location. Last run Thu 19 Nov.</div>
+      <div class="row"><span>Kumo expects more than your stock in all locations</span><span class="mono">${short.length} of ${fc.length}</span></div>
+      ${short.map(p => `<div class="prod"><div class="top"><b>${p.t}</b><span class="flag">up to ${p.f[2]}</span></div>
+        <div class="s">Kumo ${p.f[0]}–${p.f[2]} units · stock ${p.all} in all locations, ${p.here} here</div></div>`).join("")}
+      <div style="margin-top:8px;font-size:11px;color:var(--muted)">Busiest, per Kumo</div>
+      ${busiest.map(p => `<div class="prod"><div class="top"><b>${p.t}</b><span class="mono">${p.f[0]}–${p.f[2]}</span></div>
+        <div class="s">likely ${p.f[1]} · stock ${p.here} here, ${p.all} in all locations</div></div>`).join("")}
+    </div>
+
+    <div class="tier"><h4>Kumo's last check · 1–15 Nov <span class="chip k">Kumo</span></h4>
+      <div class="row"><span>Products that sold inside Kumo's range</span><span class="mono">${inside} of ${checked.length}</span></div>
+      ${checked.filter(p => p.res !== "inside").map(p => `<div class="row"><span>${p.t}</span><span class="res">${RES[p.res]}</span></div>`).join("")}
+    </div>
+
+    <div class="tier"><h4>Kumo, per location <span class="stag">sample</span></h4>
+      <div class="sample">
+        <div class="row"><span>Likely sales here, next 14 days</span><span class="mono">210–290</span></div>
+        <div class="row"><span>Products Kumo expects to run short here first</span><span>Canvas Tote · Knit Beanie</span></div>
+        <div class="why">Needs which location sold each order (Shopify fulfillments, one importer change through Nango) and a new Kumo question.</div>
+      </div>
+    </div>
+  </div>`;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.textContent === name));
+}
+const tabs = document.getElementById("tabs");
+for (const n of ["Berlin store", "Rotterdam warehouse", "Lyon warehouse"]) { const b = document.createElement("button"); b.textContent = n; b.onclick = () => render(n); tabs.append(b); }
+render("Berlin store");
+</script>
+</body>
+</html>
