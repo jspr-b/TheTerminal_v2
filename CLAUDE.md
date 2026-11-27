@@ -138,7 +138,8 @@ The map is the home screen and the heart of the product.
 - Progress: bright and dim halves, both split with turf from the same point.
 - Corridor detection is for icons only. It never splits lines.
 - Slider covers day 0-14 and must not fire a request per step.
-- Demand data and heatmaps stay at city or region level, with the small-number rule (5).
+- Demand data and order cities stay at city or region level, with the small-number rule (5).
+- No heatmaps on Command (removed by the owner, Nov 2026: they did not cover the full area when zoomed in).
 - Customer dots and cards may show the Shopify shipping address to the merchant (owner, 20 Nov 2026).
   Never names, emails or phones; addresses never go to NVIDIA or into logs.
 

@@ -16,6 +16,8 @@ fest_tracking: true
 
 ## Objective
 
+> **Dropped (owner, Nov 2026):** heatmaps are removed from Command; they did not cover the full area when zoomed in. Order cities stay as dots (`GET /orders/cities`).
+
 Heatmap filters on the Command globe, one at a time, each with its own colour and source chip.
 
 ## Requirements

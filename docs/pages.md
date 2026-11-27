@@ -13,8 +13,7 @@ Agreed list for mockups (KF0001 02_ux_mockups) and the build (11_ux_build). Merc
 - ✅ Warehouses and stores on the globe, coloured by sell-out risk
 - ✅ Day 0-14 slider: stock dropping day by day
 - ✅ Delivery lines to customer cities/regions only (no transfers, no supplier routes), coloured when a delay is likely
-- ✅ Heatmap filters: orders last 14 days (exact), returns likely, delivery delays likely, first-time buyers coming back
-- Demand heatmap: waits on the city-totals test, or shows one product at a time
+- Heatmaps: removed (owner, Nov 2026). They did not cover the full area when zoomed in. Order cities stay as dots.
 - ✅ Side panel: "could run out around day N" cards
 - + Ads: "selling out while ads still run" cards
 - Kumo Anomaly alerts (sales drop, refund spike, orders stopping): after the licence check

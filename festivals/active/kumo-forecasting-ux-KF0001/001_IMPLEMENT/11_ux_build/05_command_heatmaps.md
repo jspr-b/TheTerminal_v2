@@ -14,6 +14,8 @@ fest_tracking: true
 
 ## Objective
 
+> **Dropped (owner, Nov 2026):** heatmaps are removed from Command; they did not cover the full area when zoomed in. Order cities stay as dots (`GET /orders/cities`).
+
 Build the approved heatmap filters into GlobeMap.tsx.
 
 ## Requirements

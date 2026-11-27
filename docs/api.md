@@ -13,7 +13,7 @@ Every lookup by id also checks the merchant (404 when the id belongs to someone 
 | `GET /merchants/{m}/pages/{page}` | every page | `PageState` |
 | `GET /merchants/{m}/command` | Command, Products | `CommandView` (locations, stock, 14-day ranges) |
 | `GET /merchants/{m}/command/summary` | Command | `StoreSummary` ("Your store": exact Shopify numbers) |
-| `GET /merchants/{m}/heatmap/{layer}` | Command | `Heatmap`; layer = orders, demand, returns, delays, first_time |
+| `GET /merchants/{m}/orders/cities` | Command | `OrderCities` (exact orders per city, last 14 days; frames the globe) |
 | `GET /merchants/{m}/products/overview` | Products | `ProductsOverview` |
 | `GET /merchants/{m}/products/pairs` | Products, Product page | `ProductPairs` (basket galaxy) |
 | `GET /merchants/{m}/products/track-record` | Products | `TrackRecord` |
@@ -39,7 +39,7 @@ Every lookup by id also checks the merchant (404 when the id belongs to someone 
 ```ts
 type SectionState = "ready" | "not_connected" | "needs_gpu" | "blocked" | "not_built";
 interface Section {
-  key: string;            // e.g. "demand_14d", "heatmap_orders"
+  key: string;            // e.g. "demand_14d", "stock_map"
   idea: number | null;    // idea number in CLAUDE.md
   title: string;          // merchant-facing title
   shows: "exact" | "range" | "band" | "count" | "list" | "statement";
@@ -62,7 +62,7 @@ interface StoreSummary {
 }
 
 // Command green dots and customer cards. Exact Shopify order facts and shipping addresses, for the merchant only
-// (never sent to NVIDIA). Never names, emails or phones: code = short id. No small-number rule here (the heatmap keeps it).
+// (never sent to NVIDIA). Never names, emails or phones: code = short id. No small-number rule here (order cities keep it).
 interface CityProduct { product_id: string; title: string; units: number }
 interface CustomerAddress { street: string | null; street2: string | null; zip: string | null; city: string | null; country: string | null; orders: number; last_order: string }
 interface SameAddressAccount { id: string; code: string; orders: number; spent: number | null; last_order: string }  // another account, same street + postcode
@@ -84,9 +84,9 @@ interface CustomerDot {         // lat/lng from Shopify; null = place near the c
 }
 interface CustomerDots { days: number; dots: CustomerDot[] }
 
-interface HeatmapPoint { city: string; province: string | null; country: string | null; value: number }
-interface Heatmap { layer: string; section: Section; min_count: number; points: HeatmapPoint[] }
-// orders: value = orders in the last 14 days per city (exact). Cities under min_count are left out.
+interface OrderCity { city: string; province: string | null; country: string | null; orders: number }
+interface OrderCities { days: number; min_count: number; cities: OrderCity[] }
+// orders in the last 14 days per city (exact, cancelled left out). Cities under min_count are left out.
 
 interface ProductDetail {
   id: string; title: string; product_type: string | null; units: number;
