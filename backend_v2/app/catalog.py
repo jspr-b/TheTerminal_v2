@@ -52,11 +52,6 @@ FEATURES: tuple[Feature, ...] = (
     Feature("timeline", "command", "Stock over the next 14 days", S, "range", "relational", 1, math=True),
     Feature("sellout_map", "command", "Locations that could run out", S, "band", "relational", 3, math=True, built=True, blocked=NOT_PASSED),
     Feature("deliveries", "command", "Deliveries to customers", S, "band", "relational", 4),
-    Feature("heatmap_orders", "command", "Heatmap: orders, last 14 days", S, "exact", built=True),
-    Feature("heatmap_demand", "command", "Heatmap: demand, next 14 days", S, "range", "relational", 15, blocked=TOTALS_TEST),
-    Feature("heatmap_returns", "command", "Heatmap: returns likely", S, "band", "relational", 5),
-    Feature("heatmap_delays", "command", "Heatmap: delivery delays likely", S, "band", "relational", 4),
-    Feature("heatmap_first_time", "command", "Heatmap: first-time buyers coming back", S, "band", "relational", 10),
     Feature("sellout_while_ads", "command", "Selling out while ads still run", A, "statement", "relational", 35, math=True),
     Feature("anomaly_alerts", "command", "Sudden changes: sales drop, refund spike, orders stopping", S, "statement", "anomaly"),
     # Products: the table, then the product page.

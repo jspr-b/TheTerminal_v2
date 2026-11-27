@@ -108,7 +108,7 @@ def test_other_accounts_at_the_same_address(client, shops, db):  # noqa: F811
 
 
 def test_small_cities_show_their_customers_too(client, shops, db):  # noqa: F811
-    """The merchant sees addresses anyway, so the small-number rule stays on the heatmap only."""
+    """The merchant sees addresses anyway, so the small-number rule stays on order cities only."""
     a, _ = shops
     do_import(client, a, "a")
     clean(db, a)

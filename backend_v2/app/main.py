@@ -11,7 +11,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
-from .catalog import APP_NAMES, FEATURES, LIVE_STATUSES, PAGES, PROVIDER_APP, connected_apps, page_sections, section_state
+from .catalog import APP_NAMES, LIVE_STATUSES, PAGES, PROVIDER_APP, connected_apps, page_sections
 from .config import Settings, get_settings
 from .forecast import Forecaster, run_demand_forecast
 from .gpu import GpuWorker, GpuWorkerClient, run_anomalies, run_store_totals
@@ -20,7 +20,7 @@ from .kumo import KumoClient
 from .kumo_local import LocalKumo
 from .nango import NangoClient, RecordSource
 from .ontology import MIN_SHARED_ORDERS, PAIR_DAYS, OntologyService
-from .schemas import CommandOut, Connections, CustomerRegions, ForecastStarted, Health, ImportJobOut, ImportStarted, LocationOut, Heatmap, PageState, ProductDetail, ProductOut, ProductPairs, ProductsOverview, StoreSummary, TrackRecord, CityCustomers, CustomerDots, CustomerCard
+from .schemas import CommandOut, Connections, CustomerRegions, ForecastStarted, Health, ImportJobOut, ImportStarted, LocationOut, OrderCities, PageState, ProductDetail, ProductOut, ProductPairs, ProductsOverview, StoreSummary, TrackRecord, CityCustomers, CustomerDots, CustomerCard
 
 logging.basicConfig(level=logging.INFO)
 bearer = HTTPBearer(auto_error=False)
@@ -149,19 +149,14 @@ async def page_state(page: str, merchant: Merchant, svc: Service, settings: Sett
 
 
 MIN_COUNT = 5  # small-number rule: a city with fewer orders or customers than this is never shown
-HEATMAP_DAYS = 14
-HEATMAP_LAYERS = {"orders", "demand", "returns", "delays", "first_time"}
+RECENT_DAYS = 14
 
 
-@app.get("/merchants/{merchant_id}/heatmap/{layer}", response_model=Heatmap)
-async def heatmap(layer: str, merchant: Merchant, svc: Service, settings: SettingsDep) -> dict:
-    """City-level points for one heatmap layer. A layer that is not ready draws nothing."""
-    if layer not in HEATMAP_LAYERS:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Unknown layer")
-    feature = next(f for f in FEATURES if f.key == f"heatmap_{layer}")
-    section = section_state(feature, set(await merchant_apps(merchant, svc)), gpu_ready=bool(settings.kumo_gpu_url))
-    points = await svc.orders_per_city(merchant, HEATMAP_DAYS, MIN_COUNT) if section["state"] == "ready" and layer == "orders" else []
-    return {"layer": layer, "section": section, "min_count": MIN_COUNT, "points": points}
+@app.get("/merchants/{merchant_id}/orders/cities", response_model=OrderCities)
+async def order_cities(merchant: Merchant, svc: Service) -> dict:
+    """Exact orders per ship city, last 14 days, cities under the small-number rule left out. Frames the Command globe."""
+    rows = await svc.orders_per_city(merchant, RECENT_DAYS, MIN_COUNT)
+    return {"days": RECENT_DAYS, "min_count": MIN_COUNT, "cities": [{**r, "orders": int(r["value"])} for r in rows]}
 
 
 @app.get("/merchants/{merchant_id}/products/overview", response_model=ProductsOverview)
@@ -195,13 +190,13 @@ async def product_detail(product_id: UUID, merchant: Merchant, svc: Service) -> 
 @app.get("/merchants/{merchant_id}/customers/dots", response_model=CustomerDots)
 async def customer_dots(merchant: Merchant, svc: Service) -> dict:
     """Command: one green dot per customer per shipping address, last 14 days. Merchant only, never sent to NVIDIA."""
-    return {"days": HEATMAP_DAYS, "dots": await svc.customer_dots(merchant, HEATMAP_DAYS)}
+    return {"days": RECENT_DAYS, "dots": await svc.customer_dots(merchant, RECENT_DAYS)}
 
 
 @app.get("/merchants/{merchant_id}/customers/city", response_model=CityCustomers)
 async def customers_in_city(merchant: Merchant, svc: Service, city: str, country: str | None = None) -> dict:
     """A city's last 14 days and a card per customer: order facts and shipping addresses; no names, emails or phones."""
-    return await svc.customers_in_city(merchant, city, country, HEATMAP_DAYS)
+    return await svc.customers_in_city(merchant, city, country, RECENT_DAYS)
 
 
 @app.get("/merchants/{merchant_id}/customers/regions", response_model=CustomerRegions)

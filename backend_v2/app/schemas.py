@@ -199,18 +199,17 @@ class PageState(BaseModel):
     sections: list[Section]
 
 
-class HeatmapPoint(BaseModel):
+class OrderCity(BaseModel):
     city: str
     province: str | None
     country: str | None
-    value: float
+    orders: int
 
 
-class Heatmap(BaseModel):
-    layer: str
-    section: Section
-    min_count: int
-    points: list[HeatmapPoint]
+class OrderCities(BaseModel):
+    days: int
+    min_count: int  # cities with fewer orders are left out (small-number rule)
+    cities: list[OrderCity]
 
 
 class ProductLocationStock(BaseModel):

@@ -84,4 +84,4 @@ def test_section_carries_what_the_page_needs_to_draw_it():
     s = section_state(by_key("demand_14d"), connected={"shopify"}, gpu_ready=False)
     assert {"key", "idea", "title", "shows", "source", "model", "needs", "state", "message"} <= set(s)
     assert s["source"] == "kumo" and s["model"] == "relational"
-    assert section_state(by_key("heatmap_orders"), connected={"shopify"}, gpu_ready=False)["source"] == "shopify"
+    assert section_state(by_key("stock_map"), connected={"shopify"}, gpu_ready=False)["source"] == "shopify"

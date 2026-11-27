@@ -1,4 +1,4 @@
-"""Page routes: section states per page, heatmap, product page, customer regions, connections, GPU runs."""
+"""Page routes: section states per page, order cities, product page, customer regions, connections, GPU runs."""
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -78,7 +78,7 @@ def test_page_state_uses_only_own_connections(client, shops, db):  # noqa: F811
     assert page(client, b, "ads").json()["connected"] == ["ads"]
 
 
-# Heatmap
+# Order cities
 
 def add_orders(db, shop, city, n, days_ago=1, cancelled=False, country="Netherlands"):  # noqa: F811
     when = datetime.now(timezone.utc) - timedelta(days=days_ago)
@@ -88,57 +88,49 @@ def add_orders(db, shop, city, n, days_ago=1, cancelled=False, country="Netherla
                    (shop.merchant, f"o-{uuid.uuid4()}", when, city, country, when if cancelled else None))
 
 
-def heatmap(client, shop, layer):  # noqa: F811
-    return client.get(f"/merchants/{shop.merchant}/heatmap/{layer}", headers=auth(shop.user))
+def order_cities(client, shop):  # noqa: F811
+    return client.get(f"/merchants/{shop.merchant}/orders/cities", headers=auth(shop.user))
 
 
-def test_orders_heatmap_counts_recent_orders_per_city(client, shops, db):  # noqa: F811
+def test_order_cities_count_recent_orders_per_city(client, shops, db):  # noqa: F811
     a, _ = shops
     do_import(client, a, "a")
     add_orders(db, a, "Amsterdam", 7)
     add_orders(db, a, "Rotterdam", 5)
-    body = heatmap(client, a, "orders").json()
-    assert body["section"]["state"] == "ready" and body["min_count"] == 5
-    assert {(p["city"], p["value"]) for p in body["points"]} == {("Amsterdam", 7), ("Rotterdam", 5)}
+    body = order_cities(client, a).json()
+    assert body["days"] == 14 and body["min_count"] == 5
+    assert {(p["city"], p["orders"]) for p in body["cities"]} == {("Amsterdam", 7), ("Rotterdam", 5)}
 
 
-def test_orders_heatmap_leaves_out_small_cities(client, shops, db):  # noqa: F811
+def test_order_cities_leave_out_small_cities(client, shops, db):  # noqa: F811
     a, _ = shops
     do_import(client, a, "a")
     add_orders(db, a, "Amsterdam", 6)
     add_orders(db, a, "Tiny Town", 4)
-    assert [p["city"] for p in heatmap(client, a, "orders").json()["points"]] == ["Amsterdam"]
+    assert [p["city"] for p in order_cities(client, a).json()["cities"]] == ["Amsterdam"]
 
 
-def test_orders_heatmap_skips_old_and_cancelled_orders(client, shops, db):  # noqa: F811
+def test_order_cities_skip_old_and_cancelled_orders(client, shops, db):  # noqa: F811
     a, _ = shops
     do_import(client, a, "a")
     add_orders(db, a, "Amsterdam", 5)
     add_orders(db, a, "Amsterdam", 3, days_ago=20)
     add_orders(db, a, "Amsterdam", 3, cancelled=True)
-    assert [p["value"] for p in heatmap(client, a, "orders").json()["points"]] == [5]
+    assert [p["orders"] for p in order_cities(client, a).json()["cities"]] == [5]
 
 
-def test_orders_heatmap_counts_only_own_orders(client, shops, db):  # noqa: F811
+def test_order_cities_count_only_own_orders(client, shops, db):  # noqa: F811
     a, b = shops
     do_import(client, a, "a")
     add_orders(db, a, "Amsterdam", 5)
     add_orders(db, b, "Amsterdam", 9)
     add_orders(db, b, "Berlin", 9)
-    assert [(p["city"], p["value"]) for p in heatmap(client, a, "orders").json()["points"]] == [("Amsterdam", 5)]
+    assert [(p["city"], p["orders"]) for p in order_cities(client, a).json()["cities"]] == [("Amsterdam", 5)]
 
 
-def test_unbuilt_heatmap_layer_draws_nothing(client, shops, db):  # noqa: F811
+def test_heatmaps_are_gone(client, shops):  # noqa: F811
     a, _ = shops
-    do_import(client, a, "a")
-    add_orders(db, a, "Amsterdam", 9)
-    body = heatmap(client, a, "returns").json()
-    assert body["section"]["state"] == "not_built" and body["points"] == []
-
-
-def test_unknown_heatmap_layer_is_404(client, shops):  # noqa: F811
-    a, _ = shops
-    assert heatmap(client, a, "salaries").status_code == 404
+    assert client.get(f"/merchants/{a.merchant}/heatmap/orders", headers=auth(a.user)).status_code == 404
 
 
 # Product page
