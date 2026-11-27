@@ -7,7 +7,7 @@ import {
   getCustomer,
   getCustomerDots,
   getCommand,
-  getHeatmap,
+  getOrderCities,
   getProductsOverview,
   getStoreSummary,
   getTrackRecord,
@@ -15,8 +15,7 @@ import {
   type CustomerDot,
   type CommandLocation,
   type CommandView,
-  type HeatmapLayer,
-  type HeatmapPoint,
+  type OrderCityPoint,
   type OverviewProduct,
   type StoreSummary,
   type TrackRecord,
@@ -24,8 +23,7 @@ import {
 import { cached, cachedLoad } from "@/components/shared/Load";
 import AttentionStrip, { ATTN_H } from "./AttentionStrip";
 import { attention, type AttentionItem } from "./attention";
-import GlobeMap, { type PlacedCustomer, type FocusProduct, type HeatmapData, type OrderCity, type PlacedLocation } from "./GlobeMap";
-import LayerMenu, { HEAT_LAYERS, LayerLegend, type HeatView } from "./HeatmapPanel";
+import GlobeMap, { type PlacedCustomer, type FocusProduct, type OrderCity, type PlacedLocation } from "./GlobeMap";
 import Sidebar from "./Sidebar";
 import StorePanel, { STORE_W } from "./StorePanel";
 
@@ -33,7 +31,7 @@ function addressOf(l: CommandLocation): string | null {
   return l.city ? [l.city, l.province, l.country].filter(Boolean).join(", ") : null;
 }
 
-function cityOf(p: HeatmapPoint): string {
+function cityOf(p: OrderCityPoint): string {
   return [p.city, p.province, p.country].filter(Boolean).join(", ");
 }
 
@@ -136,59 +134,16 @@ export default function Command() {
       })
       .catch(() => undefined);
     // Order cities (exact, only cities with enough orders): they frame the globe's home view.
-    cachedLoad(`heatmap:orders:${DEV_MERCHANT}`, () => getHeatmap(DEV_MERCHANT, "orders"))
+    cachedLoad(`order-cities:${DEV_MERCHANT}`, () => getOrderCities(DEV_MERCHANT))
       .then(async (h) => {
-        if (h.section.state !== "ready") return;
-        const pts = h.points.filter((p) => p.value > 0);
+        const pts = h.cities.filter((p) => p.orders > 0);
         const pos = await mapLimit(pts, 6, (p) => geocodeCity(cityOf(p)));
-        if (live) setCities(pts.flatMap((p, i) => (pos[i] ? [{ name: p.city, country: p.country, position: pos[i] as [number, number], orders: p.value }] : [])));
+        if (live) setCities(pts.flatMap((p, i) => (pos[i] ? [{ name: p.city, country: p.country, position: pos[i] as [number, number], orders: p.orders }] : [])));
       })
       .catch(() => undefined);
     return () => {
       live = false;
     };
-  }, []);
-
-  // Heatmap layer: one request per choice, then city-level geocoding (cached).
-  const [heatLayer, setHeatLayer] = useState<HeatmapLayer | null>(null);
-  const [heatView, setHeatView] = useState<HeatView | null>(null);
-  const [heatData, setHeatData] = useState<HeatmapData | null>(null);
-  const [heatLoading, setHeatLoading] = useState(false);
-  const [heatError, setHeatError] = useState<string | null>(null);
-  const heatRequest = useRef(0);
-
-  const chooseLayer = useCallback(async (layer: HeatmapLayer | null) => {
-    const ticket = ++heatRequest.current;
-    setHeatLayer(layer);
-    setHeatData(null);
-    setHeatError(null);
-    if (layer === null) {
-      setHeatLoading(false);
-      return;
-    }
-    setHeatLoading(true);
-    try {
-      const heatmap = await getHeatmap(DEV_MERCHANT, layer);
-      if (ticket !== heatRequest.current) return;
-      if (heatmap.section.state !== "ready") {
-        setHeatView({ layer, heatmap, unplaced: 0 });
-        return;
-      }
-      const points = heatmap.points.filter((p) => p.value > 0);
-      const positions = await mapLimit(points, 6, (p) => geocodeCity(cityOf(p)));
-      if (ticket !== heatRequest.current) return;
-      const max = Math.max(0, ...points.map((p) => p.value));
-      const placedPoints = points.flatMap((p, i) => {
-        const position = positions[i];
-        return position && max > 0 ? [{ position, weight: p.value / max }] : [];
-      });
-      setHeatView({ layer, heatmap, unplaced: points.length - placedPoints.length });
-      setHeatData({ points: placedPoints, ramp: HEAT_LAYERS[layer].ramp });
-    } catch (e) {
-      if (ticket === heatRequest.current) setHeatError(e instanceof Error ? e.message : "Could not load.");
-    } finally {
-      if (ticket === heatRequest.current) setHeatLoading(false);
-    }
   }, []);
 
   const location = useMemo(() => data?.locations.find((l) => l.id === selected) ?? null, [data, selected]);
@@ -204,11 +159,8 @@ export default function Command() {
       <main className="flex min-w-0 flex-1 flex-col">
         <div className="flex h-11 flex-none items-center gap-2 border-b border-edge px-4 text-muted">
           <span>Command</span>
-          {heatLayer && <span>/ {HEAT_LAYERS[heatLayer].label}</span>}
           {customerId && <span className="text-[#86efac]">/ Customer {card?.code ?? person?.dot.code ?? ""}</span>}
           {location && <span className="text-[#e7e7f0]">/ {location.name}</span>}
-          <span className="flex-1" />
-          <LayerMenu active={heatLayer} onChange={(l) => void chooseLayer(l)} view={heatView} loading={heatLoading} error={heatError} />
         </div>
         <div className="relative min-h-0 flex-1 overflow-hidden">
           <GlobeMap
@@ -218,7 +170,6 @@ export default function Command() {
               setSelected(id);
               if (id) openCustomer(null);
             }}
-            heatmap={heatData}
             cities={cities}
             focus={focus}
             people={people}
@@ -226,7 +177,6 @@ export default function Command() {
             onPerson={(p) => openCustomer(p.dot.id, p)}
             insets={insets}
           />
-          <LayerLegend active={heatLayer} view={heatView} bottom={insets.bottom} />
           {error && <div className="glass absolute left-14 top-3 z-10 rounded-lg px-3 py-2 text-red-300">{error}</div>}
           {data && att && (
             <StorePanel

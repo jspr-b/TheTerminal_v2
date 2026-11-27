@@ -67,23 +67,20 @@ export interface PageState {
   sections: Section[];
 }
 
-// ---- Heatmaps ----
+// ---- Order cities (exact Shopify; frames the Command globe) ----
 
-export type HeatmapLayer = "orders" | "demand" | "returns" | "delays" | "first_time";
-
-export interface HeatmapPoint {
+export interface OrderCityPoint {
   city: string;
   province: string | null;
   country: string | null;
-  value: number;
+  orders: number;
 }
 
-export interface Heatmap {
-  layer: string;
-  section: Section;
-  /** Cities under this count are left out. */
+export interface OrderCities {
+  days: number;
+  /** Cities with fewer orders than this are left out (small-number rule). */
   min_count: number;
-  points: HeatmapPoint[];
+  cities: OrderCityPoint[];
 }
 
 // ---- Product page ----
@@ -402,8 +399,8 @@ export function getPageState(merchantId: string, page: PageName): Promise<PageSt
   return get<PageState>(`/merchants/${enc(merchantId)}/pages/${page}`);
 }
 
-export function getHeatmap(merchantId: string, layer: HeatmapLayer): Promise<Heatmap> {
-  return get<Heatmap>(`/merchants/${enc(merchantId)}/heatmap/${layer}`);
+export function getOrderCities(merchantId: string): Promise<OrderCities> {
+  return get<OrderCities>(`/merchants/${enc(merchantId)}/orders/cities`);
 }
 
 export function getProductsOverview(merchantId: string): Promise<ProductsOverview> {

@@ -170,7 +170,7 @@ export default function StorePanel({
     <aside
       aria-label={customers ? "Customer" : location ? location.name : "Your store"}
       inert={!open || undefined}
-      className={`absolute right-3 top-3 z-[6] overflow-auto rounded-xl border border-edge bg-[#0c0c18]/92 p-3.5 backdrop-blur transition-[transform,opacity,bottom] duration-[450ms] [transition-timing-function:cubic-bezier(.2,.8,.2,1)] ${
+      className={`panel-scroll absolute right-3 top-3 z-[6] overflow-auto rounded-xl border border-edge bg-[#0c0c18]/92 p-3.5 backdrop-blur transition-[transform,opacity,bottom] duration-[450ms] [transition-timing-function:cubic-bezier(.2,.8,.2,1)] ${
         open ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-[calc(100%+24px)] opacity-0"
       }`}
       style={{ width: STORE_W, bottom: bottom + 12 }}

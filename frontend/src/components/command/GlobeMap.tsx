@@ -4,16 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MapGL, { Layer, Marker, Source, type CircleLayerSpecification, type MapMouseEvent, type MapRef, type ViewStateChangeEvent } from "react-map-gl/mapbox";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { MAPBOX_TOKEN, type CommandLocation, type CustomerDot } from "@/lib/api";
-import { landImage, type View } from "./landImage";
 
 export interface PlacedLocation extends CommandLocation {
   position: [number, number];
-}
-
-/** City-level heat: one point per city, weight 0-1. Ramp runs from transparent to the hottest colour. */
-export interface HeatmapData {
-  points: { position: [number, number]; weight: number }[];
-  ramp: [string, string, string, string];
 }
 
 /** One customer at one Shopify shipping address. `exact` false: Shopify gave no map position, so it sits near the city centre. */
@@ -63,8 +56,11 @@ const CLOSE_UP: [string, number][] = [
   ["road-label-simple", 13], ["settlement-subdivision-label", 11], ["settlement-minor-label", 9], ["settlement-major-label", 8],
 ]; // closer than this the map holds still: the sway is sized for the whole globe
 
+/** Store and warehouse colours: the same on the map and in their card. */
+export const KIND_COLOR: Record<string, string> = { store: "#d17bff", warehouse: "#5aa9ff" };
+
 export function NodeShape({ kind, size }: { kind: string; size: number }) {
-  const stroke = "#7c8cff";
+  const stroke = KIND_COLOR[kind] ?? "#7c8cff";
   if (kind === "warehouse") {
     return (
       <svg width={size} height={size} viewBox="0 0 24 24">
@@ -89,7 +85,6 @@ export default function GlobeMap({
   locations,
   selected,
   onSelect,
-  heatmap = null,
   cities = [],
   focus = null,
   people = [],
@@ -100,7 +95,6 @@ export default function GlobeMap({
   locations: PlacedLocation[];
   selected: string | null;
   onSelect: (id: string | null) => void;
-  heatmap?: HeatmapData | null;
   cities?: OrderCity[];
   focus?: FocusProduct | null;
   /** One green dot per customer per shipping address. */
@@ -116,7 +110,6 @@ export default function GlobeMap({
   const [paused, setPaused] = useState(false);
   const [tip, setTip] = useState<{ x: number; y: number; people: PlacedCustomer[] } | null>(null);
   const [sides, setSides] = useState<Record<string, Side>>({});
-  const [zoom, setZoom] = useState(HOME_ZOOM);
   const motion = useRef({ t0: 0, lastTouch: 0, dragging: false, paused: false, hold: false, hovering: false, pointer: null as [number, number] | null, home: [0, 50] as [number, number] });
   motion.current.paused = paused;
   // a customer or a location is open: the map holds still on it
@@ -273,33 +266,6 @@ export default function GlobeMap({
     if (ready) placeLabels();
   }, [ready, placeLabels]);
   const peopleData = useMemo(() => points(people.map((p, i) => ({ position: p.position, props: { i } }))), [people]);
-  // Heat and dots: one image on the globe surface, below the water, so the sea covers them (see landImage.ts).
-  // Redrawn after each zoom (rounded) so it stays sharp; between redraws it scales with the map.
-  const zoomKey = Math.round(zoom * 4) / 4;
-  // Zoomed in, the heat image covers only the screen (redrawn after each move), so it is never stretched.
-  const [view, setView] = useState<View | null>(null);
-  const trackView = useCallback(() => {
-    const map = mapRef.current?.getMap();
-    if (!map) return;
-    if (map.getZoom() <= SWAY_MAX_ZOOM + 0.5) return setView(null);
-    const b = map.getBounds();
-    if (!b) return;
-    const next = { west: b.getWest(), east: b.getEast(), north: b.getNorth(), south: b.getSouth() };
-    setView((prev) => (prev && Math.abs(prev.west - next.west) + Math.abs(prev.north - next.north) + Math.abs(prev.east - next.east) < 1e-6 ? prev : next));
-  }, []);
-  const surface = useMemo(
-    () =>
-      ready
-        ? landImage({
-            zoom: zoomKey,
-            heat: heatmap && heatmap.points.length > 0 ? heatmap.points : null,
-            ramp: heatmap?.ramp ?? null,
-            dots: [],
-            view,
-          })
-        : null,
-    [ready, zoomKey, heatmap, view],
-  );
   // Customers: one fixed green point each, the same size at every zoom, at their shipping address.
   const cityPaint = useMemo<CircleLayerSpecification["paint"]>(
     () => ({ "circle-radius": 3.5, "circle-color": "#4ade80", "circle-stroke-width": 1, "circle-stroke-color": "#0b2a18", "circle-pitch-alignment": "viewport", "circle-opacity": 0.95 }),
@@ -318,7 +284,6 @@ export default function GlobeMap({
       }),
     [people],
   );
-  const below = ready && mapRef.current?.getMap()?.getLayer("water") ? "water" : undefined;
 
   const onMove = useCallback(
     (e: MapMouseEvent) => {
@@ -349,10 +314,7 @@ export default function GlobeMap({
         mapStyle="mapbox://styles/mapbox/dark-v11"
         projection="globe"
         onLoad={handleLoad}
-        onMoveEnd={() => {
-          placeLabels();
-          trackView();
-        }}
+        onMoveEnd={placeLabels}
         onClick={(e) => {
           const all = hits(e);
           setTip(null);
@@ -384,7 +346,6 @@ export default function GlobeMap({
         onZoomStart={touch}
         onZoomEnd={(e) => {
           touch(e);
-          setZoom(e.viewState.zoom);
         }}
         onMouseMove={onMove}
         onMouseLeave={() => {
@@ -399,11 +360,6 @@ export default function GlobeMap({
         maxPitch={0}
         minPitch={0}
       >
-        {surface && (
-          <Source id="land-surface" type="image" url={surface.url} coordinates={surface.coordinates}>
-            <Layer id="land-surface" type="raster" paint={{ "raster-opacity": 1, "raster-fade-duration": 0, "raster-resampling": "linear" }} beforeId={below} />
-          </Source>
-        )}
         {ready && (
           <Source id="people" type="geojson" data={peopleData}>
             <Layer id="people-points" type="circle" paint={cityPaint} />

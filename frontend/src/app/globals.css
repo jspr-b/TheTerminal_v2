@@ -23,6 +23,29 @@ body {
   .source-chip {
     @apply ml-1.5 whitespace-nowrap rounded border border-white/10 px-1 text-[10px] text-muted;
   }
+  /* Thin panel scrollbar: a violet-to-sky thumb on a clear track, with room so text never touches it. */
+  .panel-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(124, 140, 255, 0.45) transparent;
+    scrollbar-gutter: stable;
+  }
+  .panel-scroll::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  .panel-scroll::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 10px 0;
+  }
+  .panel-scroll::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9px;
+    background: linear-gradient(180deg, rgba(124, 140, 255, 0.7), rgba(90, 169, 255, 0.55)) padding-box;
+  }
+  .panel-scroll::-webkit-scrollbar-thumb:hover {
+    border-width: 2px;
+    background: linear-gradient(180deg, #7c8cff, #5aa9ff) padding-box;
+  }
   .stale-tag {
     @apply ml-1.5 whitespace-nowrap rounded border border-amber-400/35 px-1 text-[10px] font-semibold text-amber-400;
   }
