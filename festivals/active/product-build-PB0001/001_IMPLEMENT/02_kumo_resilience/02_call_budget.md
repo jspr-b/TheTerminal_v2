@@ -23,6 +23,12 @@ Cap Kumo calls per store per run and log calls, rows and seconds so cost per sto
 - [x] Budget setting with a test
 - [x] One log line per run with calls, items and duration, never row contents
 
+## Findings
+
+- Built in 4347eed: call budget per run, best sellers first; calls and payload bytes recorded per run, never row contents.
+- tests/test_forecasts.py: test_run_stops_at_the_call_budget_and_forecasts_best_sellers_first, test_run_records_calls_and_payload_size.
+  Re-run 2026-12-01: 31 passed. Re-recorded in fest after the milestone reorder reset its progress record.
+
 ## Done When
 
 - [x] All requirements met

@@ -22,6 +22,12 @@ Retry hosted Kumo calls with backoff on 429/5xx and timeouts; after the last try
 - [x] Respects Retry-After
 - [x] Sabotage check: removing the retry makes a test fail
 
+## Findings
+
+- Built in a64a822, ticked in 325c29b (before the milestone reorder, which reset fest's progress record; re-recorded 2026-12-01).
+- Kumo client retries 429/5xx/timeouts up to 4 tries with backoff, follows Retry-After capped at 60 s; permanent errors fail fast.
+- tests/test_kumo.py (10 tests); the original sabotage run made 8 fail. Re-run 2026-12-01: test_kumo + test_forecasts 31 passed.
+
 ## Done When
 
 - [x] All requirements met
