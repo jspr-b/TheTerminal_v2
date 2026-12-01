@@ -4,10 +4,16 @@
 set -eu
 cd "$(dirname "$0")/.."
 BIN="$(.venv/bin/python -c 'import pgserver,pathlib; print(pathlib.Path(pgserver.__file__).parent / "pginstall/bin")')"
+# A demo stopped abruptly leaves its database behind (1-2 GB each): remove any whose Postgres is no longer running.
+for old in /tmp/terminal-demo.*; do
+  [ -d "$old" ] || continue
+  pgrep -f "postgres -D $old/data" >/dev/null 2>&1 || rm -rf "$old"
+done
 DIR="$(mktemp -d /tmp/terminal-demo.XXXXXX)"
 PORT=54332
 "$BIN/initdb" -D "$DIR/data" -U postgres --auth=trust >/dev/null
-"$BIN/pg_ctl" -D "$DIR/data" -o "-p $PORT -k $DIR -c listen_addresses=127.0.0.1" -l "$DIR/log" -w start >/dev/null
+# Throwaway database: keep write-ahead logs small (the disk on the dev Mac is nearly full).
+"$BIN/pg_ctl" -D "$DIR/data" -o "-p $PORT -k $DIR -c listen_addresses=127.0.0.1 -c wal_level=minimal -c max_wal_senders=0 -c max_wal_size=256MB -c fsync=off" -l "$DIR/log" -w start >/dev/null
 trap '"$BIN/pg_ctl" -D "$DIR/data" -m fast stop >/dev/null; rm -rf "$DIR"' EXIT
 "$BIN/psql" -q -h 127.0.0.1 -p "$PORT" -U postgres -d postgres -c "create database terminal_demo"
 cat db/test_bootstrap.sql db/migrations/*.sql | "$BIN/psql" -q -h 127.0.0.1 -p "$PORT" -U postgres -d terminal_demo -v ON_ERROR_STOP=1

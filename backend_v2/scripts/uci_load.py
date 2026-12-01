@@ -34,8 +34,12 @@ def _title(description: str) -> str:
     return " ".join(w.capitalize() for w in description.split()) or "Product"
 
 
-def load_uci(conn, data_dir: Path, merchant_id: uuid.UUID, today: date | None = None) -> dict[str, int]:
-    """Load the three cleaned CSVs into merchant_id. conn: a psycopg connection. Returns rows read per table."""
+def load_uci(conn, data_dir: Path, merchant_id: uuid.UUID, today: date | None = None, places: list[dict] | None = None) -> dict[str, int]:
+    """Load the three cleaned CSVs into merchant_id. conn: a psycopg connection. Returns rows read per table.
+
+    places (uci_simulate, owner decision 2026-12-01): when given, the simulated warehouses replace the placeholder
+    location and each line is written with the warehouse nearest the customer's simulated home (no 1M-row update later).
+    """
     data_dir = Path(data_dir)
     today = today or datetime.now(timezone.utc).date()
     with open(data_dir / "sales.csv", newline="") as f:
@@ -47,9 +51,10 @@ def load_uci(conn, data_dir: Path, merchant_id: uuid.UUID, today: date | None = 
     m = merchant_id
     conn.execute("insert into merchants (id, name, status, currency) values (%s, %s, 'active', 'GBP') "
                  "on conflict (id) do update set name = excluded.name", (m, NAME))
-    conn.execute("""insert into locations (id, merchant_id, source, external_id, name, kind, country)
-                    values (%s, %s, %s, 'uk', 'UK warehouse (city not in the data)', 'warehouse', 'United Kingdom')
-                    on conflict (merchant_id, source, external_id) do nothing""", (_id(m, "location", "uk"), m, SOURCE))
+    if places is None:
+        conn.execute("""insert into locations (id, merchant_id, source, external_id, name, kind, country)
+                        values (%s, %s, %s, 'uk', 'UK warehouse (city not in the data)', 'warehouse', 'United Kingdom')
+                        on conflict (merchant_id, source, external_id) do nothing""", (_id(m, "location", "uk"), m, SOURCE))
 
     with open(data_dir / "products.csv", newline="") as f:
         products = list(csv.DictReader(f))
@@ -75,6 +80,15 @@ def load_uci(conn, data_dir: Path, merchant_id: uuid.UUID, today: date | None = 
         _copy_upsert(conn, "orders", ["id", "merchant_id", "source", "external_id", "customer_id", "ordered_at", "total", "currency", "ship_country"],
                      ((_id(m, "order", inv), m, SOURCE, inv, _id(m, "customer", o["customer"]) if o["customer"] else None,
                        moved(o["ts"]), round(o["total"], 4), "GBP", o["country"]) for inv, o in orders.items()))
+        ship: dict[str, object] = {}
+        if places is not None:
+            from uci_simulate import insert_warehouses, places_by_country, ship_from
+            loc = insert_warehouses(conn, m)
+            by = places_by_country(places)
+            home_country = {c["customer_id"]: c["country"] for c in customers}
+            for inv, o in orders.items():
+                c = o["customer"]
+                ship[inv] = loc[ship_from(by, home_country.get(c, o["country"]) if c else o["country"], c, inv)]
         seen: dict[str, int] = {}
         lines = []
         for r in sales:
@@ -82,8 +96,12 @@ def load_uci(conn, data_dir: Path, merchant_id: uuid.UUID, today: date | None = 
             seen[r["invoice"]] = k + 1
             ext = f"{r['invoice']}-{k}"
             lines.append((_id(m, "line", ext), m, SOURCE, ext, _id(m, "order", r["invoice"]), _id(m, "product", r["product_id"]),
-                          _id(m, "variant", r["product_id"]), int(r["qty"]), r["price"], moved(r["ts"])))
-        _copy_upsert(conn, "order_lines", ["id", "merchant_id", "source", "external_id", "order_id", "product_id", "variant_id", "quantity", "price", "ordered_at"], lines)
+                          _id(m, "variant", r["product_id"]), int(r["qty"]), r["price"], moved(r["ts"]), ship.get(r["invoice"])))
+        _copy_upsert(conn, "order_lines", ["id", "merchant_id", "source", "external_id", "order_id", "product_id", "variant_id", "quantity", "price",
+                                           "ordered_at", "location_id"], lines)
+    # fresh statistics: without them the planner treats a million new lines as a tiny table (minutes instead of seconds)
+    for table in ("products", "product_variants", "customers", "orders", "order_lines", "locations"):
+        conn.execute(f"analyze {table}")
     return {"products": len(products), "customers": len(customers), "orders": len(orders), "order_lines": len(sales)}
 
 
@@ -107,5 +125,18 @@ if __name__ == "__main__":
     if urlparse(url).hostname not in ("127.0.0.1", "localhost"):
         raise SystemExit("uci_load only writes to a local database")
     merchant = uuid.UUID(os.environ.get("UCI_MERCHANT", str(uuid.UUID(int=3))))
+    data_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_DIR
+    simulate = os.environ.get("UCI_SIMULATE", "1") == "1"   # realistic demo shop (02_realistic_demo_shop); 0 = UCI fields only
     with psycopg.connect(url, autocommit=True) as c:
-        print(load_uci(c, Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_DIR, merchant))
+        if not simulate:
+            print(load_uci(c, data_dir, merchant))
+        else:
+            import uci_places
+            import uci_simulate
+
+            if not (data_dir / "places.csv").exists():
+                uci_places.main()
+            places = uci_simulate.load_places(data_dir / "places.csv")
+            print(load_uci(c, data_dir, merchant, places=places))
+            print("homes", uci_simulate.apply_homes(c, merchant, places))
+            print("stock", uci_simulate.apply_stock(c, merchant))

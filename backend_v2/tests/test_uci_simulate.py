@@ -4,7 +4,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from uci_places import COUNTRY_ISO, build_places  # noqa: E402
-from uci_simulate import apply_homes, draw_home, home_radius_km, places_by_country  # noqa: E402
+from uci_simulate import WAREHOUSES, apply_homes, apply_stock, draw_home, home_radius_km, nearest_warehouse, places_by_country, plan_policy, simulate_product  # noqa: E402
+from datetime import date, timedelta  # noqa: E402
 import uuid  # noqa: E402
 from test_api import db  # noqa: F401,E402  (fixture)
 from test_uci_load import CUSTOMERS, PRODUCTS, SALES  # noqa: E402
@@ -80,11 +81,11 @@ def test_home_sits_near_the_town_centre_bigger_towns_spread_wider():
     assert home_radius_km(1_000_000) > home_radius_km(1_000) > 0
 
 
-def uci_shop(db, tmp_path):  # noqa: F811
+def uci_shop(db, tmp_path, places=None):  # noqa: F811
     for name, text in (("products.csv", PRODUCTS), ("customers.csv", CUSTOMERS), ("sales.csv", SALES)):
         (tmp_path / name).write_text(text)
     m = uuid.uuid4()
-    load_uci(db, tmp_path, m)
+    load_uci(db, tmp_path, m, places=places)
     return m
 
 
@@ -103,5 +104,97 @@ def test_homes_in_the_database_same_city_per_customer_guests_too_and_no_streets(
         first = db.execute("select ship_city, ship_lat from orders where merchant_id = %s order by external_id", (m,)).fetchall()
         apply_homes(db, m, PLACES)
         assert db.execute("select ship_city, ship_lat from orders where merchant_id = %s order by external_id", (m,)).fetchall() == first
+    finally:
+        db.execute("delete from merchants where id = %s", (m,))
+
+
+
+# Stock engine (02/03): behaves like a real online shop, driven by the real sales.
+
+def steady(days=400, per_day=5, start=date(2025, 1, 1), wh="main"):
+    """A product that sells per_day units every day from `start`."""
+    return {start + timedelta(days=i): {wh: per_day} for i in range(days)}
+
+
+def test_stock_never_goes_negative_and_restocks_arrive_in_whole_boxes():
+    sales = steady()
+    pol = plan_policy("p1", sales)
+    run = simulate_product("p1", sales, pol, last_day=date(2025, 1, 1) + timedelta(days=399))
+    assert all(v >= 0 for day in run["levels"].values() for v in day.values())
+    deliveries = [r for r in run["receipts"] if r["kind"] == "supplier"]
+    assert len(deliveries) >= 5
+    assert all(r["qty"] % pol["main"]["case"] == 0 for r in deliveries)
+
+
+def test_the_reorder_policy_keeps_up_like_a_good_shop():
+    """Fill rate: share of units sold straight from stock. Good shops reach 95%+; a late container may still cause a gap."""
+    sales = steady()
+    for key in ("p1", "p5", "p6", "p7"):
+        run = simulate_product(key, sales, plan_policy(key, sales), last_day=date(2025, 1, 1) + timedelta(days=399))
+        rushed = sum(r["qty"] for r in run["receipts"] if r["kind"] == "emergency")
+        assert 1 - rushed / 2000 >= 0.95, (key, rushed)
+
+
+def test_a_new_product_is_stocked_before_its_first_sale():
+    sales = steady(start=date(2025, 6, 1), days=100)
+    run = simulate_product("p2", sales, plan_policy("p2", sales), last_day=date(2025, 6, 1) + timedelta(days=99))
+    first = min(r["day"] for r in run["receipts"])
+    assert first < date(2025, 6, 1)
+
+
+def test_a_discontinued_product_is_not_reordered_after_its_last_sale_and_may_keep_leftovers():
+    sales = steady(days=200)
+    last_day = date(2025, 1, 1) + timedelta(days=399)       # 200 quiet days at the end
+    run = simulate_product("p3", sales, plan_policy("p3", sales), last_day=last_day)
+    last_sale = max(sales)
+    assert all(r["day"] <= last_sale + timedelta(days=60) for r in run["receipts"])   # only orders placed before it stopped
+    assert run["incoming"] == {"main": 0}
+
+
+def test_the_same_product_always_gets_the_same_supplier_and_history():
+    sales = steady(days=120)
+    a = simulate_product("p4", sales, plan_policy("p4", sales), last_day=date(2025, 4, 30))
+    b = simulate_product("p4", sales, plan_policy("p4", sales), last_day=date(2025, 4, 30))
+    assert a == b
+
+
+def test_orders_ship_from_the_nearest_warehouse():
+    north = next(w for w in WAREHOUSES if w["key"] == "north")
+    assert nearest_warehouse(53.48, -2.24, "United Kingdom") == "north"    # Manchester
+    assert nearest_warehouse(51.50, -0.12, "United Kingdom") == "main"     # London
+    assert nearest_warehouse(52.5, 13.4, "Germany") == "main"              # abroad: the main warehouse
+    assert nearest_warehouse(None, None, "United Kingdom") == "main"
+    assert north["city"]
+
+
+def test_stock_in_the_database_two_warehouses_every_line_shipped_from_one(db, tmp_path):  # noqa: F811
+    m = uci_shop(db, tmp_path)
+    try:
+        apply_homes(db, m, PLACES)
+        apply_stock(db, m)
+        locs = db.execute("select name, kind, source, lat is not null from locations where merchant_id = %s order by name", (m,)).fetchall()
+        assert len(locs) == 2 and all(l[1] == "warehouse" and l[2] == "sim" and l[3] for l in locs)
+        assert db.execute("select count(*) from order_lines where merchant_id = %s and location_id is null", (m,)).fetchone()[0] == 0
+        levels = db.execute("select count(*), min(on_hand), bool_and(available = on_hand) from inventory_levels where merchant_id = %s", (m,)).fetchone()
+        assert levels[0] >= 3 and levels[1] >= 0 and levels[2]
+        first = db.execute("select variant_id, location_id, on_hand, incoming from inventory_levels where merchant_id = %s order by 1, 2", (m,)).fetchall()
+        apply_stock(db, m)
+        assert db.execute("select variant_id, location_id, on_hand, incoming from inventory_levels where merchant_id = %s order by 1, 2", (m,)).fetchall() == first
+    finally:
+        db.execute("delete from merchants where id = %s", (m,))
+
+
+def test_loading_with_places_writes_the_warehouse_on_each_line_so_nothing_is_rewritten_later(db, tmp_path):  # noqa: F811
+    """1M order lines took 7 minutes to rewrite; with places the loader writes the warehouse directly."""
+    north = [{"country": "United Kingdom", "city": "Manchester", "province": "England", "lat": 53.48, "lng": -2.24, "population": 550_000}]
+    m = uci_shop(db, tmp_path, places=north)
+    try:
+        assert db.execute("select count(*) from order_lines where merchant_id = %s and location_id is null", (m,)).fetchone()[0] == 0
+        apply_homes(db, m, north)
+        assert apply_stock(db, m)["lines_moved"] == 0
+        shipped = dict(db.execute("""select o.ship_country, min(l.name) from order_lines ol join orders o on o.id = ol.order_id
+                                     join locations l on l.id = ol.location_id where ol.merchant_id = %s group by 1""", (m,)).fetchall())
+        assert shipped == {"United Kingdom": "North warehouse, Warrington", "Iceland": "Main warehouse, Milton Keynes"}
+        assert db.execute("select count(*) from locations where merchant_id = %s", (m,)).fetchone()[0] == 2
     finally:
         db.execute("delete from merchants where id = %s", (m,))
