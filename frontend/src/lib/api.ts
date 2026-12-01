@@ -89,7 +89,8 @@ export interface ProductDetail {
   id: string;
   title: string;
   product_type: string | null;
-  units: number;
+  /** null: the shop has no stock data (e.g. UCI), not 0. */
+  units: number | null;
   by_location: { location_id: string; name: string; units: number }[];
   forecast_state: ForecastState;
   forecast: ForecastRange | null;
@@ -99,7 +100,7 @@ export interface ProductDetail {
   sold_14d: number;
   sellout: Sellout | null;
   /** Exact stock per variant. */
-  by_variant: { id: string; title: string | null; sku: string | null; units: number }[];
+  by_variant: { id: string; title: string | null; sku: string | null; units: number | null }[];
   /** Exact: top 5 products in the same orders, at least 2 orders. */
   bought_together: { product_id: string; title: string; orders: number }[];
   /** Past Kumo ranges whose 14 days are over, with what really sold. Newest first, at most 6. */
@@ -131,7 +132,8 @@ export interface OverviewProduct {
   title: string;
   product_type: string | null;
   /** Stock now, exact. */
-  units: number;
+  /** null: the shop has no stock data (e.g. UCI), not 0. */
+  units: number | null;
   /** Units sold in the last 14 days, exact. */
   sold_14d: number;
   /** 28 values, oldest first, exact units per day. */
@@ -391,6 +393,18 @@ export interface CityCustomers {
 export function getCityCustomers(merchantId: string, city: string, country: string | null): Promise<CityCustomers> {
   const q = new URLSearchParams({ city, ...(country ? { country } : {}) });
   return get<CityCustomers>(`/merchants/${enc(merchantId)}/customers/city?${q}`);
+}
+
+/** Where this shop's data comes from (Shopify, UCI) and whether it has stock levels: drives every source label. */
+export interface DataSource {
+  source: string | null;
+  label: string;
+  has_stock: boolean;
+  note: string;
+}
+
+export function getDataSource(merchantId: string): Promise<DataSource> {
+  return get<DataSource>(`/merchants/${enc(merchantId)}/data-source`);
 }
 
 export function getStoreSummary(merchantId: string): Promise<StoreSummary> {

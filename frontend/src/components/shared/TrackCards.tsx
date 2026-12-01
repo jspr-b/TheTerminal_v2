@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { TrackResult } from "@/lib/api";
 import { high, low } from "./Forecast";
+import { SourceName } from "@/lib/dataSource";
 
 /** Violet band for Kumo's range; white dot for what really sold. Never risk colours. */
 const BAND = "#7c8cff";
@@ -96,7 +97,7 @@ export function TrackSummaryCard({
       </div>
       <Dots dots={dots} />
       <div className="mt-3.5 flex justify-between border-t border-white/[0.07] pt-3 text-[11px] text-[#55556d]">
-        <span>The Terminal · Kumo + Shopify</span>
+        <span>The Terminal · Kumo + <SourceName /></span>
       </div>
     </div>
   );
@@ -137,7 +138,7 @@ export function TrackProductCard({ kicker, name, r, result, href }: { kicker: st
         <span className="font-mono">
           Range {low(r.lower)}–{high(r.upper)}
         </span>
-        <span>Kumo + Shopify</span>
+        <span>Kumo + <SourceName /></span>
       </div>
     </>
   );

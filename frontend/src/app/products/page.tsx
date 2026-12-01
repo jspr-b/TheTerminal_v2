@@ -24,6 +24,8 @@ const SORTS: [Sort, string][] = [
 ];
 
 function Answer({ products, sellout }: { products: OverviewProduct[]; sellout: boolean }) {
+  if (products.length > 0 && products.every((p) => p.units === null))
+    return <>What each product will likely sell in the next 14 days. This shop&apos;s data has no stock levels, so run-out risk is not shown.</>;
   if (!sellout) return <>Stock now and what each product will likely sell in the next 14 days.</>;
   const counted = products.filter((p) => p.sellout && p.forecast_state === "forecast");
   const n = (band: Sellout["band"]) => counted.filter((p) => p.sellout?.band === band).length;
@@ -191,7 +193,9 @@ function World() {
         {!world && !overview.error && !pairs.error && <p className="absolute inset-0 grid place-items-center text-muted">Loading products…</p>}
 
         {/* filter bar */}
-        <div className="absolute inset-x-4 top-3.5 z-[3] flex flex-wrap items-center gap-2">
+        {/* the bar and the answer line flow together, so a wrapped bar pushes the answer down instead of covering it */}
+        <div className="pointer-events-none absolute inset-x-4 top-3.5 z-[3] flex flex-col gap-2">
+        <div className="pointer-events-auto flex flex-wrap items-center gap-2">
           <h1 className="mr-2.5 text-lg font-semibold">Products</h1>
           <label className="flex w-[200px] items-center gap-1.5 rounded-lg border border-edge bg-[#0c0c18]/85 px-2.5 py-1">
             <span aria-hidden="true">⌕</span>
@@ -223,9 +227,10 @@ function World() {
             </span>
           )}
         </div>
-        <div className={`pointer-events-none absolute left-4 top-[52px] z-[3] text-[13px] text-[#c9c9d8] transition-opacity duration-300 ${focused ? "opacity-0" : "opacity-100"}`}>
+        <div className={`text-[13px] text-[#c9c9d8] transition-opacity duration-300 ${focused ? "opacity-0" : "opacity-100"}`}>
           {overview.data && <Answer products={products} sellout={vis.shown} />}
           {vis.shown && vis.untested && <UntestedTag />}
+        </div>
         </div>
         <button
           type="button"

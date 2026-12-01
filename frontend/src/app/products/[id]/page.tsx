@@ -14,7 +14,7 @@ import SalesSkyline from "@/components/product/SalesSkyline";
 import { RunoutChart, runoutShort } from "@/components/shared/Runout";
 import SourceChip from "@/components/shared/SourceChip";
 import { DEV_MERCHANT, getPageState, getProduct, getProductPairs, getProductsOverview, type ProductDetail } from "@/lib/api";
-import { day } from "@/lib/format";
+import { day, stockText } from "@/lib/format";
 
 const L = 46;
 const R = 16;
@@ -29,17 +29,18 @@ function timeScale(width: number, history: number) {
 /** Our math: stock now minus the range spread evenly over 14 days. */
 function StockChart({ p, width }: { p: ProductDetail; width: number }) {
   const f = p.forecast;
-  if (!f) return null;
+  const units = p.units;
+  if (!f || units === null) return null;
   const H = 130;
   const t = 10;
   const n = p.sales.length;
   const { x } = timeScale(width, n);
-  const lowS = Math.min(0, p.units - f.upper);
-  const span = Math.max(1, p.units - lowS);
-  const y = (v: number) => t + (H - t - 20) * ((p.units - v) / span);
+  const lowS = Math.min(0, units - f.upper);
+  const span = Math.max(1, units - lowS);
+  const y = (v: number) => t + (H - t - 20) * ((units - v) / span);
   const ks = Array.from({ length: 15 }, (_, k) => k);
-  const upper = ks.map((k) => `${x(k)},${y(p.units - (f.lower * k) / 14)}`);
-  const lower = ks.map((k) => `${x(k)},${y(p.units - (f.upper * k) / 14)}`).reverse();
+  const upper = ks.map((k) => `${x(k)},${y(units - (f.lower * k) / 14)}`);
+  const lower = ks.map((k) => `${x(k)},${y(units - (f.upper * k) / 14)}`).reverse();
   return (
     <svg width={width} height={H} className="block" role="img" aria-label="Stock left after each of the next 14 days">
       <rect x={x(0)} y={y(0)} width={x(14) - x(0)} height={Math.max(0, y(lowS) - y(0))} fill="#f87171" fillOpacity={0.08} />
@@ -48,10 +49,10 @@ function StockChart({ p, width }: { p: ProductDetail; width: number }) {
         out of stock
       </text>
       <polygon points={[...upper, ...lower].join(" ")} fill={STOCK} fillOpacity={0.14} stroke={STOCK} strokeOpacity={0.5}>
-        <title>{`By ${dayFromToday(14)}: ${Math.max(0, low(p.units - f.upper))}–${Math.max(0, high(p.units - f.lower))} left`}</title>
+        <title>{`By ${dayFromToday(14)}: ${Math.max(0, low(units - f.upper))}–${Math.max(0, high(units - f.lower))} left`}</title>
       </polygon>
-      <text x={L - 8} y={y(p.units) + 3} textAnchor="end" fontSize={10} fill={MUTED} className="font-mono">
-        {p.units}
+      <text x={L - 8} y={y(units) + 3} textAnchor="end" fontSize={10} fill={MUTED} className="font-mono">
+        {units}
       </text>
       <text x={L - 8} y={y(0) + 3} textAnchor="end" fontSize={10} fill={MUTED} className="font-mono">
         0
@@ -98,7 +99,7 @@ function Answer({ p, sellout, untested }: { p: ProductDetail; sellout: boolean; 
         </>
       ) : (
         <>
-          Too few sales to predict. Sold {p.sold_14d.toLocaleString()} in the last 14 days; {p.units.toLocaleString()} in stock.{" "}
+          Too few sales to predict. Sold {p.sold_14d.toLocaleString()} in the last 14 days; {p.units === null ? "no stock data" : `${p.units.toLocaleString()} in stock`}.{" "}
         </>
       )}
       {sellout && s && (
@@ -184,7 +185,7 @@ export default function ProductPage() {
   const p = product.data;
   const vis = selloutVisibility([p?.sellout ?? null]);
   const f = p && p.forecast_state !== "too_few_sales" ? p.forecast : null;
-  const showStock = vis.shown && f !== null;
+  const showStock = vis.shown && f !== null && p?.units !== null;
   const outDay = vis.shown && p?.sellout ? p.sellout.likely_day : null;
 
   // Bought together: the galaxy when this product is in it, otherwise the product's own list.
@@ -210,7 +211,7 @@ export default function ProductPage() {
         )}
         {p && (
           <div className="-mt-1 mb-3 flex overflow-hidden rounded-xl border border-edge bg-[#0f0f1c]">
-            <Cell label="In stock" chips={<SourceChip source="shopify" />} value={p.units.toLocaleString()} sub={`${p.by_location.length} ${p.by_location.length === 1 ? "location" : "locations"}`} onOpen={() => setOpen("stock")} />
+            <Cell label="In stock" chips={<SourceChip source="shopify" />} value={stockText(p.units)} valueClass={p.units === null ? "font-sans !text-[15px] text-muted" : ""} sub={p.units === null ? "not in this shop's data" : `${p.by_location.length} ${p.by_location.length === 1 ? "location" : "locations"}`} onOpen={() => setOpen("stock")} />
             <Cell
               label="Likely sells, 14 days"
               chips={<SourceChip source="kumo" />}
@@ -265,7 +266,7 @@ export default function ProductPage() {
               </button>
             </div>
             {view === "skyline" && (
-              <SalesSkyline sales={p.sales} forecast={f} stale={p.forecast_state === "stale"} stock={p.units} likelyOutDay={outDay} showStock={showStock} untested={vis.untested} />
+              <SalesSkyline sales={p.sales} forecast={f} stale={p.forecast_state === "stale"} stock={p.units ?? 0} likelyOutDay={outDay} showStock={showStock && p.units !== null} untested={vis.untested} />
             )}
             {view === "pairs" &&
               (inGalaxy && pairs.data ? (
@@ -274,7 +275,7 @@ export default function ProductPage() {
                 ) : null
               ) : (
                 <div className="absolute inset-0 overflow-auto px-7 py-6">
-                  <Panel title={<>Often bought in the same order<span className="source-chip">Shopify</span></>}>
+                  <Panel title={<>Often bought in the same order<SourceChip source="shopify" /></>}>
                     {together.length > 0 ? <BoughtList rows={together} /> : <Empty>Not enough shared orders yet.</Empty>}
                   </Panel>
                 </div>
@@ -288,7 +289,7 @@ export default function ProductPage() {
         <>
           <Modal open={open === "stock"} onClose={close} title="Stock" chips={<SourceChip source="shopify" />}>
             <div className="grid grid-cols-1 gap-x-7 px-7 pb-10 pt-2 lg:grid-cols-2">
-              <Panel title={<>Stock per location<span className="source-chip">Shopify</span></>}>
+              <Panel title={<>Stock per location<SourceChip source="shopify" /></>}>
                 {p.by_location.length === 0 ? (
                   <Empty>Not stocked at any location.</Empty>
                 ) : (
@@ -300,7 +301,7 @@ export default function ProductPage() {
                   ))
                 )}
               </Panel>
-              <Panel title={<>Stock per size or variant<span className="source-chip">Shopify</span></>}>
+              <Panel title={<>Stock per size or variant<SourceChip source="shopify" /></>}>
                 {p.by_variant.length === 0 ? (
                   <Empty>No variants.</Empty>
                 ) : (
@@ -310,7 +311,7 @@ export default function ProductPage() {
                         {v.title ?? v.sku ?? "Variant"}
                         {v.title && v.sku && <span className="ml-2 text-[11px] text-muted">{v.sku}</span>}
                       </span>
-                      <span className="font-mono text-xs">{v.units.toLocaleString()}</span>
+                      <span className="font-mono text-xs">{stockText(v.units)}</span>
                     </Row>
                   ))
                 )}
@@ -331,11 +332,11 @@ export default function ProductPage() {
             >
               <div className="px-7 pb-10 pt-6">
                 <p className="mb-5 max-w-[760px] text-muted">
-                  {p.units.toLocaleString()} in stock against Kumo&apos;s range of {f ? rangeText(f) : "–"} for the next 14 days, spread evenly over the days. Bar =
+                  {stockText(p.units)} in stock against Kumo&apos;s range of {f ? rangeText(f) : "–"} for the next 14 days, spread evenly over the days. Bar =
                   earliest to latest day it could run out, dot = most likely day.
                 </p>
                 <RunoutChart rows={[{ key: p.id, title: p.title, sellout: p.sellout, stale: p.forecast_state === "stale" }]} />
-                {showStock && <StockLeft p={p} untested={vis.untested} />}
+                {showStock && p.units !== null && <StockLeft p={p} untested={vis.untested} />}
               </div>
             </Modal>
           )}

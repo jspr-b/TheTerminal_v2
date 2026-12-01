@@ -107,19 +107,20 @@ export function StockVsRange({
   /** Shared scale for rows that must be compared (default: this row's own largest value). */
   scaleMax?: number;
   width: number;
-  units: number;
+  /** null: no stock data. Only the range is drawn. */
+  units: number | null;
   range: { lower: number; value: number; upper: number } | null;
   color: string;
   dashed?: boolean;
   height?: number;
 }) {
   if (width <= 0) return null;
-  const max = (scaleMax ?? Math.max(1, units, range?.upper ?? 0)) * 1.08;
+  const max = (scaleMax ?? Math.max(1, units ?? 0, range?.upper ?? 0)) * 1.08;
   const x = (v: number) => (Math.max(0, v) / max) * width;
   const mid = height / 2;
   return (
     <svg width={width} height={height} className="block" aria-hidden="true">
-      <rect x={0} y={mid - 2} width={x(units)} height={4} rx={2} fill="rgba(255,255,255,.2)" />
+      {units !== null && <rect x={0} y={mid - 2} width={x(units)} height={4} rx={2} fill="rgba(255,255,255,.2)" />}
       {range && (
         <>
           <rect
@@ -137,7 +138,7 @@ export function StockVsRange({
           <line x1={x(range.value)} x2={x(range.value)} y1={mid - 9} y2={mid + 9} stroke={color} strokeWidth={2} />
         </>
       )}
-      <line x1={Math.max(1, x(units))} x2={Math.max(1, x(units))} y1={mid - 11} y2={mid + 11} stroke={STOCK} strokeWidth={2} />
+      {units !== null && <line x1={Math.max(1, x(units))} x2={Math.max(1, x(units))} y1={mid - 11} y2={mid + 11} stroke={STOCK} strokeWidth={2} />}
     </svg>
   );
 }

@@ -4,6 +4,7 @@ import PageShell, { PageTitle, SubHeading } from "@/components/shell/PageShell";
 import { LoadError, Skeleton, useLoad } from "@/components/shared/Load";
 import { SectionList } from "@/components/shared/Sections";
 import { DEV_MERCHANT, getCustomerRegions, getPageState } from "@/lib/api";
+import SourceChip from "@/components/shared/SourceChip";
 
 export default function CustomersPage() {
   const regions = useLoad(() => getCustomerRegions(DEV_MERCHANT), `regions:${DEV_MERCHANT}`);
@@ -27,7 +28,7 @@ export default function CustomersPage() {
                 <th scope="col" className="px-2.5 py-2 font-medium">City</th>
                 <th scope="col" className="px-2.5 py-2 font-medium">Country</th>
                 <th scope="col" className="px-2.5 py-2 font-medium">
-                  Customers<span className="source-chip">Shopify</span>
+                  Customers<SourceChip source="shopify" />
                 </th>
               </tr>
             </thead>

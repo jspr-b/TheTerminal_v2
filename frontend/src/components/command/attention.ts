@@ -8,7 +8,8 @@ import type { CommandLocation, CommandView, OverviewProduct, TrackRecord } from 
 export interface AttentionItem {
   id: string;
   title: string;
-  stock: number;
+  /** null: no stock data in this shop's data. */
+  stock: number | null;
   /** Kumo's 14-day range, rounded outwards. */
   range: { lo: number; hi: number } | null;
   /** Units per location, biggest first. */
@@ -50,8 +51,8 @@ export function attention(cmd: CommandView, products: OverviewProduct[], track: 
   // Fresh ranges only: a stale range still shows on Products, but raises no alert here.
   const fresh = withRange.filter((p) => p.forecast_state === "forecast");
   const short = fresh
-    .filter((p) => p.forecast !== null && Math.ceil(p.forecast.upper) > p.units)
-    .sort((a, b) => (b.forecast?.upper ?? 0) - b.units - ((a.forecast?.upper ?? 0) - a.units))
+    .filter((p) => p.forecast !== null && p.units !== null && Math.ceil(p.forecast.upper) > p.units)   // unknown stock raises no alert
+    .sort((a, b) => (b.forecast?.upper ?? 0) - (b.units ?? 0) - ((a.forecast?.upper ?? 0) - (a.units ?? 0)))
     .map(item);
   const busiest = [...fresh].sort((a, b) => (b.forecast?.value ?? 0) - (a.forecast?.value ?? 0)).slice(0, BUSIEST).map(item);
   const byId = new Map(products.map((p) => [p.id, p]));

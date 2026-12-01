@@ -24,6 +24,9 @@ def _code(customer_id: UUID) -> str:
     return str(customer_id).replace("-", "")[:6].upper()
 
 
+SOURCE_LABELS = {"shopify": "Shopify", "uci": "UCI"}
+SOURCE_NOTES = {"uci": "UCI Online Retail II: a real UK online shop (CC BY 4.0), not a Shopify store. No stock levels or cities in it."}
+
 class OntologyService:
     def __init__(self, pool: AsyncConnectionPool):
         self.pool = pool
@@ -175,7 +178,8 @@ class OntologyService:
                group by d order by d""", (days, merchant_id, product_id))
         forecasts, stale = await self.latest_demand_forecasts(merchant_id)
         forecast = forecasts.get(product_id)
-        units = sum(s["units"] for s in stock)
+        known = await self.has_stock(merchant_id)  # no stock data: units unknown (None), never a made-up 0
+        units = sum(s["units"] for s in stock) if known else None
         variants = await self._all(
             """select v.id, v.title, v.sku, coalesce(sum(i.available), 0)::int as units
                from product_variants v left join inventory_levels i on i.merchant_id = v.merchant_id and i.variant_id = v.id
@@ -200,8 +204,8 @@ class OntologyService:
                order by pr.generated_at desc limit 6""", (merchant_id, product_id, DEMAND_QUERY))
         return {**product, "units": units, "by_location": stock, "sales": sales, "forecast": forecast,
                 "forecast_state": ("stale" if stale else "forecast") if forecast else "too_few_sales",
-                "sold_14d": sum(s["units"] for s in sales[-14:]), "sellout": sellout(units, forecast) if forecast else None,
-                "by_variant": variants, "bought_together": together, "track_record": record}
+                "sold_14d": sum(s["units"] for s in sales[-14:]), "sellout": sellout(units, forecast) if forecast and known else None,
+                "by_variant": variants if known else [{**v, "units": None} for v in variants], "bought_together": together, "track_record": record}
 
     async def customer_dots(self, merchant_id: UUID, days: int) -> list[dict]:
         """One map dot per customer per shipping address in the last `days`. For the merchant's own map, never for NVIDIA."""
@@ -448,6 +452,20 @@ class OntologyService:
         return {"window_start": run["start"], "window_end": run["end"], "checked": len(rows), **counts,
                 "products": [{k: v for k, v in r.items() if k != "_off"} for r in rows]}
 
+    async def has_stock(self, merchant_id: UUID) -> bool:
+        """Does this shop's data hold stock levels at all? (UCI has none: then stock is unknown, not 0.)"""
+        return bool(await self._one("select 1 as x from inventory_levels where merchant_id = %s limit 1", (merchant_id,)))
+
+    async def data_source(self, merchant_id: UUID) -> dict:
+        """Where this merchant's data comes from, named honestly on every label."""
+        row = await self._one(
+            "select source, count(*) as n from orders where merchant_id = %s group by source order by n desc limit 1", (merchant_id,))
+        src = row["source"] if row else None
+        label = SOURCE_LABELS.get(src, src.capitalize() if src else "No data yet")
+        has_stock = await self.has_stock(merchant_id)
+        note = SOURCE_NOTES.get(src, "")
+        return {"source": src, "label": label, "has_stock": has_stock, "note": note}
+
     async def products_overview(self, merchant_id: UUID, days: int = 28) -> list[dict]:
         """Every product: exact stock and daily sales for 28 days, the latest Kumo range, and sell-out (our math)."""
         products = await self._all("select id, title, product_type from products where merchant_id = %s order by title", (merchant_id,))
@@ -465,12 +483,13 @@ class OntologyService:
                      and (l.ordered_at at time zone 'utc')::date between %s and %s group by 1, 2""", (merchant_id, start, today)):
             sales.setdefault(r["product_id"], [0] * days)[(r["day"] - start).days] = r["units"]
         forecasts, stale = await self.latest_demand_forecasts(merchant_id)
+        known = await self.has_stock(merchant_id)  # no stock data: units unknown (None), never a made-up 0
         out = []
         for p in products:
-            units, daily, forecast = stock.get(p["id"], 0), sales.get(p["id"], [0] * days), forecasts.get(p["id"])
+            units, daily, forecast = stock.get(p["id"], 0) if known else None, sales.get(p["id"], [0] * days), forecasts.get(p["id"])
             out.append({**p, "units": units, "sold_14d": sum(daily[-14:]), "sales_28d": daily, "forecast": forecast,
                         "forecast_state": ("stale" if stale else "forecast") if forecast else "too_few_sales",
-                        "sellout": sellout(units, forecast) if forecast else None})
+                        "sellout": sellout(units, forecast) if forecast and known else None})
         return out
 
     async def orders_per_city(self, merchant_id: UUID, days: int, min_count: int) -> list[dict]:

@@ -20,7 +20,7 @@ from .kumo import KumoClient
 from .kumo_local import LocalKumo
 from .nango import NangoClient, RecordSource
 from .ontology import MIN_SHARED_ORDERS, PAIR_DAYS, OntologyService
-from .schemas import CommandOut, Connections, CustomerRegions, ForecastStarted, Health, ImportJobOut, ImportStarted, LocationOut, OrderCities, PageState, ProductDetail, ProductOut, ProductPairs, ProductsOverview, StoreSummary, TrackRecord, CityCustomers, CustomerDots, CustomerCard
+from .schemas import CommandOut, Connections, CustomerRegions, ForecastStarted, Health, ImportJobOut, ImportStarted, LocationOut, OrderCities, PageState, ProductDetail, ProductOut, ProductPairs, ProductsOverview, StoreSummary, DataSource, TrackRecord, CityCustomers, CustomerDots, CustomerCard
 
 logging.basicConfig(level=logging.INFO)
 bearer = HTTPBearer(auto_error=False)
@@ -94,6 +94,12 @@ async def command(merchant: Merchant, svc: Service) -> dict:
 
 
 SUMMARY_DAYS = 14
+
+
+@app.get("/merchants/{merchant_id}/data-source", response_model=DataSource)
+async def data_source(merchant: Merchant, svc: Service) -> dict:
+    """Name of the data's source (Shopify, UCI) and whether stock data exists, for honest labels."""
+    return await svc.data_source(merchant)
 
 
 @app.get("/merchants/{merchant_id}/command/summary", response_model=StoreSummary)

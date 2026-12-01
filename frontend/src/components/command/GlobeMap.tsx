@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MapGL, { Layer, Marker, Source, type CircleLayerSpecification, type MapMouseEvent, type MapRef, type ViewStateChangeEvent } from "react-map-gl/mapbox";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { MAPBOX_TOKEN, type CommandLocation, type CustomerDot } from "@/lib/api";
+import SourceChip from "@/components/shared/SourceChip";
 
 export interface PlacedLocation extends CommandLocation {
   position: [number, number];
@@ -416,7 +417,7 @@ export default function GlobeMap({
               <span className="text-[11px] text-muted">
                 · {tip.people[0].dot.orders} {tip.people[0].dot.orders === 1 ? "order" : "orders"}, last 14 days
               </span>
-              <span className="source-chip">Shopify</span>
+              <SourceChip source="shopify" />
               <span className="block text-[11px] leading-snug text-[#c9c9d8]">
                 {[tip.people[0].dot.street, [tip.people[0].dot.zip, tip.people[0].dot.city].filter(Boolean).join(" ")].filter(Boolean).join(", ")}
                 {!tip.people[0].exact && <span className="text-muted"> · no map position, shown at the city</span>}
@@ -426,7 +427,7 @@ export default function GlobeMap({
           ) : (
             <>
               <b className="font-semibold">{new Set(tip.people.map((p) => p.dot.id)).size} customers</b> <span className="text-[11px] text-muted">· {tip.people[0].dot.city}</span>
-              <span className="source-chip">Shopify</span>
+              <SourceChip source="shopify" />
               <span className="block text-[11px] text-[#86efac]">Click to zoom in on them →</span>
             </>
           )}

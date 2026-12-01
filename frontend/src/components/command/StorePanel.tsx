@@ -8,6 +8,8 @@ import CustomerPanel from "./CustomerPanel";
 import LocationPanel from "./LocationPanel";
 import type { PlacedCustomer } from "./GlobeMap";
 import type { CustomerCard } from "@/lib/api";
+import SourceChip from "@/components/shared/SourceChip";
+import { useDataSource } from "@/lib/dataSource";
 
 export const STORE_W = 316;
 
@@ -49,7 +51,7 @@ function Shopify({ s }: { s: StoreSummary }) {
   return (
     <div>
       <Heading right="exact">
-        Last {s.days} days <span className="source-chip">Shopify</span>
+        Last {s.days} days <SourceChip source="shopify" />
       </Heading>
       <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
         {c.revenue !== null && s.currency ? (
@@ -87,7 +89,7 @@ function Kumo({ a, track }: { a: Attention; track: TrackRecord | null }) {
               <span className="min-w-0">
                 Busiest, per Kumo
                 <span className="block break-words text-[10.5px] leading-snug text-muted">
-                  {a.busiest[0].title} · you have {a.busiest[0].stock}
+                  {a.busiest[0].title} · {a.busiest[0].stock === null ? "no stock data" : `you have ${a.busiest[0].stock}`}
                 </span>
               </span>
               <span className="flex-none font-mono">
@@ -165,6 +167,9 @@ export default function StorePanel({
   /** A green dot is chosen: the panel shows its customers instead of the store. */
   customers?: { card: CustomerCard | null; loading: boolean; error: string | null; onBack: () => void; onOpen: (id: string) => void } | null;
 }) {
+  const src = useDataSource();
+  const label = src?.label ?? "Shopify";
+  const noStock = src !== null && !src.has_stock;
   const units = data.locations.reduce((a, l) => a + l.units, 0);
   return (
     <aside
@@ -190,15 +195,15 @@ export default function StorePanel({
             <Link href="/products" className="hover:text-accent">
               {data.products.length} products
             </Link>{" "}
-            · {units.toLocaleString()} units in stock
+            · {noStock ? "no stock data" : `${units.toLocaleString()} units in stock`}
           </div>
           {summary ? <Shopify s={summary} /> : <p className="text-xs text-muted">Loading store numbers…</p>}
           <div className="mt-3 border-t border-white/[0.07] pt-3">
             <Kumo a={attention} track={track} />
           </div>
           <div className="mt-3 border-t border-white/[0.07] pt-3">
-            <Heading right="units">
-              Locations <span className="source-chip">Shopify</span>
+            <Heading right={noStock ? "no stock data" : "units"}>
+              Locations <SourceChip source="shopify" />
             </Heading>
             {data.locations.map((l) => {
               return (
@@ -206,13 +211,13 @@ export default function StorePanel({
                   <span className="min-w-0 flex-1">
                     <span className="block break-words text-xs group-hover:text-accent">{l.name}</span>
                   </span>
-                  <span className="font-mono text-xs">{l.units.toLocaleString()}</span>
+                  <span className="font-mono text-xs">{noStock ? "–" : l.units.toLocaleString()}</span>
                 </button>
               );
             })}
             {unplaced > 0 && (
               <p className="mt-2 text-[11px] text-muted">
-                {unplaced} location{unplaced === 1 ? " has" : "s have"} no city in Shopify, so {unplaced === 1 ? "it isn't" : "they aren't"} on the map.
+                {unplaced} location{unplaced === 1 ? " has" : "s have"} no city in {label}, so {unplaced === 1 ? "it isn't" : "they aren't"} on the map.
               </p>
             )}
           </div>

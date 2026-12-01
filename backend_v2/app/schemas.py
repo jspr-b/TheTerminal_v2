@@ -168,6 +168,14 @@ class StorePeriod(BaseModel):
     countries: int
 
 
+class DataSource(BaseModel):
+    """Where a merchant's data comes from: drives every source chip, so UCI data is never called Shopify."""
+    source: str | None
+    label: str
+    has_stock: bool
+    note: str
+
+
 class StoreSummary(BaseModel):
     """Exact Shopify numbers for 'Your store' on Command."""
     days: int
@@ -236,7 +244,7 @@ class VariantStock(BaseModel):
     id: UUID
     title: str | None
     sku: str | None
-    units: int
+    units: int | None  # None: the shop has no stock data (e.g. UCI), not 0
 
 
 class BoughtTogether(BaseModel):
@@ -257,7 +265,7 @@ class OverviewProduct(BaseModel):
     id: UUID
     title: str
     product_type: str | None
-    units: int
+    units: int | None  # None: the shop has no stock data (e.g. UCI), not 0
     sold_14d: int
     sales_28d: list[int]
     forecast_state: Literal["forecast", "stale", "too_few_sales"]
@@ -318,7 +326,7 @@ class ProductDetail(BaseModel):
     id: UUID
     title: str
     product_type: str | None
-    units: int
+    units: int | None  # None: the shop has no stock data (e.g. UCI), not 0
     by_location: list[ProductLocationStock]
     forecast_state: Literal["forecast", "stale", "too_few_sales"]
     forecast: ForecastRange | None

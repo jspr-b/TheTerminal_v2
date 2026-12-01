@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { OverviewProduct, ProductPairs } from "@/lib/api";
 import { worldData } from "./data";
 import { createWorld, type WorldApi } from "./engine";
+import SourceChip from "@/components/shared/SourceChip";
 
 /**
  * The product page's "Bought together": the same galaxy as the Products world, focused on this product.
@@ -66,7 +67,7 @@ export default function ProductGalaxy({ productId, products, pairs }: { productI
       {failed && <p className="absolute inset-0 grid place-items-center text-muted">The 3D view could not start in this browser.</p>}
       <div className="pointer-events-none absolute left-5 top-4 z-[2]">
         <div className="text-sm font-medium">
-          Bought in the same order<span className="source-chip">Shopify</span>
+          Bought in the same order<SourceChip source="shopify" />
         </div>
         <div className="text-[11px] text-muted">Last 90 days, the same galaxy as on Products. Click a product to see it · Esc returns here.</div>
       </div>

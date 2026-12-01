@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Attention, AttentionItem } from "./attention";
+import { useSourceLabel } from "@/lib/dataSource";
 
 export const ATTN_H = 190;
 
@@ -86,10 +87,12 @@ function Group({ title, chips, children }: { title: string; chips: string[]; chi
 
 /** "Needs attention": Kumo's numbers next to Shopify facts, grouped by the question they answer. */
 export default function AttentionStrip({ open, onClose, a, onHover }: { open: boolean; onClose: () => void; a: Attention; onHover: (it: AttentionItem | null) => void }) {
+  const label = useSourceLabel();
   const shortIds = new Set(a.short.map((s) => s.id));
   const busiest = a.busiest.filter((b) => !shortIds.has(b.id));   // never the same card twice
   const count = a.short.length + busiest.length + a.above.length + a.below.length;
-  const stock = (it: AttentionItem) => ({ value: it.stock, range: it.range });
+  const stock = (it: AttentionItem) => ({ value: it.stock ?? 0, range: it.range });
+  const have = (it: AttentionItem) => (it.stock === null ? "no stock data" : `you have ${it.stock}`);
   const sold = (it: AttentionItem) => ({ value: it.actual ?? 0, range: it.checked ?? null });
   return (
     <section
@@ -105,7 +108,7 @@ export default function AttentionStrip({ open, onClose, a, onHover }: { open: bo
       </button>
       <div className="mb-2 flex items-baseline gap-2.5 pr-8">
         <b className="text-[13px]">Needs attention</b>
-        <span className="min-w-0 text-[11px] text-muted">Kumo&apos;s numbers next to your Shopify stock and sales · hover to see where the stock sits, click to open</span>
+        <span className="min-w-0 text-[11px] text-muted">Kumo&apos;s numbers next to your {label} stock and sales · hover to see where the stock sits, click to open</span>
         <Link href="/products" className="ml-auto flex-none text-[11px] text-accent">
           All products →
         </Link>
@@ -115,30 +118,30 @@ export default function AttentionStrip({ open, onClose, a, onHover }: { open: bo
       ) : (
         <div className="flex gap-[18px] overflow-x-auto px-0.5 pb-1.5 pt-0.5 [scrollbar-width:thin]">
           {a.short.length > 0 && (
-            <Group title="Kumo expects more than your stock" chips={["Kumo", "Shopify"]}>
+            <Group title="Kumo expects more than your stock" chips={["Kumo", label]}>
               {a.short.map((it) => (
-                <Card key={it.id} it={it} head="Kumo: likely sells" value={`${it.range?.lo}–${it.range?.hi}`} line2={`you have ${it.stock} · next 14 days`} line3={where(it)} bar={stock(it)} onHover={onHover} />
+                <Card key={it.id} it={it} head="Kumo: likely sells" value={`${it.range?.lo}–${it.range?.hi}`} line2={`${have(it)} · next 14 days`} line3={where(it)} bar={stock(it)} onHover={onHover} />
               ))}
             </Group>
           )}
           {busiest.length > 0 && (
             <Group title="Kumo's busiest next 14 days" chips={["Kumo"]}>
               {busiest.map((it) => (
-                <Card key={it.id} it={it} head="Kumo: likely sells" value={`${it.range?.lo}–${it.range?.hi}`} line2={`you have ${it.stock}`} line3={where(it)} bar={stock(it)} onHover={onHover} />
+                <Card key={it.id} it={it} head="Kumo: likely sells" value={`${it.range?.lo}–${it.range?.hi}`} line2={have(it)} line3={where(it)} bar={stock(it)} onHover={onHover} />
               ))}
             </Group>
           )}
           {a.above.length > 0 && (
-            <Group title="Sold more than Kumo expected" chips={["Kumo", "Shopify"]}>
+            <Group title="Sold more than Kumo expected" chips={["Kumo", label]}>
               {a.above.map((it) => (
-                <Card key={it.id} it={it} head="Sold" value={`${it.actual} in 14 days`} line2={`Kumo's range was ${it.checked?.lo}–${it.checked?.hi}`} line3={`you have ${it.stock} · ${where(it)}`} bar={sold(it)} onHover={onHover} />
+                <Card key={it.id} it={it} head="Sold" value={`${it.actual} in 14 days`} line2={`Kumo's range was ${it.checked?.lo}–${it.checked?.hi}`} line3={`${have(it)} · ${where(it)}`} bar={sold(it)} onHover={onHover} />
               ))}
             </Group>
           )}
           {a.below.length > 0 && (
-            <Group title="Sold less than Kumo expected" chips={["Kumo", "Shopify"]}>
+            <Group title="Sold less than Kumo expected" chips={["Kumo", label]}>
               {a.below.map((it) => (
-                <Card key={it.id} it={it} head="Sold" value={`${it.actual} in 14 days`} line2={`Kumo's range was ${it.checked?.lo}–${it.checked?.hi}`} line3={`you have ${it.stock} · ${where(it)}`} bar={sold(it)} onHover={onHover} />
+                <Card key={it.id} it={it} head="Sold" value={`${it.actual} in 14 days`} line2={`Kumo's range was ${it.checked?.lo}–${it.checked?.hi}`} line3={`${have(it)} · ${where(it)}`} bar={sold(it)} onHover={onHover} />
               ))}
             </Group>
           )}

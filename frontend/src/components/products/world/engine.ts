@@ -12,7 +12,8 @@ export interface WorldProduct {
   title: string;
   type: string;
   color: string;
-  stock: number;
+  /** null: the shop has no stock data (e.g. UCI). */
+  stock: number | null;
   /** Kumo's 14-day range, null when there are too few sales. */
   f: { lo: number; mid: number; hi: number } | null;
   /** Sell-out (our math), only when it may be shown; null otherwise or when it lasts. */
@@ -244,15 +245,15 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
     g.fillText(p.title, 72, 70, 470);
     g.fillStyle = "#8d8da6";
     g.font = `26px ${FONT}`;
-    g.fillText(`${p.stock} in stock · ${p.f ? `likely ${p.f.lo}–${p.f.hi}` : "too few sales"}`, 72, 118, 470);
+    g.fillText(`${p.stock === null ? "no stock data" : `${p.stock} in stock`} · ${p.f ? `likely ${p.f.lo}–${p.f.hi}` : "too few sales"}`, 72, 118, 470);
     if (p.f) {
       const x0 = 500;
       const W = 230;   // ends at 730: the run-out text gets its own column on the right
-      const m = Math.max(p.stock, p.f.hi, 1) * 1.08;
+      const m = Math.max(p.stock ?? 0, p.f.hi, 1) * 1.08;
       const x = (v: number) => x0 + (Math.max(0, v) / m) * W;
       const c = p.band ? RISK[p.band] : ACCENT;
       g.fillStyle = "rgba(255,255,255,.2)";
-      g.fillRect(x0, 80, x(p.stock) - x0, 8);
+      if (p.stock !== null) g.fillRect(x0, 80, x(p.stock) - x0, 8);
       g.fillStyle = c + "38";
       g.strokeStyle = c;
       g.lineWidth = 2;
@@ -261,7 +262,7 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
       g.fill();
       g.stroke();
       g.fillStyle = "#e7e7f0";
-      g.fillRect(x(p.stock) - 2, 58, 4, 52);
+      if (p.stock !== null) g.fillRect(x(p.stock) - 2, 58, 4, 52);
     }
     g.font = `500 24px ${FONT}`;
     g.textAlign = "right";
@@ -300,7 +301,7 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
       towers.push(m);
     });
     if (p.f) {
-      let st = p.stock;
+      let st = p.stock ?? 0;   // without stock data p.out is null, so nothing turns red
       for (let k = 1; k <= 14; k++) {
         st -= p.f.mid / 14;
         const gone = p.out !== null && st <= 0;
@@ -432,13 +433,13 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
         const d0 = day;
         const same = p.past.filter((_, j) => j !== d0 && (j - d0) % 7 === 0);
         if (same.length) row.append(stat(`${Math.min(...same)}–${Math.max(...same)}`, `usual on a ${weekday(offset)}`));
-        if (offset === 0) row.append(stat(String(p.stock), "in stock", "#e7e7f0", "#8d8da6", "right"));
+        if (offset === 0) row.append(stat(p.stock === null ? "–" : String(p.stock), p.stock === null ? "no stock data" : "in stock", "#e7e7f0", "#8d8da6", "right"));
       } else if (p.f) {
         row.append(stat(`${Math.floor(p.f.lo / 14)}–${Math.ceil(p.f.hi / 14)}`, "likely · Kumo"));
         if (p.band) row.append(u.gone ? stat("gone", "stock · untested", RISK.high, "#fbbf24", "right") : stat(`~${u.left as number}`, "stock left · untested", "#e7e7f0", "#fbbf24", "right"));
       }
     } else {
-      row.append(stat(String(p.stock), "in stock"), stat(p.f ? `${p.f.lo}–${p.f.hi}` : "–", p.f ? "likely sells" : "too few sales"));
+      row.append(stat(p.stock === null ? "–" : String(p.stock), p.stock === null ? "no stock data" : "in stock"), stat(p.f ? `${p.f.lo}–${p.f.hi}` : "–", p.f ? "likely sells" : "too few sales"));
     }
     card.append(row);
     if (!(skyCard && day !== null && tw) && p.out && p.band) {

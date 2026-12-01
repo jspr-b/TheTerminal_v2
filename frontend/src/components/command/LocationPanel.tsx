@@ -6,6 +6,7 @@ import type { CommandLocation, CommandView, OverviewProduct, TrackRecord } from 
 import { day } from "@/lib/format";
 import type { Attention } from "./attention";
 import { KIND_COLOR, NodeShape, type PlacedCustomer } from "./GlobeMap";
+import { useDataSource } from "@/lib/dataSource";
 
 /**
  * A store or warehouse, as in docs/mockups/location-card.html. Top: general Shopify facts. Lower: more specific.
@@ -28,7 +29,7 @@ function km(a: [number, number], b: [number, number]) {
 type Tone = "place" | "customers" | "kumo" | "sample" | "plain";
 
 /** A section as its own tinted block, so the card reads as steps from general to specific. */
-function Block({ title, chip, tone, accent, children }: { title: string; chip?: "Shopify" | "Kumo"; tone: Tone; accent: string; children: React.ReactNode }) {
+function Block({ title, chip, tone, accent, children }: { title: string; chip?: string; tone: Tone; accent: string; children: React.ReactNode }) {
   const colour = tone === "customers" ? CUSTOMER : tone === "kumo" ? KUMO : tone === "place" ? accent : "#8d8da6";
   const style =
     tone === "sample"
@@ -71,12 +72,12 @@ function Row({ k, v, colour }: { k: React.ReactNode; v: React.ReactNode; colour?
 const Why = ({ children }: { children: React.ReactNode }) => <p className="mt-1 text-[10.5px] leading-snug text-[#7a7a96]">{children}</p>;
 
 /** Kumo's range as a violet band, with your stock as a white tick: Kumo's own numbers, side by side. */
-function RangeBar({ lo, hi, stock }: { lo: number; hi: number; stock: number }) {
-  const max = Math.max(hi, stock, 1) * 1.08;
+function RangeBar({ lo, hi, stock }: { lo: number; hi: number; stock: number | null }) {
+  const max = Math.max(hi, stock ?? 0, 1) * 1.08;
   return (
     <span className="relative mt-1.5 block h-[6px] rounded-full bg-white/[0.06]" aria-hidden="true">
       <i className="absolute inset-y-0 block rounded-full" style={{ left: `${(lo / max) * 100}%`, width: `${Math.max(2, ((hi - lo) / max) * 100)}%`, background: `linear-gradient(90deg, ${KUMO}88, ${KUMO})` }} />
-      <i className="absolute -top-[3px] block h-[12px] w-[2px] rounded bg-white" style={{ left: `calc(${(stock / max) * 100}% - 1px)` }} />
+      {stock !== null && <i className="absolute -top-[3px] block h-[12px] w-[2px] rounded bg-white" style={{ left: `calc(${(stock / max) * 100}% - 1px)` }} />}
     </span>
   );
 }
@@ -114,6 +115,9 @@ export default function LocationPanel({
   people: PlacedCustomer[];
   onBack: () => void;
 }) {
+  const src = useDataSource();
+  const label = src?.label ?? "Shopify";
+  const noStock = src !== null && !src.has_stock;   // e.g. UCI: stock unknown, never shown as 0
   const store = location.kind === "store";
   const accent = KIND_COLOR[location.kind] ?? KUMO;
   const all = data.locations.reduce((a, l) => a + l.units, 0);
@@ -150,7 +154,7 @@ export default function LocationPanel({
   const checked = track?.products ?? [];
   const off = checked.filter((t) => t.result !== "inside");
 
-  const kpis: [string, string, string][] = [
+  const kpis: [string, string, string][] = noStock ? [["–", "no stock data in this shop's data", "#a9a9c2"]] : [
     [location.units.toLocaleString(), "units in stock here", accent],
     [`${Math.round(share * 100)}%`, "of all your stock", accent],
     [`${location.products} of ${data.products.length}`, "products stocked here", "#a9b4ff"],
@@ -177,7 +181,7 @@ export default function LocationPanel({
                 </span>
               </div>
               <p className="text-[11px] leading-snug text-[#a9a9c2]">
-                {[location.city, location.country].filter(Boolean).join(", ") || "No city in Shopify"} · <span className="text-[#8d8da6]">Shopify</span>
+                {[location.city, location.country].filter(Boolean).join(", ") || `No city in ${label}`} · <span className="text-[#8d8da6]">{label}</span>
               </p>
             </div>
           </div>
@@ -191,13 +195,13 @@ export default function LocationPanel({
               </div>
             ))}
           </div>
-          <div className="mt-2 h-[5px] overflow-hidden rounded-full bg-white/[0.06]" title="Share of all your stock">
+          <div className={`mt-2 h-[5px] overflow-hidden rounded-full bg-white/[0.06] ${noStock ? "hidden" : ""}`} title="Share of all your stock">
             <i className="block h-full rounded-full" style={{ width: `${share * 100}%`, background: `linear-gradient(90deg, ${accent}99, ${accent})` }} />
           </div>
         </div>
 
         <div className="px-3 pb-3">
-          <Block title="Customers around it" chip="Shopify" tone="customers" accent={accent}>
+          <Block title="Customers around it" chip={label} tone="customers" accent={accent}>
             {position ? (
               <>
                 <Row k={`Customers within ${NEAR_KM} km, last 14 days`} v={nearIds.size} colour={CUSTOMER} />
@@ -205,15 +209,16 @@ export default function LocationPanel({
                 {spots.length > 1 && (
                   <Row k={`Customers closer to this ${store ? "store" : "warehouse"} than to any other location`} v={`${closest.size} of ${everyone.size}`} colour={CUSTOMER} />
                 )}
-                <Why>From the customers&apos; shipping addresses. Shopify does not say which location shipped an order.</Why>
+                <Why>From the customers&apos; shipping addresses. {label} does not say which location shipped an order.</Why>
               </>
             ) : (
-              <p className="text-xs text-[#8d8da6]">This location has no city in Shopify, so it is not on the map.</p>
+              <p className="text-xs text-[#8d8da6]">This location has no city in {label}, so it is not on the map.</p>
             )}
           </Block>
 
-          <Block title="Lowest stock here" chip="Shopify" tone="place" accent={accent}>
-            {low.map((p) => (
+          <Block title="Lowest stock here" chip={label} tone="place" accent={accent}>
+            {noStock && <p className="text-xs text-[#8d8da6]">No stock data in this shop&apos;s data.</p>}
+            {!noStock && low.map((p) => (
               <Product key={p.id} id={p.id} title={p.title} right={<span style={{ color: accent }}>{p.here}</span>} sub={`${p.here} here of ${p.all} in all locations`}>
                 <span className="mt-1 block h-1 overflow-hidden rounded-full bg-white/[0.06]">
                   <i className="block h-full rounded-full" style={{ width: `${Math.round((p.all ? p.here / p.all : 0) * 100)}%`, background: `linear-gradient(90deg, ${accent}88, ${accent})` }} />
@@ -231,7 +236,7 @@ export default function LocationPanel({
                 id={p.id}
                 title={p.title}
                 right={<span className="whitespace-nowrap rounded-[5px] bg-[#7c8cff]/[0.22] px-1.5 font-sans text-[10.5px] text-[#dfe3ff]">up to {p.range?.hi}</span>}
-                sub={`Kumo ${p.range?.lo}–${p.range?.hi} units · stock ${p.stock} in all locations, ${hereOf.get(p.id) ?? 0} here`}
+                sub={`Kumo ${p.range?.lo}–${p.range?.hi} units · ${p.stock === null ? "no stock data" : `stock ${p.stock} in all locations, ${hereOf.get(p.id) ?? 0} here`}`}
               >
                 {p.range && <RangeBar lo={p.range.lo} hi={p.range.hi} stock={p.stock} />}
               </Product>
@@ -241,7 +246,7 @@ export default function LocationPanel({
               const lo = Math.floor(p.forecast?.lower ?? 0);
               const hi = Math.ceil(p.forecast?.upper ?? 0);
               return (
-                <Product key={p.id} id={p.id} title={p.title} right={<span className="text-[#c3c9ff]">{`${lo}–${hi}`}</span>} sub={`likely ${Math.round(p.forecast?.value ?? 0)} · stock ${hereOf.get(p.id) ?? 0} here, ${p.units} in all locations`}>
+                <Product key={p.id} id={p.id} title={p.title} right={<span className="text-[#c3c9ff]">{`${lo}–${hi}`}</span>} sub={`likely ${Math.round(p.forecast?.value ?? 0)} · ${p.units === null ? "no stock data" : `stock ${hereOf.get(p.id) ?? 0} here, ${p.units} in all locations`}`}>
                   <RangeBar lo={lo} hi={hi} stock={p.units} />
                 </Product>
               );

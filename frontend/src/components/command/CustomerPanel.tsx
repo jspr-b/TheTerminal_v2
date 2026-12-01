@@ -4,6 +4,8 @@ import Link from "next/link";
 import { SHOW_SAMPLES } from "@/components/product/SampleCards";
 import type { CustomerCard } from "@/lib/api";
 import { day } from "@/lib/format";
+import SourceChip from "@/components/shared/SourceChip";
+import { useSourceLabel } from "@/lib/dataSource";
 
 /** The customer colour: green, so customers read apart from products (violet) on Command. */
 const GREEN = "#4ade80";
@@ -41,11 +43,12 @@ const Band = ({ children }: { children: React.ReactNode }) => <span className="w
 
 /** One customer, as in docs/mockups/customer-dot.html: order facts now; Shopify extras and Kumo as samples (local only); personal data locked. */
 function Profile({ c, onOpen }: { c: CustomerCard; onOpen: (id: string) => void }) {
+  const label = useSourceLabel();
   const currency = c.currency;
   const max = Math.max(1, ...c.weekly);
   return (
     <div>
-      <Tier title="From Shopify" chip="Shopify">
+      <Tier title={`From ${label}`} chip={label}>
         <Row k="Orders" v={c.orders} mono />
         <Row k="First order · last order" v={`${day(c.first_order)} · ${day(c.last_order)}`} />
         <Row
@@ -70,7 +73,7 @@ function Profile({ c, onOpen }: { c: CustomerCard; onOpen: (id: string) => void 
           ))}
         </div>
       </Tier>
-      <Tier title="Shipping addresses" chip="Shopify">
+      <Tier title="Shipping addresses" chip={label}>
         {c.addresses.length ? (
           c.addresses.map((a, i) => (
             <div key={i} className="flex justify-between gap-3 py-[3px] text-xs">
@@ -88,7 +91,7 @@ function Profile({ c, onOpen }: { c: CustomerCard; onOpen: (id: string) => void 
           <p className="text-xs text-muted">No street address on their orders.</p>
         )}
       </Tier>
-      <Tier title="Same address, other accounts" chip="Shopify">
+      <Tier title="Same address, other accounts" chip={label}>
         {c.same_address.length ? (
           <>
             {c.same_address.map((t) => (
@@ -168,7 +171,7 @@ export default function CustomerPanel({
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 <h2 className="text-[15px] font-semibold">Customer {card.code}</h2>
-                <span className="source-chip">Shopify</span>
+                <SourceChip source="shopify" />
               </div>
               <p className="text-[11px] leading-snug text-muted">
                 {card.orders} {card.orders === 1 ? "order" : "orders"} since {day(card.first_order)}, last {day(card.last_order)}

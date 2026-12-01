@@ -1,5 +1,6 @@
 "use client";
 
+import { stockText } from "@/lib/format";
 import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
 import SalesSkyline from "@/components/product/SalesSkyline";
@@ -128,7 +129,7 @@ function Summary({
           <Sec>
             Stock now<SourceChip source="shopify" />
           </Sec>
-          <span className="font-mono text-[18px]">{p.units.toLocaleString()}</span>
+          <span className={`font-mono ${p.units === null ? "text-[13px] text-muted" : "text-[18px]"}`}>{stockText(p.units)}</span>
           <div className="text-[11px] text-muted">sold {p.sold_14d.toLocaleString()} in the last 14 days</div>
         </div>
         <div>
@@ -193,9 +194,9 @@ function SkylinePanel({ p, picked, track, onClear }: { p: OverviewProduct; picke
       sales={sales}
       forecast={f}
       stale={p.forecast_state === "stale"}
-      stock={p.units}
+      stock={p.units ?? 0}
       likelyOutDay={vis.shown && p.sellout ? p.sellout.likely_day : null}
-      showStock={vis.shown && f !== null}
+      showStock={vis.shown && f !== null && p.units !== null}
       untested={vis.untested}
       heading={
         <div className="flex items-start gap-2">
@@ -207,7 +208,7 @@ function SkylinePanel({ p, picked, track, onClear }: { p: OverviewProduct; picke
             </div>
             <div className="truncate text-[14px] font-semibold">{p.title}</div>
             <div className="truncate text-[11px] text-muted">
-              <span className="font-mono text-[#e7e7f0]">{p.units.toLocaleString()}</span> in stock · likely{" "}
+              {p.units === null ? <>no stock data · likely{" "}</> : <><span className="font-mono text-[#e7e7f0]">{p.units.toLocaleString()}</span> in stock · likely{" "}</>}
               <span className="font-mono text-[#e7e7f0]">{f ? rangeText(f) : "–"}</span>
               {check && <> · last check {check.result === "inside" ? "inside" : check.result === "above" ? "sold more" : "sold less"}</>}
             </div>

@@ -5,6 +5,7 @@ import { rangeText } from "@/components/shared/Forecast";
 import { ACCENT, DIM, RISK_COLOR, StockVsRange, UntestedTag } from "@/components/shared/ProductVisuals";
 import { RunoutChip } from "@/components/shared/Runout";
 import type { OverviewProduct } from "@/lib/api";
+import SourceChip from "@/components/shared/SourceChip";
 
 export const LIST_W = 340;
 
@@ -58,7 +59,7 @@ export default function ProductList({
             <span className="text-[11px] text-muted">{rows.length}</span>
           </div>
           <div className="mt-1 text-[11px] leading-snug text-muted">
-            Stock <span className="source-chip">Shopify</span> against what Kumo says will likely sell in 14 days <span className="source-chip">Kumo</span>
+            Stock <SourceChip source="shopify" /> against what Kumo says will likely sell in 14 days <span className="source-chip">Kumo</span>
           </div>
         </div>
         <ul className="min-h-0 flex-1 overflow-y-auto">
@@ -76,7 +77,7 @@ export default function ProductList({
                       {stale && <span className="stale-tag font-normal">stale</span>}
                     </div>
                     <div className="text-[11px] text-muted">
-                      <span className="font-mono text-[#e7e7f0]">{p.units.toLocaleString()}</span> in stock ·{" "}
+                      {p.units === null ? <>no stock data ·{" "}</> : <><span className="font-mono text-[#e7e7f0]">{p.units.toLocaleString()}</span> in stock ·{" "}</>}
                       {predicted && p.forecast ? (
                         <>
                           likely <span className="font-mono text-[#e7e7f0]">{rangeText(p.forecast)}</span>

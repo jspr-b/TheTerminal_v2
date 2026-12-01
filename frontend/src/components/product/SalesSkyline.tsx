@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { ForecastRange } from "@/lib/api";
 import { RISK_COLOR, UntestedTag, dayFromToday, dayName } from "@/components/shared/ProductVisuals";
+import SourceChip from "@/components/shared/SourceChip";
+import { SourceName } from "@/lib/dataSource";
 
 /** Same background as the basket galaxy stage. */
 const BG = "radial-gradient(75% 75% at 50% 42%,#121427 0%,#0a0a14 55%,#05050b 100%)";
@@ -382,7 +384,7 @@ export default function SalesSkyline({
       ) : (
       <div className="pointer-events-none absolute left-5 top-4 z-[2] max-w-[560px]">
         <div className="flex items-center text-[15px] font-semibold">
-          Sales skyline<span className="source-chip">Shopify</span>
+          Sales skyline<SourceChip source="shopify" />
           <span className="source-chip">Kumo</span>
         </div>
         <p className="mt-0.5 text-xs text-muted">
@@ -508,14 +510,14 @@ function PastDetail({ sales, i, compact = false }: { sales: { date: string; unit
     <>
       <div className="flex items-center text-[10px] uppercase tracking-[0.06em] text-muted">
         {dayName(s.date)}
-        <span className="source-chip">Shopify</span>
+        <SourceChip source="shopify" />
       </div>
       <div className="big my-1 font-mono text-[26px] leading-tight">
         {s.units}
         <small className="ml-1.5 font-sans text-xs text-muted">sold</small>
       </div>
       <Line label={`Same weekday, last ${same.length} weeks`} value={`${Math.min(...same)}–${Math.max(...same)}`} />
-      {!compact && <p className="mt-2 text-xs text-[#c9c9d8]">Exact sales from Shopify orders, cancelled orders left out.</p>}
+      {!compact && <p className="mt-2 text-xs text-[#c9c9d8]">Exact sales from <SourceName /> orders, cancelled orders left out.</p>}
     </>
   );
 }
