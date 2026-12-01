@@ -15,6 +15,9 @@ metadata:
     - status: ready
       timestamp: 2026-12-01T14:50:23.090116+01:00
       path: festivals/ready/product-build-PB0001
+    - status: active
+      timestamp: 2026-12-01T14:50:23.23018+01:00
+      path: festivals/active/product-build-PB0001
 type_config:
   auto_phases:
     - IMPLEMENT
