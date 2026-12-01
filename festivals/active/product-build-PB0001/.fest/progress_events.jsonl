@@ -1,0 +1,4 @@
+{"ts":"2026-12-01T13:50:23.328105Z","event":"completed","task":"001_IMPLEMENT/01_kumo_resilience/01_retry_and_backoff.md"}
+{"ts":"2026-12-01T13:50:23.350978Z","event":"blocked","task":"001_IMPLEMENT/01_kumo_resilience/03_first_hosted_run.md","reason":"needs owner (key / pilot store / terms)"}
+{"ts":"2026-12-01T13:50:23.373255Z","event":"blocked","task":"001_IMPLEMENT/04_proof/03_pilot_backtests.md","reason":"needs owner (key / pilot store / terms)"}
+{"ts":"2026-12-01T13:50:23.391722Z","event":"blocked","task":"001_IMPLEMENT/06_compliance/02_terms_in_writing.md","reason":"needs owner (key / pilot store / terms)"}

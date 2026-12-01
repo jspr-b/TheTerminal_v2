@@ -4,11 +4,13 @@ fest_id: 03_first_hosted_run.md
 fest_name: first_hosted_run
 fest_parent: 01_kumo_resilience
 fest_order: 3
-fest_status: pending
+fest_status: blocked
 fest_autonomy: medium
 fest_created: 2026-12-01T14:48:56.349503+01:00
+fest_updated: 2026-12-01T14:50:23.35111+01:00
 fest_tracking: true
 ---
+
 
 # Task: first hosted run
 
