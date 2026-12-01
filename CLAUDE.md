@@ -32,7 +32,10 @@ when real data exists for it, and adapt it. Never revive it wholesale.
 - Every sequence ends with something the owner can see: a short demo with a link and what changed.
 - Real data from the start: the free UCI Online Retail II shop (real UK online shop, CC BY 4.0) is loaded
   as a demo merchant, marked as UCI data, never presented as a Shopify customer's numbers. Made-up data
-  only for unit tests. No paid datasets. A real Shopify store's export (pilot) replaces it when available.
+  only for unit tests, with one exception (owner, 2026-12-01): the UCI demo shop is filled in with simulated but
+  realistic fields UCI lacks (homes weighted by real town populations, small towns included; a stock engine that
+  behaves like a real online shop; order details), so every page can be judged. Simulated parts are marked in the
+  app, Kumo never gets them, and nothing simulated counts as proof. No paid datasets. A real Shopify store's export (pilot) replaces it when available.
 - Independent sequences run in parallel with helpers; their work is checked before it is merged.
 - Heavy work (model installs, large builds) runs in the cloud (Codespaces or a server), not on the
   owner's Mac: its disk is nearly full.

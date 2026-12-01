@@ -31,12 +31,13 @@ fest_tracking: true
 
 | Milestone (visible result) | Sequences | Waits on owner |
 |---|---|---|
-| 1. App on real shop data (UCI) | 01 real_data_demo | |
-| 2. Real Kumo forecasts on the product page | 02 kumo_resilience (retries ✅, budget ✅, first hosted run), 03 proof (backtest tool) | NVIDIA key |
-| 3. Data and forecasts refresh by themselves | 04 auto_refresh (stale 48 h ✅), 05 complete_data, 06 live_updates | read_all_orders request |
-| 4. Backtests decide what is shown | 03 proof (claims register, pilot backtests) | pilot store |
-| 5. App online at a real address | 07 operations, 08 compliance | hosting choice, Shopify level 2, NVIDIA terms |
-| 6. Sign in with Shopify + subscription | 09 sign_in, 10 billing_and_account | Shopify app setup, billing decision |
+| 1. App on real shop data (UCI) | 01 real_data_demo ✅ | |
+| 1b. Every page judgeable: real extras + simulated homes, stock, order details | 02 realistic_demo_shop | |
+| 2. Real Kumo forecasts on the product page | 03 kumo_resilience (retries ✅, budget ✅, first hosted run), 04 proof (backtest tool) | NVIDIA key |
+| 3. Data and forecasts refresh by themselves | 05 auto_refresh (stale 48 h ✅), 06 complete_data, 07 live_updates | read_all_orders request |
+| 4. Backtests decide what is shown | 04 proof (claims register, pilot backtests) | pilot store |
+| 5. App online at a real address | 08 operations, 09 compliance | hosting choice, Shopify level 2, NVIDIA terms |
+| 6. Sign in with Shopify + subscription | 10 sign_in, 11 billing_and_account | Shopify app setup, billing decision |
 
 Rules: `fest next` only; every task build → test first → sabotage check → browser check → fest tick → commit;
 every sequence ends with gates and a demo for the owner. Owner-blocked tasks wait; the rest of their sequence goes on.
