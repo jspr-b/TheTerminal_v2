@@ -1,7 +1,7 @@
 # Demo notes: the app on the UCI shop (2026-11-27)
 
 Loaded: 4,707 products, 5,852 customers, 39,516 orders, 1,014,945 lines (under a minute).
-Screens: ~/.hermes/cache/scratch/uci-{command,product,products}.png
+Festival: PB0001 01_real_data_demo. Screens: ~/.hermes/cache/scratch/uci-{command,product,products}.png
 
 | Page / endpoint | Result on real data |
 |---|---|
