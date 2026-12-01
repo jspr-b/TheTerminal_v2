@@ -145,3 +145,54 @@ def test_service_reads_only_own_forecast_runs(client, shops, kumo, db):  # noqa:
 def test_forecast_without_kumo_key_is_refused(client, shops):  # noqa: F811
     a, _ = shops
     assert forecast(client, a).status_code == 503
+
+
+
+# Call budget and cost log (PB0001 01/02): a run never makes more Kumo calls than its budget,
+# best sellers go first, and every run records how many calls and bytes it used.
+
+def add_product_with_orders(db, shop, title, n):  # noqa: F811
+    product = uuid.uuid4()
+    db.execute("insert into products (id, merchant_id, source, external_id, title) values (%s, %s, 'shopify', %s, %s)",
+               (product, shop.merchant, f"p-{product}", title))
+    for i in range(n):
+        when = datetime.now(timezone.utc) - timedelta(days=2 + i)
+        order = uuid.uuid4()
+        db.execute("insert into orders (id, merchant_id, source, external_id, ordered_at) values (%s, %s, 'shopify', %s, %s)",
+                   (order, shop.merchant, f"o-{order}", when))
+        db.execute("insert into order_lines (merchant_id, source, external_id, order_id, product_id, quantity, price, ordered_at) values (%s, 'shopify', %s, %s, %s, 1, 10, %s)",
+                   (shop.merchant, f"l-{order}", order, product, when))
+    return product
+
+
+@pytest.fixture
+def budget(client, monkeypatch):  # noqa: F811
+    from app import forecast as fc
+    from app.config import Settings, get_settings
+    monkeypatch.setattr(fc, "BATCH", 1)  # one product per call, so the budget is easy to see
+    holder = {"calls": 1}
+    client.app.dependency_overrides[get_settings] = lambda: Settings(nvidia_api_key="x", kumo_max_calls_per_run=holder["calls"])
+    return holder
+
+
+def test_run_stops_at_the_call_budget_and_forecasts_best_sellers_first(client, shops, kumo, budget, db):  # noqa: F811
+    a, _ = shops
+    do_import(client, a, "a")
+    slow = add_product_with_orders(db, a, "slow", 3)
+    fast = add_product_with_orders(db, a, "fast", 9)
+    forecast(client, a)
+    assert len(kumo["now"].payloads) == 1
+    predicted = {r[0] for r in db.execute("select entity_id from predictions where merchant_id = %s", (a.merchant,)).fetchall()}
+    assert predicted == {fast} and slow not in predicted
+
+
+def test_run_records_calls_and_payload_size(client, shops, kumo, budget, db):  # noqa: F811
+    a, _ = shops
+    do_import(client, a, "a")
+    add_product_with_orders(db, a, "one", 3)
+    add_product_with_orders(db, a, "two", 4)
+    budget["calls"] = 5
+    forecast(client, a)
+    calls, size, status = db.execute("select calls, payload_bytes, status from kumo_runs where merchant_id = %s", (a.merchant,)).fetchone()
+    assert status == "done" and calls == len(kumo["now"].payloads) == 2
+    assert size == sum(len(json.dumps(p)) for p in kumo["now"].payloads)

@@ -3,3 +3,4 @@
 {"ts":"2026-12-01T13:50:23.373255Z","event":"blocked","task":"001_IMPLEMENT/04_proof/03_pilot_backtests.md","reason":"needs owner (key / pilot store / terms)"}
 {"ts":"2026-12-01T13:50:23.391722Z","event":"blocked","task":"001_IMPLEMENT/06_compliance/02_terms_in_writing.md","reason":"needs owner (key / pilot store / terms)"}
 {"ts":"2026-12-01T14:12:00.953919Z","event":"blocked","task":"001_IMPLEMENT/09_billing_and_account/01_billing_decision.md","reason":"owner: Stripe or Shopify Billing"}
+{"ts":"2026-12-01T14:15:05.433854Z","event":"completed","task":"001_IMPLEMENT/01_kumo_resilience/02_call_budget.md"}

@@ -127,8 +127,9 @@ async def start_import(integration_id: UUID, merchant: Merchant, svc: Service, s
 
 
 @app.post("/merchants/{merchant_id}/forecasts", response_model=ForecastStarted, status_code=status.HTTP_202_ACCEPTED)
-async def start_forecast(merchant: Merchant, svc: Service, kumo: Annotated[Forecaster, Depends(get_kumo)], tasks: BackgroundTasks) -> ForecastStarted:
-    tasks.add_task(run_demand_forecast, svc, kumo, merchant)
+async def start_forecast(merchant: Merchant, svc: Service, kumo: Annotated[Forecaster, Depends(get_kumo)], tasks: BackgroundTasks,
+                         settings: Annotated[Settings, Depends(get_settings)]) -> ForecastStarted:
+    tasks.add_task(run_demand_forecast, svc, kumo, merchant, max_calls=settings.kumo_max_calls_per_run)
     return ForecastStarted(status="forecasting")
 
 

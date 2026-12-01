@@ -138,11 +138,12 @@ class OntologyService:
                    values (%s, %s, %s, %s, 'store', %s, %s, %s, %s, now())""",
                 (merchant_id, run_id, model, f"kumo-{model}", merchant_id, target, horizon_days, Jsonb(payload)))
 
-    async def finish_kumo_run(self, merchant_id: UUID, run_id: UUID, status: str, rows: int = 0, latency_ms: int | None = None, error: str | None = None) -> None:
+    async def finish_kumo_run(self, merchant_id: UUID, run_id: UUID, status: str, rows: int = 0, latency_ms: int | None = None, error: str | None = None,
+                              calls: int = 0, payload_bytes: int = 0) -> None:
         async with self.pool.connection() as conn:
             await conn.execute(
-                "update kumo_runs set status = %s, rows = %s, latency_ms = %s, error = %s, finished_at = now() where merchant_id = %s and id = %s",
-                (status, rows, latency_ms, error, merchant_id, run_id))
+                "update kumo_runs set status = %s, rows = %s, latency_ms = %s, error = %s, calls = %s, payload_bytes = %s, finished_at = now() where merchant_id = %s and id = %s",
+                (status, rows, latency_ms, error, calls, payload_bytes, merchant_id, run_id))
 
     async def save_predictions(self, merchant_id: UUID, run_id: UUID, target: str, horizon_days: int, ranges: dict[UUID, dict]) -> None:
         async with self.pool.connection() as conn:

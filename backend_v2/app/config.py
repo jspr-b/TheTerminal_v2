@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     nango_host: str = "https://api.nango.dev"
     # Hosted Kumo. Unset means forecasts are off; setting it is the owner's switch (D016).
     nvidia_api_key: str | None = None
+    # Most hosted Kumo calls one demand run may make (160 products per call): 20 calls = 3,200 products.
+    kumo_max_calls_per_run: int = 20
     # Where Kumo runs. "local" uses open weights on this server and sends nothing out (kumo_local.py).
     kumo_runtime: Literal["hosted", "local"] = "hosted"
     # The GPU worker (gpu_worker/) for Kumo Forecast and Kumo Anomaly. Unset: those sections say "needs GPU".
