@@ -20,10 +20,10 @@ Commit all changes from this sequence using the `fest commit` command.
 
 ## Pre-Commit Checklist
 
-- [ ] All tests pass
+- [x] All tests pass
 - [ ] Linting is clean
-- [ ] No debug code or temporary files
-- [ ] No secrets or credentials in staged changes
+- [x] No debug code or temporary files
+- [x] No secrets or credentials in staged changes
 
 ## Commit Command
 
@@ -66,3 +66,9 @@ The following practices are **prohibited** in commit messages:
 - [ ] Commit created with `fest commit` (not `git commit`)
 - [ ] Message describes what changed and why
 - [ ] No prohibited content in commit message
+
+## Findings
+
+- 447 backend tests, tsc clean; no linter configured (Linting box open, see 07).
+- Earlier task commits used plain `git commit` (CLAUDE.md: commit after every task); this close-out uses `fest commit`.
+- Demo for the owner: docs/demos/m1-uci-shop.md.
