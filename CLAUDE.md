@@ -25,6 +25,26 @@ when real data exists for it, and adapt it. Never revive it wholesale.
 - Build order: Kumo first, then data, live updates, running online, pilot store; sign-in and billing last.
   Festival: festivals/active/product-build-PB0001.
 
+## How we build (owner, 2026-11-27)
+- Follow the festival strictly: `fest next`, one task at a time, no jumping between sequences.
+- Every task: build → test first → sabotage check → check in the browser → `fest task completed` → commit.
+  Run each sequence's testing, review, iterate and commit gates before moving on.
+- Every sequence ends with something the owner can see: a short demo with a link and what changed.
+- Real data from the start: the free UCI Online Retail II shop (real UK online shop, CC BY 4.0) is loaded
+  as a demo merchant, marked as UCI data, never presented as a Shopify customer's numbers. Made-up data
+  only for unit tests. No paid datasets. A real Shopify store's export (pilot) replaces it when available.
+- Independent sequences run in parallel with helpers; their work is checked before it is merged.
+- Heavy work (model installs, large builds) runs in the cloud (Codespaces or a server), not on the
+  owner's Mac: its disk is nearly full.
+- No Playwright.
+- Milestones, in order, each one visible:
+  1. The app on real shop data (UCI)
+  2. Real Kumo forecasts on the product page (needs the NVIDIA key)
+  3. Data and forecasts refresh by themselves
+  4. Backtests decide which predictions may be shown
+  5. The app online at a real address
+  6. Sign in with Shopify and the subscription
+
 ## Layout
 frontend/             New Next.js app
 backend_v2/           FastAPI service and database

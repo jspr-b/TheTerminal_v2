@@ -16,19 +16,16 @@
 
 - NVIDIA key (01/03), pilot store (04/03), NVIDIA and Shopify terms (06/02)
 
-## Build order (docs/production-v1.md, reverse path read bottom-up; sequence number = build order)
+## Build order by milestone (CLAUDE.md "How we build"; sequence number = build order)
 
-| Seq | Contents | Waits on owner |
+| Milestone (visible result) | Sequences | Waits on owner |
 |---|---|---|
-| 01 kumo_resilience | retries ✅, call budget ✅, first hosted run | NVIDIA key (first run only) |
-| 02 proof | backtest tool, claims register, pilot backtests | pilot store (pilot part only) |
-| 03 auto_refresh | Kumo schedule from the budget, stale after 48 h ✅, refresh status | |
-| 04 complete_data | full history (read_all_orders), refunds, fulfillments | read_all_orders request |
-| 05 live_updates | Shopify webhooks, safety sync, Kumo after big changes | |
-| 06 operations | CI, API container, monitoring | hosting choice (deploy only) |
-| 07 compliance | Shopify privacy webhooks, terms | Shopify level 2, NVIDIA terms |
-| 08 sign_in | Shopify OAuth, connect + import, real session | Shopify app setup |
-| 09 billing_and_account | subscription, account, legal | billing decision |
+| 1. App on real shop data (UCI) | 01 real_data_demo | |
+| 2. Real Kumo forecasts on the product page | 02 kumo_resilience (retries ✅, budget ✅, first hosted run), 03 proof (backtest tool) | NVIDIA key |
+| 3. Data and forecasts refresh by themselves | 04 auto_refresh (stale 48 h ✅), 05 complete_data, 06 live_updates | read_all_orders request |
+| 4. Backtests decide what is shown | 03 proof (claims register, pilot backtests) | pilot store |
+| 5. App online at a real address | 07 operations, 08 compliance | hosting choice, Shopify level 2, NVIDIA terms |
+| 6. Sign in with Shopify + subscription | 09 sign_in, 10 billing_and_account | Shopify app setup, billing decision |
 
-Rule: work strictly with `fest next`; run each sequence's testing, review, iterate and commit gates before moving on.
-A sequence with an owner-blocked task finishes its other tasks and gates; the blocked task is picked up when unblocked.
+Rules: `fest next` only; every task build → test first → sabotage check → browser check → fest tick → commit;
+every sequence ends with gates and a demo for the owner. Owner-blocked tasks wait; the rest of their sequence goes on.
