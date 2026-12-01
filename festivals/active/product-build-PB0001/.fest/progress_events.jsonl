@@ -21,3 +21,5 @@
 {"ts":"2026-12-01T19:01:18.160146Z","event":"completed","task":"001_IMPLEMENT/03_kumo_resilience/02_call_budget.md"}
 {"ts":"2026-12-01T19:03:02.792174Z","event":"completed","task":"001_IMPLEMENT/02_realistic_demo_shop/02_customer_addresses.md"}
 {"ts":"2026-12-01T19:40:07.261934Z","event":"completed","task":"001_IMPLEMENT/02_realistic_demo_shop/03_stock_engine.md"}
+{"ts":"2026-12-01T20:03:58.9118Z","event":"completed","task":"001_IMPLEMENT/02_realistic_demo_shop/04_products_split_view.md"}
+{"ts":"2026-12-01T20:03:58.941943Z","event":"completed","task":"001_IMPLEMENT/02_realistic_demo_shop/05_attention_bar_quiet.md"}

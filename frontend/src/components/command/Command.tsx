@@ -150,8 +150,10 @@ export default function Command() {
   const unplaced = (data?.locations.length ?? 0) - placed.length;
   const att = useMemo(() => (data ? attention(data, products, track) : null), [data, products, track]);
   const onHover = useCallback((it: AttentionItem | null) => setFocus(it ? { title: it.title, at: Object.fromEntries(it.at.map((a) => [a.id, a.units])) } : null), []);
-  const insets = { right: storeOpen ? STORE_W + 12 : 0, bottom: attnOpen ? ATTN_H : 0 };
   const attnCount = att ? att.short.length + att.busiest.filter((b) => !att.short.some((s) => s.id === b.id)).length + att.above.length + att.below.length : 0;
+  // Nothing to show (e.g. before Kumo's first run): one quiet line instead of a big empty bar (owner, 2026-12-01)
+  const attnEmpty = att !== null && attnCount === 0;
+  const insets = { right: storeOpen ? STORE_W + 12 : 0, bottom: attnOpen && !attnEmpty ? ATTN_H : 0 };
 
   return (
     <div className="flex h-screen overflow-hidden">
@@ -196,7 +198,12 @@ export default function Command() {
               position={placed.find((l) => l.id === selected)?.position ?? null}
             />
           )}
-          {att && <AttentionStrip open={attnOpen} onClose={() => setAttnOpen(false)} a={att} onHover={onHover} />}
+          {att && !attnEmpty && <AttentionStrip open={attnOpen} onClose={() => setAttnOpen(false)} a={att} onHover={onHover} />}
+          {attnEmpty && (
+            <p className="pointer-events-none absolute bottom-3.5 left-1/2 z-[5] -translate-x-1/2 whitespace-nowrap rounded-[9px] border border-edge bg-[#0c0c16]/80 px-2.5 py-1 text-xs text-[#6c6c86]">
+              Needs attention: {att.forecasted === 0 ? "fills in once Kumo has made predictions" : "nothing stands out right now"}
+            </p>
+          )}
           {/* bring the panels back */}
           <button
             type="button"
@@ -208,7 +215,7 @@ export default function Command() {
           <button
             type="button"
             onClick={() => setAttnOpen(true)}
-            className={`absolute bottom-3.5 left-1/2 z-[5] -translate-x-1/2 rounded-[9px] border border-edge bg-[#0c0c16]/90 px-2.5 py-1 text-xs text-muted transition-opacity delay-150 hover:border-accent hover:text-[#e7e7f0] ${attnOpen ? "pointer-events-none opacity-0" : "opacity-100"}`}
+            className={`absolute bottom-3.5 left-1/2 z-[5] -translate-x-1/2 rounded-[9px] border border-edge bg-[#0c0c16]/90 px-2.5 py-1 text-xs text-muted transition-opacity delay-150 hover:border-accent hover:text-[#e7e7f0] ${attnOpen || attnEmpty ? "pointer-events-none opacity-0" : "opacity-100"}`}
           >
             ⌃ Needs attention{attnCount ? ` · ${attnCount}` : ""}
           </button>

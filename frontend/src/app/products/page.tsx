@@ -6,6 +6,7 @@ import { STAGE_BACKGROUND } from "@/components/shared/BasketGalaxy";
 import { LoadError, useLoad } from "@/components/shared/Load";
 import { RISK_TEXT, UntestedTag, selloutVisibility } from "@/components/shared/ProductVisuals";
 import PageShell from "@/components/shell/PageShell";
+import ProductCards, { CARDS_W } from "@/components/products/world/ProductCards";
 import ProductList, { LIST_W } from "@/components/products/world/ProductList";
 import { worldData } from "@/components/products/world/data";
 import { createWorld, type View, type WorldApi } from "@/components/products/world/engine";
@@ -50,6 +51,8 @@ function World() {
   const tip = useRef<HTMLDivElement>(null);
   const api = useRef<WorldApi | null>(null);
   const [failed, setFailed] = useState(false);
+  // the product under the mouse, in the galaxy or on a card: both light up
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const [q, setQ] = useState(params.get("q") ?? "");
   const [type, setType] = useState(params.get("type") ?? "");
   const [sort, setSort] = useState<Sort>(SORTS.some(([k]) => k === params.get("sort")) ? (params.get("sort") as Sort) : "runout");
@@ -93,6 +96,7 @@ function World() {
       onSelect: (i) => setParams({ focus: i === null ? null : world.items[i].id }, i !== null),
       onOpen: (i) => router.push(`/products/${encodeURIComponent(world.items[i].id)}`),
       onView: () => undefined,
+      onHover: setHoverIdx,
     })
       .then((w) => {
         if (cancelled) return w.dispose();
@@ -100,7 +104,10 @@ function World() {
         api.current = w;
         const { viewIndex: v, focusId: f, filter } = latest.current;
         if (filter) w.setFilter(...filter);
-        w.setInset(new URLSearchParams(window.location.search).get("list") === "1" ? LIST_W + 34 : 34);
+        const sp = new URLSearchParams(window.location.search);
+        const galaxy = !sp.get("view") || sp.get("view") === "galaxy";
+        w.setInset(galaxy ? CARDS_W : sp.get("list") === "1" ? LIST_W + 34 : 34);
+        w.setDetail(!galaxy);
         w.setView(v as View);
         w.select(f ? (world.index.get(f) ?? null) : null);
       })
@@ -141,7 +148,26 @@ function World() {
 
   // The slide-in list (state in the URL: ?list=1).
   const listOpen = params.get("list") === "1";
-  useEffect(() => api.current?.setInset(listOpen ? LIST_W + 34 : 34), [listOpen, world]);
+  // Galaxy: the best-seller cards sit next to it and show the details. Other views: the slide-in list and the in-world card.
+  // narrow screens: the cards slide in (same ?list=1 switch) so the galaxy keeps its room
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const el = host.current?.parentElement;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setNarrow(el.clientWidth < 1000));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const galaxyView = viewIndex === 0;
+  const sideCards = galaxyView && (!narrow || listOpen);
+  useEffect(() => {
+    api.current?.setInset(sideCards ? CARDS_W : galaxyView ? 34 : listOpen ? LIST_W + 34 : 34);
+    api.current?.setDetail(!galaxyView);
+  }, [listOpen, sideCards, galaxyView, world]);
+  const hoverCard = useCallback((i: number | null) => {
+    setHoverIdx(i);
+    api.current?.hover(i);
+  }, []);
   useEffect(() => {
     setParams({ q: q.trim() || null, type: type || null, sort: sort === "runout" ? null : sort });
   }, [q, type, sort, setParams]);
@@ -196,7 +222,7 @@ function World() {
 
         {/* filter bar */}
         {/* the bar and the answer line flow together, so a wrapped bar pushes the answer down instead of covering it */}
-        <div className="pointer-events-none absolute inset-x-4 top-3.5 z-[3] flex flex-col gap-2">
+        <div className="pointer-events-none absolute left-4 top-3.5 z-[3] flex flex-col gap-2" style={{ right: sideCards ? CARDS_W + 16 : 16 }}>
         <div className="pointer-events-auto flex flex-wrap items-center gap-2">
           <h1 className="mr-2.5 text-lg font-semibold">Products</h1>
           <label className="flex w-[200px] items-center gap-1.5 rounded-lg border border-edge bg-[#0c0c18]/85 px-2.5 py-1">
@@ -245,10 +271,39 @@ function World() {
           ← Back to all products <kbd className="rounded border border-edge px-1 font-mono text-[11px] text-muted">Esc</kbd>
         </button>
 
-        <div className={`pointer-events-none absolute bottom-[76px] right-[50px] z-[2] text-right text-[11px] text-[#55556d] transition-opacity ${listOpen ? "opacity-0" : "opacity-100"}`}>
+        <div
+          className={`pointer-events-none absolute bottom-[76px] z-[2] text-right text-[11px] text-[#55556d] transition-opacity ${listOpen && !sideCards ? "opacity-0" : "opacity-100"}`}
+          style={{ right: sideCards ? CARDS_W + 20 : 50 }}
+        >
           {hint}
         </div>
-        {world && (
+        {world && galaxyView && narrow && (
+          <button
+            type="button"
+            onClick={() => setParams({ list: listOpen ? null : "1" })}
+            aria-expanded={listOpen}
+            className="absolute top-[120px] z-[7] flex h-[112px] w-[34px] flex-col items-center justify-center gap-2 rounded-l-xl border border-r-0 border-edge bg-[#0f0f1c]/92 text-muted hover:text-[#e7e7f0]"
+            style={{ right: sideCards ? CARDS_W : 0 }}
+          >
+            <span className="text-sm">{listOpen ? "›" : "‹"}</span>
+            <span className="text-[11px] [writing-mode:vertical-rl]">Best sellers</span>
+          </button>
+        )}
+        {world && sideCards && (
+          <ProductCards
+            items={world.items}
+            products={world.products}
+            links={world.links}
+            matches={matches}
+            focusIdx={focusId ? (world.index.get(focusId) ?? null) : null}
+            hoverIdx={hoverIdx}
+            onHover={hoverCard}
+            onFocus={(i) => setParams({ focus: i === null ? null : world.items[i].id }, i !== null)}
+            sellout={vis.shown}
+            untested={vis.untested}
+          />
+        )}
+        {world && !galaxyView && (
           <ProductList
             open={listOpen}
             onToggle={() => setParams({ list: listOpen ? null : "1" })}
@@ -262,7 +317,7 @@ function World() {
           />
         )}
         {/* view switcher: the buttons play the morph animation */}
-        <div className="absolute bottom-4 left-1/2 z-[3] flex -translate-x-1/2 items-center gap-2 rounded-xl border border-edge bg-[#0c0c16]/85 p-1.5">
+        <div style={{ left: sideCards ? `calc((100% - ${CARDS_W}px) / 2)` : "50%" }} className="absolute bottom-4 z-[3] flex -translate-x-1/2 items-center gap-2 rounded-xl border border-edge bg-[#0c0c16]/85 p-1.5">
           <button
             type="button"
             onClick={() => goView(viewIndex - 1)}

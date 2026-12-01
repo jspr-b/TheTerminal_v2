@@ -22,6 +22,8 @@ export interface WorldProduct {
   /** Exact units per day, oldest first; the last value is today. */
   past: number[];
   sold14: number;
+  /** Place among the shop's best sellers (0 = most orders). The galaxy draws the top TOP big, the rest as background dots. */
+  rank: number;
 }
 export interface WorldPair {
   a: number;
@@ -31,6 +33,8 @@ export interface WorldPair {
 export type View = 0 | 1 | 2;
 export interface WorldCallbacks {
   onSelect: (index: number | null) => void;
+  /** The product under the pointer in the world (null when none), so a list can light up its card. */
+  onHover?: (index: number | null) => void;
   onOpen: (index: number) => void;
   onView: (view: View) => void;
 }
@@ -40,10 +44,22 @@ export interface WorldApi {
   setFilter: (matches: boolean[], order: number[]) => void;
   /** Pixels covered on the right (the product list): the detail card stays clear of it. */
   setInset: (px: number) => void;
+  /** Light up a product from outside (a card under the mouse); null clears it. */
+  hover: (index: number | null) => void;
+  /** Show the in-world detail card on select (off when a side list shows the details). */
+  setDetail: (on: boolean) => void;
   dispose: () => void;
 }
 
 const RISK: Record<"low" | "medium" | "high", string> = { high: "#f87171", medium: "#fbbf24", low: "#34d399" };
+/** Galaxy: this many best sellers are drawn big; the rest are small dots in the background (owner, 2026-12-01). */
+export const TOP = 30;
+/** Their names show without hovering. */
+const NAMED = 10;
+/** Lines drawn per product when nothing is selected: only its strongest pairs, so the map stays readable. */
+const LINES_EACH = 3;
+/** Partners gathered around a selected product. */
+const FOCUS_PARTNERS = 8;
 const ACCENT = "#7c8cff";
 const FONT = "IBM Plex Sans, Inter, system-ui, sans-serif";
 const MONO = "IBM Plex Mono, ui-monospace, monospace";
@@ -83,6 +99,7 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
   let disposed = false;
   let inset = 0;
   let insetNow = 0;
+  let detailOn = true;
 
   const R = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   R.setPixelRatio(Math.min(2, window.devicePixelRatio));
@@ -175,30 +192,55 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
   }
   const sizeSprite = (s: T.Sprite, h: number) => s.scale.set(h * (s.userData.aspect as number), h, 1);
 
-  // galaxy layout: a small 3D force layout
+  // galaxy layout: a small 3D force layout of the best sellers; the rest wait on a ring in the background
+  const top = prods.map((p) => p.rank < TOP);
+  const named = prods.map((p) => p.rank < NAMED);
+  // the lines drawn when nothing is selected: per best seller its LINES_EACH strongest pairs with other best sellers
+  const shownPair = pairs.map(() => false);
+  {
+    const per = new Map<number, number>();
+    pairs
+      .map((l, i) => ({ ...l, i }))
+      .filter((l) => top[l.a] && top[l.b])
+      .sort((x, y) => y.o - x.o)
+      .forEach((l) => {
+        if ((per.get(l.a) ?? 0) < LINES_EACH || (per.get(l.b) ?? 0) < LINES_EACH) {
+          shownPair[l.i] = true;
+          per.set(l.a, (per.get(l.a) ?? 0) + 1);
+          per.set(l.b, (per.get(l.b) ?? 0) + 1);
+        }
+      });
+  }
   let seed = 11;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const gal = prods.map(() => new THREE.Vector3((rnd() - 0.5) * 30, 10 + (rnd() - 0.5) * 20, (rnd() - 0.5) * 30));
   const pinned = new Set<number>();
+  const topIds = prods.flatMap((_, i) => (top[i] ? [i] : []));
+  // ball size: relative to the shop's biggest seller, so a big shop does not get giant balls
+  const maxSold14 = Math.max(1, ...prods.map((p) => p.sold14));
   const relax = (steps: number, fixed: number | null = null) => {
     for (let s = 0; s < steps; s++) {
       const f = gal.map(() => new THREE.Vector3());
-      for (let i = 0; i < N; i++)
-        for (let j = i + 1; j < N; j++) {
+      for (let x = 0; x < topIds.length; x++)
+        for (let y = x + 1; y < topIds.length; y++) {
+          const i = topIds[x];
+          const j = topIds[y];
           const d = gal[i].clone().sub(gal[j]);
           const L = Math.max(1, d.length());
-          d.multiplyScalar(140 / (L * L * L));
+          d.multiplyScalar(420 / (L * L * L));
           f[i].add(d);
           f[j].sub(d);
         }
-      pairs.forEach(({ a, b, o }) => {
+      pairs.forEach(({ a, b, o }, k) => {
+        if (!shownPair[k]) return;
         const d = gal[b].clone().sub(gal[a]);
         const L = d.length();
-        d.multiplyScalar(((L - (13 - (o / maxOrders) * 7)) * 0.04) / Math.max(L, 0.01));
+        d.multiplyScalar(((L - (15 - (o / maxOrders) * 7)) * 0.04) / Math.max(L, 0.01));
         f[a].add(d);
         f[b].sub(d);
       });
-      gal.forEach((p, i) => {
+      topIds.forEach((i) => {
+        const p = gal[i];
         f[i].add(new THREE.Vector3(0, 10, 0).sub(p).multiplyScalar(0.012));
         if (i !== fixed && !pinned.has(i)) p.add(f[i].clampLength(0, 2));
       });
@@ -206,9 +248,17 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
   };
   relax(400);
   {
-    const c = gal.reduce((a, v) => a.add(v.clone().divideScalar(N)), new THREE.Vector3());
-    const far = Math.max(1, ...gal.map((v) => v.distanceTo(c)));
-    gal.forEach((v) => v.sub(c).multiplyScalar(20 / far).add(new THREE.Vector3(0, 11, 0)));
+    const ids = topIds.length ? topIds : prods.map((_, i) => i);
+    const c = ids.reduce((a, i) => a.add(gal[i].clone().divideScalar(ids.length)), new THREE.Vector3());
+    const far = Math.max(1, ...ids.map((i) => gal[i].distanceTo(c)));
+    ids.forEach((i) => gal[i].sub(c).multiplyScalar(24 / far).add(new THREE.Vector3(0, 12, 0)));
+    // background: a loose ring behind and around the best sellers
+    const rest = prods.flatMap((_, i) => (top[i] ? [] : [i]));
+    rest.forEach((i, k) => {
+      const a = (k / Math.max(1, rest.length)) * Math.PI * 2 + rnd() * 0.15;
+      const r = 33 + rnd() * 12;
+      gal[i].set(Math.cos(a) * r, 3 + rnd() * 20, Math.sin(a) * r);
+    });
   }
 
   // skyline + cards layout
@@ -536,7 +586,7 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
     const wSky = g2s * (1 - s2c);
     const fz = ease(focus);
     const F = selected;
-    const near = F === null ? [] : partners(F);
+    const near = F === null ? [] : partners(F).slice(0, FOCUS_PARTNERS);   // a best seller can have 100+ partners: show the strongest
     const nearIds = new Set(near.map((n) => n.id));
     const hovNear = hovered === null ? null : new Set([hovered, ...partners(hovered).map((n) => n.id)]);
     items.forEach((it, id) => {
@@ -563,11 +613,12 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
       const cardDot = cp.clone().add(V(-10.6, 0, 0.2));
       const target = mode <= 1 ? g.lerp(sky, g2s) : sky.clone().lerp(cardDot, s2c);
       it.pos.lerp(target, dragging === id ? 1 : 0.14);
-      const sz = (0.7 + Math.min(2.4, p.sold14 / 90)) * (1 - 0.72 * g2s) * (1 - 0.6 * s2c) * (isF ? 1 + 0.3 * fz * wGal : 1);
+      const bg = top[id] || isF || isN ? 0 : wGal;   // background dot in the galaxy (not a best seller, not in focus)
+      const sz = (0.55 + 1.5 * Math.sqrt(p.sold14 / maxSold14)) * (1 - 0.72 * g2s) * (1 - 0.6 * s2c) * (isF ? 1 + 0.3 * fz * wGal : 1) * (1 - bg) + 0.32 * bg;
       it.node.position.copy(it.pos);
       it.node.scale.setScalar(sz * (id === hovered && !isF ? 1.18 : 1));
       const faded = !ok || (F !== null && !isF && !isN) || (F === null && hovNear !== null && !hovNear.has(id) && mode < 0.5);
-      it.node.material.opacity = (faded ? (F !== null ? 0.1 : 0.2) : 1) * (1 - s2c) * (F !== null && mode > 0.5 ? (isF ? 1 - fz : 0.15 * (1 - fz)) : 1);
+      it.node.material.opacity = (faded ? (F !== null ? 0.1 : 0.2) : 1) * (1 - s2c) * (F !== null && mode > 0.5 ? (isF ? 1 - fz : 0.15 * (1 - fz)) : 1) * (1 - 0.65 * bg * (id === hovered ? 0 : 1));
       it.node.visible = it.node.material.opacity > 0.01;
       it.node.material.color.set(isF ? 0xffffff : p.color);
       it.node.material.emissiveIntensity = isF ? 1.2 : isN ? 0.9 : 0.55;
@@ -608,7 +659,7 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
         it.cardTex.needsUpdate = true;
       }
       const L = it.label;
-      const showGal = isF || isN || id === hovered ? 1 : 0;
+      const showGal = isF || isN || id === hovered || (F === null && hovered === null && named[id]) ? 1 : 0;
       const mat = L.material as T.SpriteMaterial;
       if (mode < 0.5) {
         // the focused product's name sits under it, partners' names above them
@@ -636,9 +687,9 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
       pos.setXYZ(0, A.x, A.y, A.z);
       pos.setXYZ(1, B.x, B.y, B.z);
       pos.needsUpdate = true;
-      const mine = F !== null && (a === F || b === F);
+      const mine = F !== null && (a === F || b === F) && nearIds.has(a === F ? b : a);
       const hov = F === null && hovered !== null && (a === hovered || b === hovered);
-      linkMats[i].opacity = wGal * (mine ? 0 : F !== null ? 0.04 : hov ? 0.9 : hovered !== null ? 0.08 : 0.35) * (matches[a] && matches[b] ? 1 : 0.15);
+      linkMats[i].opacity = wGal * (mine ? 0 : F !== null ? 0 : hov ? 0.9 : !shownPair[i] ? 0 : hovered !== null ? 0.08 : 0.35) * (matches[a] && matches[b] ? 1 : 0.15);
       links[i].visible = linkMats[i].opacity > 0.005;
       const t = tubes[i];
       const vis = mine ? fz * wGal : 0;
@@ -693,7 +744,7 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
       drawDetail(prods[shownId], shownId);
     }
     pop += ((F !== null ? 1 : 0) - pop) * Math.min(1, dt * 5);
-    const showCard = pop > 0.02 && shownId !== null;
+    const showCard = pop > 0.02 && shownId !== null && detailOn;
     tether.visible = showCard;
     card.style.display = showCard ? "block" : "none";
     if (showCard && shownId !== null) {
@@ -802,7 +853,9 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
       return;
     }
     const o = pickAt(e);
-    hovered = o ? (o.userData.idx as number) : null;
+    const h = o ? (o.userData.idx as number) : null;
+    if (h !== hovered) cb.onHover?.(h);
+    hovered = h;
     hoverTower = o && o.userData.kind ? (o as T.Mesh<T.BoxGeometry, T.MeshStandardMaterial>) : null;
     R.domElement.style.cursor = o ? (mode < 0.15 && selected === null ? "grab" : "pointer") : "default";
     if (hoverTower) {
@@ -861,6 +914,7 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
   };
   window.addEventListener("keydown", onKey, true);
   const onLeave = () => {
+    if (hovered !== null) cb.onHover?.(null);
     hovered = null;
     hoverTower = null;
     tip.style.display = "none";
@@ -891,6 +945,12 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
     },
     setInset: (px) => {
       inset = px;
+    },
+    hover: (i) => {
+      hovered = i;
+    },
+    setDetail: (on) => {
+      detailOn = on;
     },
     setFilter: (m, o) => {
       matches = m;

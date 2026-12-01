@@ -1,9 +1,9 @@
 ---
 fest_type: task
-fest_id: 06_simulated_labels.md
+fest_id: 08_simulated_labels.md
 fest_name: simulated_labels
 fest_parent: 02_realistic_demo_shop
-fest_order: 6
+fest_order: 8
 fest_status: pending
 fest_autonomy: medium
 fest_created: 2026-12-01T19:59:45.940329+01:00

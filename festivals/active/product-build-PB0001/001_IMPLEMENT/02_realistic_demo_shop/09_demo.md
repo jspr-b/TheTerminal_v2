@@ -1,9 +1,9 @@
 ---
 fest_type: task
-fest_id: 07_demo.md
+fest_id: 09_demo.md
 fest_name: demo
 fest_parent: 02_realistic_demo_shop
-fest_order: 7
+fest_order: 9
 fest_status: pending
 fest_autonomy: medium
 fest_created: 2026-12-01T19:59:45.941174+01:00

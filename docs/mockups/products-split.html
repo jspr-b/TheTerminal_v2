@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Terminal: Products, galaxy and cards side by side (mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/3d-force-graph@1"></script>
+<style>
+:root{--water:#05050c;--panel:#0f0f1c;--edge:#22223a;--line:rgba(255,255,255,.07);--text:#e7e7f0;--muted:#8d8da6;--dim:#55556d;--accent:#7c8cff;
+  --sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--water);color:var(--text);font:13px/1.45 var(--sans);display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.top{height:50px;flex:none;display:flex;align-items:center;gap:14px;padding:0 20px;border-bottom:1px solid var(--edge)}
+.top .brand{font-weight:600}.top .where{color:var(--muted)}
+.seg{display:flex;border:1px solid var(--edge);border-radius:8px;overflow:hidden;margin-left:12px}
+.seg button{padding:5px 12px;color:var(--muted)}.seg button.on{background:rgba(124,140,255,.16);color:var(--text)}
+.mock{margin-left:auto;font-size:11px;color:#fbbf24;border:1px solid rgba(251,191,36,.35);border-radius:99px;padding:2px 9px}
+.view{flex:1;min-height:0;display:none}.view.on{display:flex}
+/* galaxy */
+.stage{flex:1;min-width:0;position:relative;background:#0a0a12;overflow:hidden}
+/* soft vignette in the app's colours: a little lighter and bluer in the middle, near black at the edges */
+.stage::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(70% 70% at 50% 46%,#121427 0%,#0b0b15 55%,#06060b 100%)}
+#graph{z-index:1}
+#panel.fade>*{animation:fadein .35s ease both}@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--edge);border:1px solid var(--edge);border-radius:8px;overflow:hidden}
+.facts div{background:var(--panel);padding:8px 10px;display:flex;flex-direction:column;gap:2px}.facts span{font-size:11px;color:var(--muted)}.facts b{font-weight:500}.facts small{color:var(--muted);font-weight:400;margin-left:4px}
+.graphline{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:12px}.graphline i{font-style:normal;padding:3px 8px;border:1px solid var(--edge);border-radius:999px;color:var(--text)}.graphline em{font-style:normal;color:var(--dim)}
+.mv{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}.mv b{font-weight:500}.mv:hover b{color:#fff}
+.lvl{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--edge);color:var(--muted)}.lvl.strong{color:#c3c9ff;border-color:rgba(124,140,255,.5)}.lvl.medium{color:#a9aed8}
+.time{position:absolute;left:18px;right:18px;bottom:16px;z-index:3;display:flex;align-items:center;gap:14px;padding:10px 14px 8px;border:1px solid var(--edge);border-radius:10px;background:rgba(12,12,22,.82);backdrop-filter:blur(6px)}
+#play{width:30px;height:30px;flex:none;border-radius:50%;border:1px solid var(--edge);color:var(--text);font-size:11px;background:#14142a}
+#play:hover{border-color:var(--accent)}
+.track{position:relative;flex:1;height:34px}
+.rail{position:absolute;left:0;right:0;top:9px;height:2px}
+.rail .past{position:absolute;left:0;width:66.667%;height:2px;background:#5a5f8c}
+.rail .ahead{position:absolute;left:66.667%;right:0;height:2px;background:repeating-linear-gradient(90deg,var(--accent) 0 5px,transparent 5px 9px)}
+.track input{position:absolute;left:-7px;right:-7px;width:calc(100% + 14px);top:0;height:20px;margin:0;background:transparent;-webkit-appearance:none;appearance:none}
+.track input::-webkit-slider-runnable-track{height:20px;background:transparent}
+.track input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:3px;border-radius:50%;background:#fff;border:3px solid #0a0a12;box-shadow:0 0 0 1px #fff}
+.track input::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#fff;border:3px solid #0a0a12}
+.marks{position:absolute;left:0;right:0;top:20px;font-size:11px;color:var(--muted)}.marks span{position:absolute;white-space:nowrap}
+.readout{flex:none;width:220px;font-size:12px;color:var(--muted);text-align:right}.readout b{color:var(--text);font-weight:500}
+.chip{white-space:nowrap}.chip.kumo{color:#c3c9ff;border-color:rgba(124,140,255,.45)}
+.spark .ax{fill:#6c6c86;font:10px "IBM Plex Sans",sans-serif}
+.dayline{margin:6px 0 4px;color:var(--muted);font-size:13px}.dayline b{color:var(--text);font-weight:500}
+.key{margin-top:16px;display:grid;gap:7px;font-size:12px;color:var(--muted)}.key span{color:var(--dim);margin-left:4px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.k-solid{background:#8f98d9}.k-ring{border:1.5px solid #8f98d9;box-shadow:0 0 0 2.5px #0f0f1c,0 0 0 3.5px rgba(143,152,217,.4)}
+.k-dots{background:radial-gradient(circle,#c9cdf0 1.5px,transparent 2px) 0 50%/5px 5px repeat-x;border-radius:0!important}
+.floorseg{position:absolute;right:16px;top:14px;z-index:2;display:flex;border:1px solid var(--edge);border-radius:7px;overflow:hidden;background:rgba(15,15,28,.85)}
+.floorseg button{padding:4px 11px;color:var(--muted);font-size:12px}.floorseg button.on{background:rgba(124,140,255,.14);color:var(--text)}
+
+#graph{position:absolute;inset:0}
+.stage .hint{position:absolute;right:18px;top:16px;color:var(--muted);font-size:12px;pointer-events:none;z-index:2}
+.stage .keys{z-index:2;position:absolute;left:18px;top:16px;display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);pointer-events:none}
+.stage .keys i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:middle}
+aside{width:340px;flex:none;border-left:1px solid var(--edge);background:var(--panel);padding:18px;overflow:auto}
+h2{font-size:17px;margin:0 0 4px;font-weight:600}.sub{color:var(--muted);margin:0 0 16px}
+.sec{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px;display:flex;gap:8px;align-items:center}
+.chip{font-size:10px;border:1px solid var(--line);border-radius:4px;padding:0 5px;text-transform:none;letter-spacing:0}
+.pair{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.pair:hover b{color:#fff}.pair b{font-weight:500}.pair span{color:var(--muted);font-size:12px}
+.bar{grid-column:1/3;height:3px;border-radius:2px;background:rgba(255,255,255,.06)}.bar div{height:3px;border-radius:2px;background:var(--accent)}
+.back{color:var(--accent);font-size:12px;margin-bottom:12px}
+/* track record */
+#cards{flex:1;overflow:auto;padding:26px 28px 40px}
+#cards h1{font-size:20px;margin:0 0 4px;font-weight:600}#cards .lede{color:var(--muted);margin:0 0 22px;max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.card{aspect-ratio:4/5;border-radius:18px;padding:22px;display:flex;flex-direction:column;position:relative;overflow:hidden;
+  background:#0f0f1c;border:1px solid var(--edge)}
+.card::before{content:'';position:absolute;left:22px;right:22px;top:0;height:2px;background:var(--accent);opacity:.9}
+.card.miss::before{background:var(--dim)}
+.card.miss{background:#0f0f1c}
+.card .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.card .name{font-size:19px;font-weight:600;margin-top:6px}
+.card .big{font-family:var(--mono);font-size:56px;line-height:1;margin-top:auto;letter-spacing:-.02em}
+.card .big small{font-size:14px;color:var(--muted);font-family:var(--sans);letter-spacing:0;margin-left:8px}
+.card svg{margin:18px 0 10px;overflow:visible}
+.card .verdict{font-size:15px;font-weight:500}.card .verdict.in{color:#a5afff}.card .verdict.out{color:var(--muted)}
+.card .foot{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.card.sum .big{font-size:84px}
+.dots{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid #a5afff}.dots i.on{background:#a5afff}
+.nlabel{font:500 11px "IBM Plex Sans",sans-serif;color:rgba(231,231,240,.82);white-space:nowrap;transform:translateY(4px);pointer-events:none;transition:opacity .25s;text-shadow:0 1px 3px #000}
+.nlabel.sel{color:#fff;font-weight:600}
+.tipbox{font:12px "IBM Plex Sans",sans-serif;padding:5px 8px;background:#16162a;border:1px solid #22223a;border-radius:6px;color:#e7e7f0}.tipbox span{color:#8d8da6}
+#tip{position:fixed;z-index:20;pointer-events:none;background:#16162a;border:1px solid var(--edge);border-radius:7px;padding:6px 9px;font-size:12px;display:none}
+aside#panel{width:420px;padding:16px 14px}
+.lhead{display:flex;align-items:baseline;justify-content:space-between;margin:2px 4px 12px}.lhead h2{margin:0}.lhead span{color:var(--muted);font-size:12px}
+.pcard{border:1px solid var(--edge);border-radius:12px;padding:11px 13px;margin-bottom:9px;background:#12121f;cursor:pointer;transition:border-color .2s,background .2s}
+.pcard:hover{border-color:#3a3d5c}.pcard.on{border-color:var(--accent);background:#14152a;cursor:default}
+.pcard .r1{display:flex;align-items:center;gap:8px}.pcard .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.pcard .nm{font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pcard .rk{color:var(--dim);font-size:11px}
+.pcard .r2{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:end;margin-top:8px}
+.pcard .st{display:flex;flex-direction:column;font-size:11px;color:var(--muted)}.pcard .st b{font:500 15px var(--mono);color:var(--text)}
+.pcard .st.k b{color:#c3c9ff}
+.pcard .with{margin-top:7px;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcard .with i{font-style:normal;color:#c9c9d8}
+.pcard .more{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+</style>
+</head>
+<body>
+<div class="top"><span class="brand">The Terminal</span><span class="where">Products</span>
+  <div class="seg" role="group" aria-label="View"><button data-view="galaxy" class="on">Bought together</button><button data-view="record">Track record</button></div>
+  <span class="mock">Mockup: real UCI best sellers · panels and history made up</span></div>
+
+<div class="view on" id="v-galaxy">
+  <div class="stage" id="stage"><div id="graph"></div><div class="keys" id="keys"></div><div class="hint">Drag to rotate · scroll to zoom · click a product</div>
+    <div class="time"><button id="play" aria-label="Play">▶</button>
+      <div class="track"><div class="rail"><i class="past"></i><i class="ahead"></i></div><input type="range" id="t" min="-28" max="14" step="0.01" value="0" aria-label="Day">
+        <div class="marks"><span style="left:0">28 days ago</span><span style="left:66.667%;transform:translateX(-50%)">Today</span><span style="right:0">+14 days</span></div></div>
+      <div class="readout" id="readout"></div></div></div>
+  <aside id="panel"></aside>
+</div>
+<div class="view" id="v-record"><div id="cards"></div></div>
+<div id="tip"></div>
+
+<script type="module">
+
+/* ---------- REAL data: the UCI shop's 150 best sellers (90 days) and their shared orders, from GET /products/pairs ---------- */
+/* Types are a preview of task 02/04 (keyword rules on the real product names). */
+let seed = 5; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const TOP = 30;   // big, named; the rest are small dots in the background
+const P = [["Paper Chain Kit 50's Christmas", "Christmas", 14952, 868], ["Hot Water Bottle Keep Calm", "Toys & gifts", 5309, 708], ["Rabbit Night Light", "Lights & candles", 25646, 706], ["Jumbo Bag Red Retrospot", "Bags", 15756, 640], ["White Hanging Heart T-light Holder", "Lights & candles", 9235, 614], ["Paper Chain Kit Vintage Christmas", "Christmas", 7727, 613], ["Jumbo Bag 50's Christmas", "Christmas", 8751, 573], ["Jumbo Bag Vintage Doily", "Bags", 8691, 534], ["Regency Cakestand 3 Tier", "Kitchen", 3092, 534], ["Small Popcorn Holder", "Other", 27460, 529], ["Hand Warmer Owl Design", "Home decor", 6165, 510], ["Gardeners Kneeling Pad Keep Calm", "Other", 5416, 507], ["Hot Water Bottle Tea And Sympathy", "Kitchen", 4236, 504], ["Assorted Colour Bird Ornament", "Other", 11677, 495], ["Chocolate Hot Water Bottle", "Toys & gifts", 3543, 494], ["Wooden Star Christmas Scandinavian", "Christmas", 10161, 468], ["Baking Set 9 Piece Retrospot", "Kitchen", 2766, 458], ["Wooden Heart Christmas Scandinavian", "Christmas", 10007, 455], ["Set Of 3 Cake Tins Pantry Design", "Kitchen", 2433, 446], ["Set Of 20 Vintage Christmas Napkins", "Christmas", 6493, 443], ["60 Cake Cases Vintage Christmas", "Christmas", 11420, 439], ["Lunch Bag Vintage Doily", "Bags", 4515, 438], ["Scottie Dog Hot Water Bottle", "Toys & gifts", 2777, 433], ["Hand Warmer Scotty Dog Design", "Home decor", 5062, 432], ["Love Hot Water Bottle", "Toys & gifts", 2080, 432], ["Retrospot Tea Set Ceramic 11 Pc", "Kitchen", 1871, 428], ["Vintage Snap Cards", "Paper & craft", 6150, 422], ["Lunch Bag Red Retrospot", "Bags", 4882, 421], ["Alarm Clock Bakelike Green", "Home decor", 2893, 419], ["Christmas Craft Little Friends", "Christmas", 3267, 417], ["Set Of 3 Regency Cake Tins", "Kitchen", 2660, 417], ["Vintage Doily Travel Sewing Kit", "Other", 3964, 415], ["Gardeners Kneeling Pad Cup Of Tea", "Kitchen", 3218, 406], ["Alarm Clock Bakelike Red", "Home decor", 3616, 400], ["Lunch Bag Black Skull.", "Bags", 3474, 399], ["Hand Warmer Bird Design", "Home decor", 4415, 398], ["Jumbo Bag Vintage Christmas", "Christmas", 5263, 396], ["Hot Water Bottle I Am So Poorly", "Toys & gifts", 1996, 388], ["Doormat Keep Calm And Come In", "Home decor", 3194, 386], ["Hand Warmer Red Love Heart", "Home decor", 3821, 384], ["Zinc Folkart Sleigh Bells", "Other", 4372, 379], ["Lunch Bag Spaceboy Design", "Bags", 3134, 379], ["Jumbo Bag Vintage Leaf", "Bags", 3973, 373], ["Heart Of Wicker Small", "Home decor", 5537, 371], ["Jumbo Bag Alphabet", "Bags", 5412, 368], ["Pack Of 72 Retrospot Cake Cases", "Kitchen", 7486, 366], ["Small White Heart Of Wicker", "Home decor", 2884, 365], ["Box Of 6 Mini 50's Crackers", "Other", 3268, 363], ["Antique Silver Tea Glass Etched", "Kitchen", 6758, 361], ["Set Of 6 Ribbons Vintage Christmas", "Christmas", 2795, 359], ["Hand Warmer Union Jack", "Other", 3590, 358], ["Rex Cash+carry Jumbo Shopper", "Other", 754, 357], ["Spotty Bunting", "Kitchen", 2307, 355], ["Recipe Box Pantry Yellow Design", "Home decor", 3302, 353], ["Natural Slate Heart Chalkboard", "Home decor", 2861, 349], ["Christmas Craft Tree Top Angel", "Christmas", 2206, 347], ["Wooden Frame Antique White", "Home decor", 2438, 346], ["Lunch Bag Suki Design", "Bags", 2500, 345], ["Red Retrospot Charlotte Bag", "Bags", 5848, 341], ["Vintage Christmas Bunting", "Christmas", 2408, 340], ["Lunch Bag Apple Design", "Bags", 3224, 339], ["Jumbo Bag Paisley Park", "Bags", 5020, 338], ["Box Of 6 Mini Vintage Crackers", "Other", 3234, 336], ["Playing Cards Keep Calm & Carry On", "Paper & craft", 3643, 335], ["Roll Wrap 50's Christmas", "Christmas", 3264, 333], ["Jam Making Set Printed", "Other", 5247, 332], ["Set Of 12 Fairy Cake Baking Cases", "Kitchen", 4510, 332], ["Blue Harmonica In Box", "Other", 3601, 332], ["Jumbo Bag Apples", "Bags", 4615, 331], ["Jumbo Shopper Vintage Red Paisley", "Other", 4079, 329], ["Lunch Bag Cars Blue", "Bags", 2638, 329], ["Set Of 3 Wooden Heart Decorations", "Home decor", 2727, 328], ["Set Of 4 Pantry Jelly Moulds", "Other", 4231, 327], ["Lunch Bag Paisley Park", "Bags", 3385, 325], ["Large White Heart Of Wicker", "Home decor", 1857, 325], ["Red Toadstool Led Night Light", "Lights & candles", 4326, 324], ["6 Ribbons Rustic Charm", "Other", 3508, 322], ["Jam Making Set With Jars", "Kitchen", 2644, 319], ["Roll Wrap Vintage Christmas", "Christmas", 2996, 318], ["Vintage Christmas Stocking", "Christmas", 2099, 316], ["Set 6 School Milk Bottles In Crate", "Toys & gifts", 2181, 315], ["Traditional Knitting Nancy", "Kitchen", 2885, 314], ["Retrospot Heart Hot Water Bottle", "Home decor", 2052, 314], ["Jumbo Bag Pink Polkadot", "Bags", 7255, 313], ["Jumbo Storage Bag Suki", "Bags", 3695, 309], ["Christmas Craft White Fairy", "Christmas", 2784, 306], ["Party Bunting", "Kitchen", 2359, 306], ["Alarm Clock Bakelike Pink", "Home decor", 2146, 306], ["Wooden Picture Frame White Finish", "Home decor", 2551, 304], ["Wooden Box Of Dominoes", "Other", 3119, 303], ["Heart Of Wicker Large", "Home decor", 3479, 301], ["Grey Heart Hot Water Bottle", "Home decor", 1772, 301], ["Giant 50's Christmas Cracker", "Christmas", 2236, 300], ["Set Of 60 Pantry Design Cake Cases", "Kitchen", 4735, 299], ["Wooden Tree Christmas Scandinavian", "Christmas", 4902, 298], ["6 Gift Tags Vintage Christmas", "Christmas", 3523, 298], ["Rotating Silver Angels T-light Hldr", "Lights & candles", 6665, 296], ["Pantry Magnetic Shopping List", "Other", 1857, 296], ["Please One Person Metal Sign", "Home decor", 4799, 295], ["6 Gift Tags 50's Christmas", "Christmas", 3370, 295], ["Lunch Bag Woodland", "Bags", 2056, 293], ["Roses Regency Teacup And Saucer", "Kitchen", 2406, 285], ["Set 12 Colour Pencils Spaceboy", "Paper & craft", 3278, 282], ["Vintage Heads And Tails Card Game", "Paper & craft", 2900, 278], ["Gingerbread Man Cookie Cutter", "Other", 2892, 278], ["Hand Warmer Red Retrospot", "Other", 3011, 277], ["Traditional Pick Up Sticks Game", "Toys & gifts", 2772, 276], ["Spaceboy Lunch Box", "Kitchen", 3624, 275], ["Red Hanging Heart T-light Holder", "Lights & candles", 2842, 275], ["Plasters In Tin Woodland Animals", "Kitchen", 2718, 275], ["Set Of 4 Knick Knack Tins Doily", "Kitchen", 1821, 275], ["Set Of 3 Wooden Stocking Decoration", "Other", 1672, 275], ["Gin + Tonic Diet Metal Sign", "Home decor", 3423, 272], ["White Skull Hot Water Bottle", "Toys & gifts", 1787, 272], ["Roll Wrap Vintage Spot", "Paper & craft", 2290, 270], ["Lunch Bag Pink Polkadot", "Bags", 2003, 270], ["Set/5 Red Retrospot Lid Glass Bowls", "Kitchen", 1618, 269], ["Victorian Glass Hanging T-light", "Lights & candles", 6879, 268], ["Set Of 12 Mini Loaf Baking Cases", "Kitchen", 2767, 266], ["Plasters In Tin Spaceboy", "Kitchen", 2644, 266], ["Green Regency Teacup And Saucer", "Kitchen", 2004, 263], ["Set Of 6 Spice Tins Pantry Design", "Kitchen", 2564, 262], ["Biscuit Tin 50's Christmas", "Christmas", 1721, 262], ["Wall Art Stop For Tea", "Kitchen", 1387, 260], ["Red Harmonica In Box", "Other", 9235, 259], ["Vintage Doily Jumbo Bag Red", "Bags", 4802, 259], ["Dolly Girl Lunch Box", "Kitchen", 2673, 259], ["Charlotte Bag Suki Design", "Bags", 5567, 258], ["Jumbo Bag Baroque Black White", "Bags", 3893, 258], ["Set Of 3 Wooden Sleigh Decorations", "Other", 1685, 258], ["Set Of 3 Wooden Tree Decorations", "Other", 1559, 258], ["Traditional Naughts & Crosses", "Other", 2841, 257], ["Jingle Bell Heart Decoration", "Home decor", 2725, 257], ["Lunch Bag Alphabet Design", "Bags", 1979, 256], ["Lunch Bag Vintage Leaf Design", "Bags", 1979, 248], ["Traditional Christmas Ribbons", "Christmas", 2278, 246], ["Woodland Charlotte Bag", "Bags", 3348, 244], ["Jumbo Bag Woodland Animals", "Bags", 3102, 244], ["Pink Cream Felt Craft Trinket Box", "Paper & craft", 2550, 244], ["Strawberry Ceramic Trinket Box", "Other", 3770, 242], ["Christmas Lights 10 Reindeer", "Christmas", 1352, 242], ["Set Of 3 Hanging Owls Ollie Beak", "Other", 2674, 241], ["Ivory Kitchen Scales", "Other", 552, 241], ["Round Snack Boxes Set Of4 Woodland", "Other", 2497, 240], ["Chilli Lights", "Lights & candles", 3780, 239], ["Plasters In Tin Skulls", "Kitchen", 1862, 238], ["Pack Of 60 Pink Paisley Cake Cases", "Kitchen", 4474, 235], ["Childrens Apron Spaceboy Design", "Home decor", 1418, 235], ["Fawn Blue Hot Water Bottle", "Toys & gifts", 1408, 235], ["Spaceboy Mini Backpack", "Other", 1113, 235]];
+const RAWL = [[5, 0, 426], [17, 15, 364], [28, 33, 297], [11, 32, 291], [14, 12, 273], [36, 6, 266], [7, 3, 262], [10, 23, 258], [94, 15, 256], [1, 14, 249], [1, 12, 249], [10, 35, 245], [37, 14, 232], [94, 17, 229], [6, 0, 228], [35, 23, 223], [83, 3, 214], [29, 55, 214], [1, 24, 213], [10, 39, 210], [37, 12, 210], [1, 37, 206], [7, 42, 203], [19, 0, 202], [120, 101, 199], [84, 3, 199], [111, 130, 198], [29, 85, 198], [27, 21, 195], [68, 3, 194], [39, 23, 194], [88, 56, 193], [7, 21, 192], [111, 71, 192], [20, 19, 191], [34, 27, 191], [20, 0, 190], [6, 7, 190], [6, 3, 188], [71, 130, 186], [42, 3, 186], [87, 28, 185], [1, 22, 185], [50, 39, 185], [9, 0, 184], [108, 4, 184], [78, 64, 183], [50, 10, 183], [44, 3, 183], [69, 3, 183], [87, 33, 181], [57, 27, 179], [27, 60, 178], [111, 129, 177], [20, 5, 176], [22, 14, 176], [47, 0, 176], [129, 130, 175], [57, 34, 174], [5, 19, 174], [66, 118, 173], [2, 0, 171], [47, 62, 170], [85, 55, 170], [7, 68, 169], [26, 103, 168], [50, 23, 167], [107, 126, 167], [75, 2, 166], [29, 0, 166], [11, 1, 165], [11, 0, 165], [71, 129, 165], [34, 41, 165], [27, 41, 165], [8, 30, 164], [34, 21, 164], [39, 35, 162], [1, 0, 161], [10, 0, 161], [57, 41, 160], [58, 136, 160], [99, 64, 159], [36, 7, 159], [34, 60, 159], [57, 60, 158], [127, 58, 157], [22, 12, 157], [21, 60, 157], [61, 73, 156], [18, 30, 156], [27, 3, 155], [128, 3, 155], [49, 0, 154], [5, 62, 154], [10, 105, 154], [41, 21, 154], [64, 0, 154], [1, 10, 153], [0, 12, 153], [99, 95, 152], [78, 95, 151], [46, 74, 151], [9, 2, 150], [131, 106, 150], [4, 3, 150], [105, 23, 149], [70, 41, 148], [18, 53, 148], [9, 5, 147], [36, 3, 147], [57, 21, 147], [78, 114, 147], [61, 125, 146], [137, 3, 146], [65, 77, 146], [19, 62, 146], [115, 27, 144], [36, 0, 144], [68, 42, 144], [70, 27, 143], [8, 101, 143], [25, 16, 143], [15, 0, 143], [26, 0, 142], [22, 24, 142], [100, 27, 142], [100, 41, 142], [70, 34, 141], [127, 136, 141], [5, 2, 141], [17, 0, 141], [7, 0, 141], [58, 3, 141], [6, 5, 140], [41, 60, 140], [59, 0, 140], [70, 57, 138], [5, 59, 138], [50, 35, 138], [0, 62, 138], [24, 12, 138], [115, 21, 137], [9, 11, 137], [6, 44, 137], [6, 68, 137], [119, 109, 137], [30, 101, 137], [46, 43, 137], [39, 105, 137], [0, 32, 137], [0, 23, 137], [9, 6, 136], [18, 121, 136], [7, 44, 136], [22, 37, 136], [86, 52, 136], [6, 42, 135], [8, 120, 135], [7, 84, 135], [99, 0, 134], [40, 0, 134], [45, 93, 134], [44, 68, 134], [7, 27, 133], [7, 69, 133], [26, 89, 133], [82, 22, 133], [71, 0, 133], [122, 0, 133], [61, 6, 132], [65, 53, 132], [38, 1, 131], [11, 3, 131], [68, 84, 131], [0, 3, 131], [0, 55, 131], [4, 0, 130], [21, 3, 130], [115, 34, 129], [49, 5, 129], [1, 39, 129], [1, 23, 129], [124, 67, 128], [6, 19, 128], [134, 21, 128], [58, 27, 128], [9, 12, 127], [9, 3, 127], [83, 7, 127], [30, 120, 127], [22, 23, 127], [100, 21, 127], [64, 114, 127], [61, 7, 126], [28, 0, 126], [18, 65, 125], [18, 77, 125], [90, 74, 125], [134, 60, 125], [1, 50, 125], [44, 84, 125], [14, 0, 125], [20, 49, 124], [49, 19, 124], [11, 10, 124], [11, 12, 124], [10, 12, 124], [14, 24, 124], [31, 0, 123], [6, 84, 123], [18, 3, 123], [5, 47, 123], [125, 7, 123], [134, 34, 123], [11, 4, 123], [9, 58, 122], [70, 100, 122], [6, 11, 122], [5, 11, 122], [90, 43, 122], [134, 27, 122], [11, 2, 122], [100, 60, 122], [105, 35, 122], [9, 32, 121], [36, 5, 121], [79, 0, 121], [78, 0, 121], [7, 34, 121], [30, 0, 121], [82, 14, 121], [34, 100, 121], [44, 42, 121], [27, 0, 121], [128, 69, 121], [53, 77, 121], [35, 0, 121], [9, 45, 120], [61, 3, 120], [137, 68, 120], [6, 4, 120], [6, 64, 120], [8, 0, 120], [5, 10, 120], [1, 3, 120], [34, 133, 120], [133, 41, 120], [95, 0, 120], [0, 92, 120], [1, 32, 119], [45, 146, 119], [15, 71, 119], [73, 21, 119], [36, 19, 118], [2, 28, 118], [65, 72, 118], [65, 0, 118], [72, 53, 118], [80, 0, 118], [53, 0, 118], [39, 0, 118], [0, 85, 118], [84, 69, 118], [9, 8, 117], [57, 100, 117], [78, 5, 117], [18, 0, 117], [5, 1, 117], [50, 105, 117], [68, 69, 117], [53, 97, 117], [54, 4, 116], [83, 68, 116], [57, 134, 116], [5, 40, 116], [5, 29, 116], [17, 71, 116], [1, 82, 116], [1, 113, 116], [46, 4, 116], [47, 92, 116], [23, 12, 116], [9, 28, 115], [20, 11, 115], [6, 125, 115], [6, 2, 115], [6, 69, 115], [6, 21, 115], [78, 62, 115], [5, 26, 115], [30, 65, 115], [65, 3, 115], [10, 22, 115], [34, 58, 115], [9, 136, 114], [9, 4, 114], [20, 2, 114], [83, 44, 114], [8, 28, 114], [1, 63, 114], [26, 67, 114], [58, 60, 114], [77, 0, 114], [9, 15, 113], [78, 19, 113], [18, 11, 113], [18, 4, 113], [7, 11, 113], [7, 60, 113], [11, 53, 113], [72, 77, 113], [72, 0, 113], [146, 93, 113], [9, 36, 112], [9, 127, 112], [70, 60, 112], [20, 6, 112], [20, 45, 112], [83, 84, 112], [6, 15, 112], [5, 28, 112], [5, 12, 112], [38, 11, 112], [1, 4, 112], [45, 0, 112], [133, 60, 112], [0, 129, 112], [0, 21, 112], [115, 70, 111], [70, 21, 111], [79, 5, 111], [81, 0, 111], [11, 23, 111], [135, 0, 111], [82, 12, 111], [34, 3, 111], [128, 84, 111], [53, 3, 111], [95, 114, 111], [115, 3, 110], [9, 7, 110], [9, 19, 110], [88, 4, 110], [31, 6, 110], [36, 42, 110], [18, 72, 110], [1, 35, 110], [111, 15, 110], [15, 130, 110], [10, 32, 110], [44, 69, 110], [68, 60, 110], [19, 47, 110], [0, 24, 110], [0, 60, 110], [115, 57, 109], [20, 78, 109], [57, 133, 109], [6, 58, 109], [7, 58, 109], [81, 26, 109], [134, 41, 109], [1, 91, 109], [10, 3, 109], [37, 0, 109], [95, 64, 109], [96, 0, 109], [0, 97, 109], [0, 33, 109], [99, 78, 108], [9, 34, 108], [49, 135, 108], [57, 58, 108], [127, 27, 108], [2, 106, 108], [32, 3, 108], [9, 27, 107], [83, 128, 107], [56, 4, 107], [6, 34, 107], [111, 0, 107], [30, 53, 107], [25, 0, 107], [89, 0, 107], [34, 73, 107], [19, 95, 107], [37, 24, 107], [42, 84, 107], [32, 12, 107], [61, 36, 106], [36, 44, 106], [79, 59, 106], [83, 6, 106], [6, 17, 106], [6, 10, 106], [8, 33, 106], [2, 4, 106], [15, 129, 106], [53, 4, 106], [0, 103, 106], [0, 130, 106], [60, 3, 106], [9, 20, 105], [9, 18, 105], [9, 33, 105], [70, 0, 105], [75, 0, 105], [8, 12, 105], [98, 112, 105], [44, 0, 105], [68, 128, 105], [133, 21, 105], [4, 74, 105], [67, 0, 105], [9, 1, 104], [9, 72, 104], [9, 80, 104], [9, 53, 104], [9, 60, 104], [137, 83, 104], [20, 65, 104], [20, 10, 104], [49, 78, 104], [5, 7, 104], [5, 23, 104], [17, 4, 104], [7, 1, 104], [2, 30, 104], [2, 33, 104], [25, 3, 104], [106, 0, 104], [133, 27, 104], [20, 3, 103], [36, 68, 103], [83, 69, 103], [75, 30, 103], [6, 122, 103], [6, 73, 103], [8, 18, 103], [5, 95, 103], [17, 130, 103], [2, 3, 103], [45, 27, 103], [15, 4, 103], [10, 14, 103], [4, 43, 103], [42, 0, 103], [42, 21, 103], [115, 41, 102], [115, 60, 102], [9, 17, 102], [137, 7, 102], [20, 36, 102], [20, 62, 102], [20, 93, 102], [79, 19, 102], [125, 73, 102], [17, 129, 102], [2, 67, 102], [40, 15, 102], [30, 3, 102], [82, 24, 102], [58, 21, 102], [0, 93, 102], [115, 100, 101], [137, 6, 101], [75, 3, 101], [6, 26, 101], [6, 32, 101], [6, 23, 101], [8, 2, 101], [18, 97, 101], [90, 4, 101], [125, 3, 101], [7, 4, 101], [66, 0, 101], [25, 4, 101], [15, 19, 101], [22, 0, 101], [41, 0, 101], [42, 69, 101], [0, 114, 101], [32, 23, 101], [9, 37, 100], [20, 95, 100], [49, 6, 100], [57, 0, 100], [6, 1, 100], [6, 27, 100], [8, 1, 100], [127, 60, 100], [11, 72, 100], [45, 58, 100], [65, 4, 100], [58, 41, 100], [100, 3, 100], [35, 12, 100], [0, 52, 100], [9, 40, 99], [9, 65, 99], [9, 26, 99], [9, 97, 99], [137, 84, 99], [49, 76, 99], [6, 18, 99], [127, 3, 99], [5, 15, 99], [5, 33, 99], [17, 111, 99], [17, 19, 99], [11, 30, 99], [11, 65, 99], [11, 19, 99], [2, 10, 99], [135, 76, 99], [65, 97, 99], [10, 4, 99], [22, 91, 99], [4, 32, 99], [29, 3, 99], [0, 123, 99], [0, 48, 99], [99, 6, 98], [9, 57, 98], [9, 10, 98], [31, 18, 98], [20, 29, 98], [49, 95, 98], [49, 64, 98], [75, 65, 98], [75, 68, 98], [6, 65, 98], [7, 128, 98], [11, 68, 98], [11, 37, 98], [30, 4, 98], [34, 0, 98], [136, 3, 98], [27, 73, 98], [145, 109, 98], [53, 32, 98], [77, 3, 98], [0, 113, 98], [12, 113, 98], [137, 69, 97], [70, 3, 97], [79, 78, 97], [94, 0, 97], [8, 11, 97], [127, 0, 97], [18, 7, 97], [18, 93, 97], [7, 41, 97], [11, 15, 97], [11, 28, 97], [11, 14, 97], [2, 1, 97], [104, 0, 97], [66, 93, 97], [71, 4, 97], [102, 0, 97], [44, 128, 97], [28, 12, 97], [80, 3, 97], [14, 23, 97], [53, 29, 97], [4, 23, 97], [23, 3, 97], [9, 14, 96], [31, 2, 96], [54, 0, 96], [20, 79, 96], [20, 4, 96], [20, 64, 96], [36, 59, 96], [36, 4, 96], [6, 47, 96], [6, 60, 96], [8, 45, 96], [18, 80, 96], [5, 45, 96], [5, 64, 96], [5, 55, 96], [11, 26, 96], [50, 0, 96], [26, 19, 96], [25, 29, 96], [89, 67, 96], [68, 0, 96], [136, 60, 96], [19, 59, 96], [14, 113, 96], [20, 66, 95], [57, 127, 95], [57, 73, 95], [57, 3, 95], [8, 5, 95], [30, 93, 95], [72, 97, 95]];
+const nodes = P.map(([name, type, sold, orders], id) => ({ id, name, type, sold: Math.round(sold * 28 / 90), sold90: sold, orders90: orders, top: id < TOP, neighbors: [], links: [] }));
+function fl(x) { return Math.floor(x); }
+const MIN_SHARED = 2;
+// Lines only between named products, and per product only its 3 strongest pairs: a readable map, not a hairball.
+const keep = new Set(); const per = {};
+RAWL.filter(([a, b]) => a < TOP && b < TOP).sort((x, y) => y[2] - x[2]).forEach(([a, b, n], i) => {
+  if ((per[a] || 0) < 3 || (per[b] || 0) < 3) { keep.add(i); per[a] = (per[a] || 0) + 1; per[b] = (per[b] || 0) + 1; } });
+const links = RAWL.filter(([a, b]) => a < TOP && b < TOP).sort((x, y) => y[2] - x[2]).filter((_, i) => keep.has(i)).map(([s, t, n]) => ({ source: s, target: t, orders: n }));
+links.forEach(l => { const a = nodes[l.source], b = nodes[l.target]; a.neighbors.push(b); b.neighbors.push(a); a.links.push(l); b.links.push(l); });
+const maxOrders = Math.max(...links.map(l => l.orders));
+// Background dots: the other 120 best sellers, fixed on a wide ring behind the named ones (not part of the layout).
+nodes.filter(n => !n.top).forEach((n, i, all) => { const a = i / all.length * Math.PI * 2 + rnd() * 0.2, r = 260 + rnd() * 120;
+  n.fx = Math.cos(a) * r; n.fz = Math.sin(a) * r; n.fy = -10 + rnd() * 70; });
+
+/* ---------- made-up daily history (Shopify) and 14-day forecast (Kumo), per product and per pair ---------- */
+const PAST = 28, AHEAD = 14;
+const week = d => 1 + 0.18 * Math.sin((d + 2) * 2 * Math.PI / 7);
+nodes.forEach(n => {
+  const r0 = n.sold / PAST, trend = (rnd() - 0.4) * 0.02;
+  n.trend = trend;
+  n.actual = [];  // index 0 = 28 days ago ... 27 = yesterday
+  for (let d = -PAST; d < 0; d++) n.actual.push(Math.max(0, Math.round(r0 * (1 + trend * d) * week(d) * (0.75 + 0.5 * rnd()))));
+  n.sold = n.actual.reduce((a, b) => a + b, 0);
+  n.fc = [];      // index 0 = tomorrow ... 13 = in 14 days: [low, likely, high] units that day
+  for (let d = 1; d <= AHEAD; d++) { const m = r0 * (1 + trend * d) * week(d), w = 0.22 + 0.035 * d;
+    n.fc.push([Math.max(0, Math.floor(m * (1 - w))), Math.round(m), Math.ceil(m * (1 + w))]); }
+});
+links.forEach(l => {
+  const a = nodes[l.source], b = nodes[l.target];
+  // Dots flow from the product usually bought first to the one bought next (made-up direction).
+  if (b.sold > a.sold) { l.source = b.id; l.target = a.id; }
+  const r0 = l.orders / PAST, tr = (a.trend + b.trend) / 2;
+  l.actual = []; for (let d = -PAST; d < 0; d++) l.actual.push(Math.max(0, r0 * (1 + tr * d) * week(d) * (0.7 + 0.6 * rnd())));
+  l.fc = []; for (let d = 1; d <= AHEAD; d++) { const m = r0 * (1 + tr * d) * week(d), w = 0.3 + 0.04 * d; l.fc.push([m * (1 - w), m, m * (1 + w)]); }
+});
+// Smoothed value on a slider day: past = what sold (7-day average), future = Kumo's range (3-day average).
+function at(x, day) {
+  const avg = (arr, a, b, f = v => v) => { a = Math.max(0, a); b = Math.min(arr.length - 1, b); let s = 0; for (let i = a; i <= b; i++) s += f(arr[i]); return s / (b - a + 1); };
+  if (day <= 0) { const i = day === 0 ? PAST - 4 : PAST + day; const m = avg(x.actual, i - 3, i + 3); return { lo: m, md: m, hi: m, fut: false }; }
+  const i = day - 1;
+  return { lo: avg(x.fc, i - 1, i + 1, v => v[0]), md: avg(x.fc, i - 1, i + 1, v => v[1]), hi: avg(x.fc, i - 1, i + 1, v => v[2]), fut: true };
+}
+nodes.forEach(n => {
+  n.orders = Math.round(n.sold * (0.8 + 0.1 * rnd()));
+  n.customers = Math.round(n.orders * (0.78 + 0.12 * rnd()));
+  n.repeat = Math.round(n.customers * (0.06 + 0.12 * rnd()));
+  n.returned = Math.round(n.sold * (0.01 + 0.05 * rnd()));
+  const last14 = n.actual.slice(14).reduce((a, b) => a + b, 0), prev14 = n.actual.slice(0, 14).reduce((a, b) => a + b, 0);
+  n.trendWord = last14 > prev14 * 1.08 ? 'Rising' : last14 < prev14 * 0.92 ? 'Falling' : 'Steady';
+  n.last14 = last14; n.prev14 = prev14;
+  const byDow = [0, 0, 0, 0, 0, 0, 0]; n.actual.forEach((v, i) => { byDow[new Date(Date.UTC(2026, 10, 18) + (i - 28) * 864e5).getUTCDay()] += v; });
+  n.busiest = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][byDow.indexOf(Math.max(...byDow))];
+});
+// How closely two products' daily sales go up and down together (Pearson over the 28 days), shown as a word.
+function corr(a, b) {
+  const n = a.length, ma = a.reduce((s, v) => s + v, 0) / n, mb = b.reduce((s, v) => s + v, 0) / n;
+  let x = 0, y = 0, z = 0; for (let i = 0; i < n; i++) { x += (a[i] - ma) * (b[i] - mb); y += (a[i] - ma) ** 2; z += (b[i] - mb) ** 2; }
+  return y && z ? x / Math.sqrt(y * z) : 0;
+}
+const corrWord = r => r > 0.6 ? 'strong' : r > 0.4 ? 'medium' : 'weak';
+let day = 0;          // shown day (moves smoothly)
+let target = 0;       // where the slider points
+// Values between two whole days blend smoothly, so nothing jumps.
+function atF(x, d) {
+  const a = Math.floor(d), b = Math.ceil(d), f = d - a;
+  if (a === b) return at(x, a);
+  const A = at(x, a), B = at(x, b);
+  return { lo: A.lo + (B.lo - A.lo) * f, md: A.md + (B.md - A.md) * f, hi: A.hi + (B.hi - A.hi) * f, fut: d > 0 };
+}
+
+/* ---------- bought together: a calm 3D map (3d-force-graph), own node objects so past and future can look different ---------- */
+const REV = String(window.__THREE__ || '186').replace(/\D/g, '');
+const { CSS2DRenderer, CSS2DObject } = await import(`https://esm.sh/three@0.${REV}.0/examples/jsm/renderers/CSS2DRenderer.js`);
+const T3 = await import(`https://esm.sh/three@0.${REV}.0`);
+const MUTED = {"Bags": "#8f98d9", "Christmas": "#7fbfb6", "Home decor": "#c8a6cc", "Kitchen": "#cdb27a", "Lights & candles": "#8fb0cf", "Other": "#cf9aa3", "Paper & craft": "#a3c98f", "Toys & gifts": "#9a9aae"};
+const ACCENT = '#7c8cff', DIM = '#20202f';
+const hiNodes = new Set(), hiLinks = new Set(); let focus = null, hover = null, Graph = null;
+const el = document.getElementById('graph');
+const topIds = new Set(nodes.filter(n => n.id < 10).map(n => n.id));   // names always on the top 10; the other 20 on hover
+const lit = n => !focus || hiNodes.has(n);
+const labels = new Map();
+const rad = perDay => 2.6 * Math.cbrt(1 + perDay * PAST / 12);   // same size scale as "sold in 28 days"
+const maxPair = Math.max(...links.map(l => l.orders / PAST));
+const st = l => Math.min(1, atF(l, day).md / maxPair);
+const strength = l => l.orders / maxOrders;
+
+const sphereGeo = new T3.SphereGeometry(1, 28, 18);
+function nodeObject(n) {
+  const g = new T3.Group();
+  const mat = new T3.MeshLambertMaterial({ color: MUTED[n.type], transparent: !n.top, opacity: n.top ? 1 : 0.35 });
+  const sphere = new T3.Mesh(sphereGeo, mat);
+  const d = document.createElement('div'); d.className = 'nlabel'; d.textContent = n.name; d.style.opacity = topIds.has(n.id) ? '1' : '0';
+  labels.set(n.id, d);
+  const lab = new CSS2DObject(d);
+  g.add(sphere, lab);
+  n.__v = { mat, sphere, lab };
+  paintNode(n); colorNode(n);
+  return g;
+}
+function paintNode(n) {      // size only: runs every frame
+  const v = n.__v; if (!v) return;
+  const r = n.top ? 1.5 * rad(atF(n, day).md) : 1.8; n.__r = r;
+  v.sphere.scale.setScalar(r); v.lab.position.set(0, -(r + 4), 0);
+}
+const C = c => new T3.Color(c);
+function colorNode(n) {      // sets the colour to fade to; the frame loop does the fading
+  const v = n.__v; if (!v) return;
+  v.to = C(n === focus || n === hover ? ACCENT : lit(n) ? MUTED[n.type] : DIM);
+}
+function styleLabels() {
+  for (const n of nodes) {
+    const d = labels.get(n.id); if (!d) continue;
+    d.style.opacity = (n === focus || n === hover || (focus ? hiNodes.has(n) : topIds.has(n.id))) ? '1' : '0';
+    d.classList.toggle('sel', n === focus);
+  }
+}
+const tipText = n => { const day = Math.round(target);
+  if (day > 0) { const [lo, md, hi] = n.fc[day - 1]; return `${n.name}<br><span>In ${day} day${day > 1 ? 's' : ''}: likely ${lo}–${hi} sold that day</span>`; }
+  if (day < 0) return `${n.name}<br><span>${-day} day${day < -1 ? 's' : ''} ago: ${n.actual[PAST + day]} sold</span>`;
+  return `${n.name}<br><span>${n.sold} sold in 28 days · ${n.links.length} pairings</span>`;
+};
+
+Graph = new ForceGraph3D(el, { controlType: 'orbit', extraRenderers: [new CSS2DRenderer()] })
+  .showNavInfo(false).backgroundColor('rgba(0,0,0,0)')
+  .graphData({ nodes, links })
+  .nodeThreeObject(nodeObject).nodeThreeObjectExtend(false)
+  .nodeLabel(n => `<div class="tipbox">${tipText(n)}</div>`)
+  .linkThreeObject(linkObject)
+  .linkPositionUpdate(placeLink)
+  .onNodeClick(n => n.top && select(n)).onBackgroundClick(() => select(null))
+  .onNodeHover(n => { hover = n && n.top ? n : null; el.style.cursor = hover ? 'pointer' : ''; nodes.forEach(colorNode); styleLabels();
+    document.querySelectorAll('.pcard').forEach(c => c.style.borderColor = hover && c.id === 'card-' + hover.id ? '#7c8cff' : ''); })
+  .cooldownTime(3500);
+// Dots stay the same over time (no rebuilds): strong pairs, or the selected product's pairs. They flow from "bought first" to "bought next".
+const dotGeo = new T3.SphereGeometry(1, 10, 8);
+function makeDots(l) {
+  l.dots = [0, 0.5].map(o => { const m = new T3.Mesh(dotGeo, new T3.MeshBasicMaterial({ color: '#dfe2ff', transparent: true, opacity: 0, depthWrite: false })); m.__o = o; Graph.scene().add(m); return m; });
+  l.dotsNow = 0;
+}
+const cylGeo = new T3.CylinderGeometry(1, 1, 1, 10, 1, true); cylGeo.rotateX(Math.PI / 2);
+function linkObject(l) {
+  const m = new T3.Mesh(cylGeo, new T3.MeshLambertMaterial({ color: '#3a3d5c', transparent: true, opacity: 0.6, depthWrite: false }));
+  l.__m = m; colorLink(l); if (!l.dots) makeDots(l); return m;
+}
+function colorLink(l) {
+  if (!l.__m) return;
+  l.to = C(focus ? (hiLinks.has(l) ? ACCENT : '#17172a') : (strength(l) > 0.3 ? '#9aa0c8' : '#3a3d5c'));
+  l.dotsTo = focus ? (hiLinks.has(l) ? 1 : 0) : (strength(l) > 0.45 ? 0.85 : 0);
+}
+function placeLink(m, { start, end }, l) {
+  const dx = end.x - start.x, dy = end.y - start.y, dz = end.z - start.z, len = Math.hypot(dx, dy, dz) || 1;
+  const w = (0.25 + 2.4 * st(l)) / 2;
+  m.position.set((start.x + end.x) / 2, (start.y + end.y) / 2, (start.z + end.z) / 2);
+  m.lookAt(end.x, end.y, end.z); m.scale.set(w, w, len);
+  return true;
+}
+window.Graph = Graph;
+Graph.d3Force('link').distance(l => 75 - 30 * strength(l));
+Graph.d3Force('charge').strength(n => n.top ? -320 : 0);
+// A gentle pull to the middle: products with few links stay in the picture instead of drifting off.
+const F3 = await import('https://esm.sh/d3-force-3d@3');
+['x', 'y', 'z'].forEach(k => Graph.d3Force(k, F3['force' + k.toUpperCase()](0).strength(n => n.top ? 0.06 : 0)));
+Graph.d3ReheatSimulation();
+setTimeout(() => { if (!focus) window.__recentre && window.__recentre(); }, 3800);
+const controls = Graph.controls();
+controls.autoRotate = true; controls.autoRotateSpeed = 0.45;
+let idle; el.addEventListener('pointerdown', () => { controls.autoRotate = false; clearTimeout(idle); idle = setTimeout(() => { if (!focus) controls.autoRotate = true; }, 8000); });
+const fitSize = () => Graph.width(el.clientWidth).height(el.clientHeight);
+addEventListener('resize', fitSize); fitSize();
+window.G = Graph;
+
+/* ---------- background: four floor styles to compare; the camera always stays above the floor ---------- */
+const FOG = 0x0b0b15;  // the vignette's mid colour, so far things fade into the page
+const FLOOR = { cx: 0, cz: 0, fy: -60, R: 120, W: 300 };
+const STYLES = { stage: 'Stage', shadows: 'Shadows', room: 'Room', spotlight: 'Spotlight' };
+let style = 'spotlight';  // chosen: a soft spotlight under the graph
+let applyStyle = () => {}, THREE = null;
+try {
+  THREE = await import(`https://esm.sh/three@0.${REV}.0`);
+  const scene = Graph.scene();
+  scene.fog = new THREE.Fog(FOG, 420, 1300);
+  const tex = (draw, size = 1024) => {
+    const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  };
+  const radial = (g, n, stops) => { const r = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); stops.forEach(([o, c]) => r.addColorStop(o, c)); return r; };
+  const flat = (texture) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, fog: false }));
+    m.rotation.x = -Math.PI / 2; m.renderOrder = -1; scene.add(m); return m;
+  };
+  // A. Stage: a round disc with a fine grid that fades out towards its rim.
+  const stage = flat(tex((g, n) => {
+    g.fillStyle = 'rgba(19,20,36,1)'; g.fillRect(0, 0, n, n);
+    g.strokeStyle = 'rgba(112,120,190,0.5)'; g.lineWidth = 1.4;
+    const cells = 26;
+    for (let i = 0; i <= cells; i++) { const q = i / cells * n; g.beginPath(); g.moveTo(q, 0); g.lineTo(q, n); g.moveTo(0, q); g.lineTo(n, q); g.stroke(); }
+    g.globalCompositeOperation = 'destination-in';
+    g.fillStyle = radial(g, n, [[0, 'rgba(0,0,0,1)'], [0.55, 'rgba(0,0,0,.85)'], [0.9, 'rgba(0,0,0,.15)'], [1, 'rgba(0,0,0,0)']]); g.fillRect(0, 0, n, n);
+  }));
+  // B. Shadows: no floor drawn, one soft shadow under the whole graph.
+  const pool = flat(tex((g, n) => { g.fillStyle = radial(g, n, [[0, 'rgba(0,0,0,.6)'], [0.5, 'rgba(0,0,0,.28)'], [1, 'rgba(0,0,0,0)']]); g.fillRect(0, 0, n, n); }, 256));
+  // D. Spotlight: a softly lit patch right under the graph, no lines.
+  const spot = flat(tex((g, n) => { g.fillStyle = radial(g, n, [[0, 'rgba(150,158,230,.22)'], [0.42, 'rgba(110,118,190,.10)'], [1, 'rgba(0,0,0,0)']]); g.fillRect(0, 0, n, n); }, 512));
+  // C. Room: a floor and two back walls with a fine grid; the walls stay on the far side as you turn.
+  const grid = () => { const h = new THREE.GridHelper(1, 14, 0x2c2e4c, 0x2c2e4c); h.material.transparent = true; h.material.opacity = 0.45; h.material.depthWrite = false; return h; };
+  const room = new THREE.Group(), rf = grid(), wx = grid(), wz = grid();
+  rf.material.opacity = 0.75;
+  wx.rotation.z = Math.PI / 2; wz.rotation.x = Math.PI / 2; room.add(rf, wx, wz); scene.add(room);
+  (function walls() {
+    if (room.visible) {
+      const cam = Graph.camera().position, h = FLOOR.W / 2;
+      const sx = Math.sign(cam.x - FLOOR.cx) || 1, sz = Math.sign(cam.z - FLOOR.cz) || 1;
+      wx.position.set(FLOOR.cx - sx * h, FLOOR.fy + h, FLOOR.cz); wz.position.set(FLOOR.cx, FLOOR.fy + h, FLOOR.cz - sz * h);
+    }
+    requestAnimationFrame(walls);
+  })();
+  // Every style keeps the small shadow under each product.
+  const softShadow = tex((g, n) => { g.fillStyle = radial(g, n, [[0, 'rgba(0,0,0,.9)'], [0.45, 'rgba(0,0,0,.45)'], [1, 'rgba(0,0,0,0)']]); g.fillRect(0, 0, n, n); }, 128);
+  const shadowMat = new THREE.MeshBasicMaterial({ map: softShadow, transparent: true, opacity: 0.5, depthWrite: false, fog: false });
+  const shadows = nodes.map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), shadowMat); m.rotation.x = -Math.PI / 2; m.renderOrder = 0; scene.add(m); return m; });
+  const size = n => rad(n.sold / PAST);  // today's size: keeps the floor height steady while the slider moves
+  function place() {
+    const { cx, cz, fy, R } = FLOOR;
+    stage.position.set(cx, fy, cz); stage.scale.set(R * 2.7, R * 2.7, 1);
+    pool.position.set(cx, fy, cz); pool.scale.set(R * 2.3, R * 2.3, 1);
+    spot.position.set(cx, fy, cz); spot.scale.set(R * 3.2, R * 3.2, 1);
+    FLOOR.W = R * 2.5; rf.scale.setScalar(FLOOR.W); wx.scale.setScalar(FLOOR.W); wz.scale.setScalar(FLOOR.W); rf.position.set(cx, fy, cz);
+  }
+  function ground() {
+    const ok = nodes.filter(n => n.top && Number.isFinite(n.x));   // frame the named products; the background may run off the edge
+    if (!ok.length) return;
+    FLOOR.fy = Math.min(...ok.map(n => n.y - size(n))) - 16;
+    FLOOR.cx = ok.reduce((a, n) => a + n.x, 0) / ok.length; FLOOR.cz = ok.reduce((a, n) => a + n.z, 0) / ok.length;
+    FLOOR.R = Math.max(...ok.map(n => Math.hypot(n.x - FLOOR.cx, n.z - FLOOR.cz))) + 24;
+    ok.forEach(n => { const sh = shadows[nodes.indexOf(n)]; sh.position.set(n.x, FLOOR.fy + 0.3, n.z); sh.scale.setScalar((n.__r || size(n)) * 1.9); });
+    place();
+  }
+  window.__ground = ground;
+  Graph.onEngineTick(ground);
+  applyStyle = kind => {
+    stage.visible = kind === 'stage'; pool.visible = kind === 'shadows'; room.visible = kind === 'room'; spot.visible = kind === 'spotlight';
+    shadowMat.opacity = kind === 'spotlight' ? 0.6 : 0.5;
+  };
+} catch (e) { console.warn('floor unavailable', e); }
+function setStyle(kind) {
+  style = kind; applyStyle(kind);
+  document.querySelectorAll('[data-floor]').forEach(b => b.classList.toggle('on', b.dataset.floor === kind));
+}
+setStyle(style);
+
+// Camera stays above the floor and at a sensible distance.
+controls.maxPolarAngle = 76 * Math.PI / 180;
+controls.minPolarAngle = 8 * Math.PI / 180;
+
+// Look slightly down onto the floor. zoomToFit keeps this direction and only moves closer or further.
+Graph.cameraPosition({ x: 0, y: 150, z: 360 }, { x: 0, y: 0, z: 0 });
+// Turn around the graph's own middle, not around the origin.
+function recentre(ms = 800) {
+  const ok = nodes.filter(n => Number.isFinite(n.x));
+  if (!ok.length) return;
+  const c = ['x', 'y', 'z'].map(k => ok.reduce((s, n) => s + n[k], 0) / ok.length);
+  const R = Math.max(...ok.map(n => Math.hypot(n.x - c[0], n.y - c[1], n.z - c[2]))) + 20;
+  c[1] -= R * 0.22;  // aim a little below the middle, so the floor is in the picture
+  const dist = R / Math.sin((Graph.camera().fov * Math.PI / 180) / 2) * 0.95;
+  const dir = { x: 0.34, y: 0.42, z: 0.84 };  // a little from the side and above
+  Graph.cameraPosition({ x: c[0] + dir.x * dist, y: c[1] + dir.y * dist, z: c[2] + dir.z * dist }, { x: c[0], y: c[1], z: c[2] }, ms);
+  Graph.controls().target.set(c[0], c[1], c[2]);
+  controls.minDistance = R * 0.9; controls.maxDistance = R * 5;
+}
+window.__recentre = recentre;
+Graph.onEngineStop(() => { window.__ground && window.__ground(); if (!focus) recentre(); });
+
+function refresh() { nodes.forEach(colorNode); links.forEach(colorLink); styleLabels(); }
+// Every frame: ease the shown day towards the slider, then resize spheres, lines and shadows.
+let lastWhole = null, playing = false, lastT = performance.now();
+const SPEED = (PAST + AHEAD) / 10;  // whole range in about 10 seconds
+(function frame(now) {
+  const dt = Math.min(0.25, (now - lastT) / 1000); lastT = now;  // play speed stays right even at a low frame rate
+  if (playing) { target = Math.min(AHEAD, target + SPEED * dt); slider.value = target; if (target >= AHEAD) stop(); }
+  const before = day;
+  day += (target - day) * Math.min(1, dt * 9);
+  if (Math.abs(target - day) < 0.002) day = target;
+  // Fade colours and dots towards their targets, move the dots along their line.
+  const k = Math.min(1, dt * 6), tt = now / 1000;
+  for (const n of nodes) { const v = n.__v; if (v && v.to) v.mat.color.lerp(v.to, k); }
+  for (const l of links) {
+    if (!l.__m || !l.dots || l.source.x === undefined) continue;
+    if (l.to) l.__m.material.color.lerp(l.to, k);
+    l.dotsNow += (l.dotsTo - l.dotsNow) * k;
+    const a = l.source, b = l.target, w = 0.5 + 0.9 * st(l);
+    l.dots.forEach(m => { const f = (tt * 0.35 + m.__o) % 1; m.position.set(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, a.z + (b.z - a.z) * f);
+      m.scale.setScalar(w); m.material.opacity = l.dotsNow * Math.sin(Math.PI * f); m.visible = l.dotsNow > 0.01; });
+  }
+  if (day !== before || playing) {
+    nodes.forEach(paintNode);
+    links.forEach(l => l.__m && l.source.x !== undefined && placeLink(l.__m, { start: l.source, end: l.target }, l));
+    window.__ground && window.__ground();
+    const whole = Math.round(day);
+    if (whole !== lastWhole) { lastWhole = whole; readout(); panel(); }
+  }
+  requestAnimationFrame(frame);
+})(performance.now());
+function select(n) {
+  focus = n || null; hiNodes.clear(); hiLinks.clear();
+  if (n) {
+    hiNodes.add(n); n.neighbors.forEach(m => hiNodes.add(m)); n.links.forEach(l => hiLinks.add(l));
+    controls.autoRotate = false;
+    const cam = Graph.cameraPosition(), dx = cam.x - n.x, dz = cam.z - n.z, d = Math.max(1, Math.hypot(dx, dz));
+    Graph.cameraPosition({ x: n.x + dx / d * 230, y: n.y + 95, z: n.z + dz / d * 230 }, n, 1100);
+    controls.target.set(n.x, n.y, n.z);
+  } else { window.__recentre(900); controls.autoRotate = true; }
+  refresh(); panel(); const pe = document.getElementById('panel'); pe.classList.remove('fade'); void pe.offsetWidth; pe.classList.add('fade');
+}
+
+/* ---------- time slider: 28 days back (Shopify) to 14 days ahead (Kumo) ---------- */
+const TODAY = Date.UTC(2026, 10, 18);
+const dlabel = n => new Date(TODAY + n * 864e5).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const slider = document.getElementById('t'), playBtn = document.getElementById('play');
+function readout() {
+  const day = Math.round(window.__day());
+  const r = document.getElementById('readout');
+  r.innerHTML = day === 0 ? `<b>Today</b> · ${dlabel(0)} <span class="chip">Shopify</span>`
+    : day < 0 ? `<b>${-day} day${day < -1 ? 's' : ''} ago</b> · ${dlabel(day)} <span class="chip">Shopify</span>`
+    : `<b>In ${day} day${day > 1 ? 's' : ''}</b> · ${dlabel(day)} <span class="chip kumo">Kumo forecast</span>`;
+  document.getElementById('stage').classList.toggle('future', day > 0);
+}
+function setDay(t) { target = Math.max(-PAST, Math.min(AHEAD, t)); slider.value = target; }
+slider.addEventListener('input', () => { stop(); setDay(+slider.value); });
+function stop() { playing = false; playBtn.textContent = '▶'; playBtn.setAttribute('aria-label', 'Play'); }
+playBtn.onclick = () => {
+  if (playing) return stop();
+  if (target >= AHEAD) { target = day = -PAST; slider.value = target; }
+  playing = true; playBtn.textContent = '❚❚'; playBtn.setAttribute('aria-label', 'Pause');
+};
+
+/* ---------- side panel ---------- */
+const idOf = x => x.id ?? x;
+const other = (l, n) => nodes[idOf(l.source) === n.id ? idOf(l.target) : idOf(l.source)];
+const pairNext = l => { const lo = Math.floor(l.fc.reduce((s, v) => s + v[0], 0)), hi = Math.ceil(l.fc.reduce((s, v) => s + v[2], 0)); return [lo, hi]; };
+function row(title, value, frac, onclick) {
+  return `<div class="pair" onclick="${onclick}"><b>${title}</b><span class="num">${value}</span><div class="bar"><div style="width:${Math.min(100, 100 * frac)}%"></div></div></div>`;
+}
+function chart(n) {
+  const day = Math.round(window.__day());
+  const W = 300, H = 92, X = d => 6 + (W - 12) * (d + PAST) / (PAST + AHEAD), top = Math.max(...n.actual, ...n.fc.map(v => v[2])) * 1.1 || 1, Y = v => H - 16 - (H - 26) * v / top;
+  const past = n.actual.map((v, i) => `${X(i - PAST)},${Y(v)}`).join(' ');
+  const band = n.fc.map((v, i) => `${X(i + 1)},${Y(v[2])}`).join(' ') + ' ' + [...n.fc].reverse().map((v, i) => `${X(AHEAD - i)},${Y(v[0])}`).join(' ');
+  const mid = `${X(-1)},${Y(n.actual[PAST - 1])} ` + n.fc.map((v, i) => `${X(i + 1)},${Y(v[1])}`).join(' ');
+  const cur = day > 0 ? n.fc[day - 1][1] : day < 0 ? n.actual[PAST + day] : null;
+  return `<svg class="spark" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+    <polygon points="${band}" fill="#7c8cff" fill-opacity=".18"/>
+    <polyline points="${past}" fill="none" stroke="#c9cdf0" stroke-width="1.6"/>
+    <polyline points="${mid}" fill="none" stroke="#7c8cff" stroke-width="1.6" stroke-dasharray="3 3"/>
+    <line x1="${X(0)}" x2="${X(0)}" y1="6" y2="${H - 14}" stroke="rgba(255,255,255,.18)"/>
+    <line x1="${X(day)}" x2="${X(day)}" y1="6" y2="${H - 14}" stroke="#ffffff" stroke-width="1.2"/>
+    ${cur !== null ? `<circle cx="${X(day)}" cy="${Y(cur)}" r="3.5" fill="#fff"/>` : ''}
+    <text x="6" y="${H - 2}" class="ax">28 days ago</text><text x="${X(0)}" y="${H - 2}" class="ax" text-anchor="middle">Today</text><text x="${W - 6}" y="${H - 2}" class="ax" text-anchor="end">+14</text></svg>`;
+}
+function dayLine(n) {
+  const day = Math.round(window.__day());
+  if (day > 0) { const [lo, md, hi] = n.fc[day - 1]; return `<b>In ${day} day${day > 1 ? 's' : ''}:</b> likely ${lo}–${hi} sold that day, most likely ${md}.`; }
+  if (day < 0) return `<b>${-day} day${day < -1 ? 's' : ''} ago:</b> ${n.actual[PAST + day]} sold.`;
+  const [l14, h14] = [n.fc.reduce((s, v) => s + v[0], 0), n.fc.reduce((s, v) => s + v[2], 0)];
+  return `<b>Next 14 days:</b> likely ${l14}–${h14} sold.`;
+}
+function spark(n) {
+  const w = 132, h = 26, max = Math.max(1, ...n.actual), bw = w / n.actual.length;
+  return `<svg width="${w}" height="${h}" aria-hidden="true">${n.actual.map((v, i) => `<rect x="${(i * bw).toFixed(1)}" y="${(h - h * v / max).toFixed(1)}" width="${(bw - 1).toFixed(1)}" height="${(h * v / max).toFixed(1)}" rx="1" fill="${MUTED[n.type]}" fill-opacity=".75"/>`).join('')}</svg>`;
+}
+function likely(n) { return [n.fc.reduce((s, v) => s + v[0], 0), n.fc.reduce((s, v) => s + v[2], 0)]; }
+function card(n, rank) {
+  const [lo, hi] = likely(n), on = focus === n;
+  const w = [...n.links].sort((a, b) => b.orders - a.orders).slice(0, 2).map(l => other(l, n).name);
+  return `<div class="pcard${on ? ' on' : ''}" id="card-${n.id}" onmouseenter="hov(${n.id})" onmouseleave="hov(null)" onclick="${on ? '' : `pick(${n.id})`}">
+    <div class="r1"><i class="dot" style="background:${MUTED[n.type]}"></i><span class="nm">${n.name}</span><span class="rk">#${rank}</span></div>
+    <div class="r2"><div class="st"><b>${n.sold}</b>sold, 28 days</div>${spark(n)}<div class="st k" style="text-align:right"><b>${lo}–${hi}</b>likely, 14 days</div></div>
+    ${w.length ? `<div class="with">Bought with <i>${w.join('</i>, <i>')}</i></div>` : ''}
+    ${on ? `<div class="more">${detail(n)}<button class="back" style="margin-top:12px" onclick="event.stopPropagation();pick(null)">Close</button></div>` : ''}
+  </div>`;
+}
+function panel() {
+  const p = document.getElementById('panel');
+  const top = nodes.filter(n => n.top);
+  p.innerHTML = `<div class="lhead"><h2>Top 30 best sellers</h2><span>of ${nodes.length} sold in 90 days</span></div>${top.map((n, i) => card(n, i + 1)).join('')}`;
+  if (focus) document.getElementById('card-' + focus.id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function detail(n) {
+  const day = Math.round(window.__day()), fut = day > 0;
+  const src = fut ? '<span class="chip kumo">Kumo · not tested yet</span>' : '<span class="chip">UCI</span>';
+  const list = n.links.map(l => ({ o: other(l, n), l, next: idOf(l.source) === n.id })).sort((a, b) => fut ? pairNext(b.l)[1] - pairNext(a.l)[1] : b.l.orders - a.l.orders);
+  const maxHi = Math.max(1, ...list.map(x => pairNext(x.l)[1]));
+  return `
+    <div class="sec">Sold per day <span class="chip">Shopify</span><span class="chip kumo">Kumo</span></div>
+    ${chart(n)}<p class="dayline">${dayLine(n)}</p>
+    <div class="sec">What Kumo gets to see <span class="chip">Shopify</span></div>
+    <div class="facts">
+      <div><span>Orders</span><b class="num">${n.orders}</b></div><div><span>Customers</span><b class="num">${n.customers}</b></div>
+      <div><span>Bought again</span><b class="num">${n.repeat}</b></div><div><span>Returned</span><b class="num">${n.returned}</b></div>
+      <div><span>Last 2 weeks</span><b>${n.trendWord} <small class="num">${n.prev14} → ${n.last14}</small></b></div><div><span>Busiest day</span><b>${n.busiest}</b></div>
+    </div>
+    <div class="graphline"><i>${n.orders} orders</i><em>→</em><i>${n.customers} customers</i><em>→</em><i>${n.links.length} other products</i></div>
+    <p class="sub" style="font-size:12px;margin:6px 0 0">Kumo learns from these linked tables, not from names, emails or addresses.</p>
+    ${(() => { const mv = nodes.filter(o => o !== n).map(o => ({ o, r: corr(n.actual, o.actual) })).filter(x => x.r > 0.3).sort((a, b) => b.r - a.r).slice(0, 4);
+      return `<div class="sec">Sells on the same days as <span class="chip">Shopify</span></div>${mv.length ? mv.map(x => `<div class="mv" onclick="pick(${x.o.id})"><b>${x.o.name}</b><span class="lvl ${corrWord(x.r)}">${corrWord(x.r)}</span></div>`).join('') : '<div class="sub">No product moves with it.</div>'}`; })()}
+    <div class="sec">${fut ? 'Bought with it, next 14 days' : 'Bought with it, last 28 days'} ${src}</div>
+    ${list.length ? list.map(x => { const [lo, hi] = pairNext(x.l);
+      return row(fut ? `${x.next ? 'Then ' : 'First '}${x.o.name}` : x.o.name, fut ? `${lo}–${hi} orders` : `${x.l.orders} orders`, fut ? hi / maxHi : x.l.orders / maxOrders, `pick(${x.o.id})`); }).join('') : '<div class="sub">Not enough shared orders yet.</div>'}
+`;
+}
+window.__day = () => target;
+window.pick = id => select(id === null ? null : nodes[id]);
+// a card under the mouse lights up its product in the galaxy, and the other way round
+window.hov = id => { hover = id === null ? null : nodes[id]; nodes.forEach(colorNode); styleLabels(); };
+document.getElementById('keys').innerHTML = Object.entries(MUTED).map(([t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('');
+setDay(0); readout(); panel();
+
+/* ---------- track record cards ---------- */
+const DAY0 = Date.UTC(2026, 10, 17);
+const dname = n => new Date(DAY0 + n * 864e5).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const REC = [['Linen Shirt', 94, 127, 160, 131], ['Canvas Tote', 108, 146, 186, 179], ['Cotton Tee', 120, 158, 205, 214], ['Wool Scarf', 29, 41, 58, 37],
+  ['Leather Belt', 17, 24, 35, 22], ['Denim Jacket', 21, 30, 44, 26], ['Merino Crew', 30, 44, 63, 49], ['Knit Beanie', 33, 47, 66, 58],
+  ['Card Holder', 38, 55, 77, 70], ['Rain Shell', 14, 21, 31, 12], ['Oxford Shirt', 42, 60, 84, 66], ['Bucket Hat', 19, 28, 40, 31]];
+function bandSvg(lo, md, hi, act, w = 226) {
+  const max = Math.max(hi, act) * 1.15, x = v => 4 + (w - 8) * v / max, inside = act >= lo && act <= hi;
+  return `<svg width="${w}" height="46"><line x1="4" x2="${w - 4}" y1="22" y2="22" stroke="rgba(255,255,255,.08)" stroke-width="2"/>
+    <rect x="${x(lo)}" y="12" width="${x(hi) - x(lo)}" height="20" rx="10" fill="#7c8cff" fill-opacity=".25" stroke="#7c8cff"/>
+    <line x1="${x(md)}" x2="${x(md)}" y1="12" y2="32" stroke="#7c8cff" stroke-width="2"/>
+    <circle cx="${x(act)}" cy="22" r="7" fill="${inside ? '#ffffff' : '#0f0f1c'}" stroke="#ffffff" stroke-width="2.5"/>
+    <text x="${x(lo)}" y="46" fill="#8d8da6" font-size="11" font-family="IBM Plex Mono">${lo}</text><text x="${x(hi)}" y="46" fill="#8d8da6" font-size="11" font-family="IBM Plex Mono" text-anchor="end">${hi}</text></svg>`;
+}
+const held = REC.filter(r => r[4] >= r[1] && r[4] <= r[3]).length;
+document.getElementById('cards').innerHTML = `<h1>Track record</h1>
+  <p class="lede">Every 14 days, what Kumo said next to what really sold. Made to be shared: each card is a square-ish image. A white dot inside the band means Kumo's range held.</p>
+  <div class="grid">
+   <div class="card sum"><span class="k">${dname(-14)} – ${dname(-1)}</span><span class="name">Kumo's ranges held for</span>
+     <div class="big">${held}<small>of ${REC.length} products</small></div>
+     <div class="dots">${REC.map(r => `<i class="${r[4] >= r[1] && r[4] <= r[3] ? 'on' : ''}" title="${r[0]}"></i>`).join('')}</div>
+     <div class="foot"><span>The Terminal · Kumo + Shopify</span><span>Made-up shop</span></div></div>
+   ${REC.map(([name, lo, md, hi, act]) => { const inside = act >= lo && act <= hi, word = inside ? 'Inside Kumo\'s range' : act > hi ? 'Sold more than Kumo\'s range' : 'Sold less than Kumo\'s range';
+     return `<div class="card ${inside ? '' : 'miss'}"><span class="k">Kumo said, ${dname(-14)}</span><span class="name">${name}</span>
+       <div class="big">${act}<small>sold in 14 days</small></div>${bandSvg(lo, md, hi, act)}
+       <span class="verdict ${inside ? 'in' : 'out'}">${word}</span>
+       <div class="foot"><span class="num">Range ${lo}–${hi}</span><span>Kumo + Shopify</span></div></div>`; }).join('')}
+  </div>`;
+
+/* ---------- view switch ---------- */
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b));
+  document.getElementById('v-galaxy').classList.toggle('on', b.dataset.view === 'galaxy');
+  document.getElementById('v-record').classList.toggle('on', b.dataset.view === 'record');
+  if (b.dataset.view === 'galaxy' && Graph) fitSize();
+});
+
+/* ---------- embed mode, used by the product stage mockup: ?embed=1&view=galaxy|record&focus=<product name> ---------- */
+const Q = new URLSearchParams(location.search);
+if (Q.has('embed')) { document.querySelector('.top').style.display = 'none'; fitSize(); }
+if (Q.get('view') === 'record') document.querySelector('[data-view="record"]').click();
+const focusName = Q.get('focus');
+if (focusName) { const n = nodes.find(x => x.name === focusName); if (n) setTimeout(() => select(n), 3200); }
+</script>
+</body>
+</html>

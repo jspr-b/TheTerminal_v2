@@ -15,6 +15,8 @@ export function worldData(allProducts: OverviewProduct[], pairs: ProductPairs) {
   const limited = pairs.total_products > pairs.nodes.length;
   const products = limited ? allProducts.filter((p) => inPairs.has(p.id)) : allProducts;
   const colors = typeColors(pairs.nodes);
+  // best sellers first: most orders in the pairs window (the galaxy draws the top ones big)
+  const rankOf = new Map([...pairs.nodes].sort((a, b) => b.orders - a.orders || b.sold - a.sold).map((n, i) => [n.id, i]));
   const showSellout = selloutVisibility(products.map((p) => p.sellout)).shown;
   const index = new Map(products.map((p, i) => [p.id, i]));
   const items: WorldProduct[] = products.map((p) => {
@@ -31,6 +33,7 @@ export function worldData(allProducts: OverviewProduct[], pairs: ProductPairs) {
       band: s ? s.band : null,
       past: p.sales_28d,
       sold14: p.sold_14d,
+      rank: rankOf.get(p.id) ?? Number.MAX_SAFE_INTEGER,
     };
   });
   const links: WorldPair[] = pairs.links.flatMap((l) => {
