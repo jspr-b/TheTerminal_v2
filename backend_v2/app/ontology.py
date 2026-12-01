@@ -340,12 +340,17 @@ class OntologyService:
                from order_lines l join orders o on o.merchant_id = l.merchant_id and o.id = l.order_id and o.cancelled_at is null
                where l.merchant_id = %(m)s and l.ordered_at >= now() - make_interval(days => 2 * %(d)s)
                group by 1""", {"m": merchant_id, "d": days})
+        # Only the window's lines are read (index on merchant_id, ordered_at): a shop's full history is not scanned.
         daily = await self._all(
-            """select d::date as day, coalesce(sum(l.quantity), 0)::int as units
-               from generate_series((now() at time zone 'utc')::date - (2 * %(d)s - 1), (now() at time zone 'utc')::date, interval '1 day') d
-               left join order_lines l on l.merchant_id = %(m)s and (l.ordered_at at time zone 'utc')::date = d::date
-                    and exists (select 1 from orders o where o.merchant_id = l.merchant_id and o.id = l.order_id and o.cancelled_at is null)
-               group by d order by d""", {"m": merchant_id, "d": days})
+            """with first as (select (now() at time zone 'utc')::date - (2 * %(d)s - 1) as day),
+                    per as (select (l.ordered_at at time zone 'utc')::date as day, sum(l.quantity) as units
+                            from order_lines l join orders o on o.merchant_id = l.merchant_id and o.id = l.order_id and o.cancelled_at is null
+                            where l.merchant_id = %(m)s and l.ordered_at >= ((select day from first)::timestamp at time zone 'utc')
+                            group by 1)
+               select d::date as day, coalesce(per.units, 0)::int as units
+               from generate_series((select day from first), (now() at time zone 'utc')::date, interval '1 day') d
+               left join per on per.day = d::date
+               order by d""", {"m": merchant_id, "d": days})
         by = {r["current"]: r for r in periods}
         u = {r["current"]: r["units"] for r in units}
         mixed = any(r["currencies"] > 1 for r in periods) or len({r["currency"] for r in periods if r["currency"]}) > 1

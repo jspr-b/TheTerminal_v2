@@ -11,6 +11,10 @@ DB_URL = os.environ.get("CORE_TEST_DB_URL", "postgresql://postgres:postgres@127.
 if urllib.parse.urlparse(DB_URL).hostname not in ("127.0.0.1", "localhost"):
     raise SystemExit("Isolation tests only run against a local database.")
 
+# Tests never use the owner's real NVIDIA key from backend_v2/.env: no real Kumo calls, no cost, and the
+# "no key" paths stay testable. An environment value beats .env in the settings, so set it before any import.
+os.environ["NVIDIA_API_KEY"] = ""
+
 
 @dataclass
 class Tenant:

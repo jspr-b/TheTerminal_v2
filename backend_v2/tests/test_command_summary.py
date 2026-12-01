@@ -91,3 +91,22 @@ def test_summary_needs_access(client, shops):  # noqa: F811
     a, b = shops
     r = client.get(f"/merchants/{a.merchant}/command/summary", headers=auth(b.user))
     assert r.status_code in (403, 404)
+
+
+def test_summary_stays_fast_with_a_real_shops_history(client, shops, db):  # noqa: F811
+    """PB0001 01/04: the UCI shop (1M order lines) took minutes. Old lines must not be scanned once per day."""
+    import time
+    a, _ = shops
+    do_import(client, a, "a")
+    p = add_product(db, a, "Tote")
+    oid = order(db, a, 400, "1", qty=1, product=p)
+    db.execute("""insert into order_lines (merchant_id, source, external_id, order_id, product_id, quantity, ordered_at)
+                  select %s, 'shopify', 'old-' || g, %s, %s, 1, now() - interval '400 days' + g * interval '1 minute'
+                  from generate_series(1, 300000) g""", (a.merchant, oid, p))
+    db.execute("analyze order_lines")
+    order(db, a, 2, "10", qty=3, product=p)
+    start = time.perf_counter()
+    body = summary(client, a)
+    took = time.perf_counter() - start
+    assert sum(body["daily_units"]) == 3
+    assert took < 0.15, f"summary took {took:.2f} s"  # window-only reads ~0.06 s; scanning all history ~0.25 s
