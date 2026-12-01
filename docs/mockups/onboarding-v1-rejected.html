@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>The Terminal · onboarding mockup</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#080812;color:#e7e7f0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif}
+.wrap{min-height:780px;display:flex;flex-direction:column;align-items:center;padding:28px 20px 40px;position:relative;overflow:hidden}
+.floor{position:absolute;inset:auto 0 0 0;height:340px;background:radial-gradient(ellipse 60% 70% at 50% 100%,#14142a 0%,transparent 70%);pointer-events:none}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:.02em;margin-bottom:22px;z-index:1}
+.brand i{width:22px;height:22px;border-radius:50%;border:2px solid #818cf8;display:inline-block;position:relative}
+.brand i:after{content:"";position:absolute;inset:4px 8px;border-radius:50%;border:1.5px solid #818cf8}
+.steps{display:flex;gap:6px;margin-bottom:26px;z-index:1}
+.steps span{width:46px;height:4px;border-radius:2px;background:#2a2a3e;transition:background .3s}
+.steps span.on{background:#818cf8}
+.card{width:100%;max-width:560px;background:#0f0f1a;border:1px solid #2a2a3e;border-radius:16px;padding:30px 32px;z-index:1;display:none;animation:in .35s ease}
+.card.show{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:23px;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
+h2{font-size:19px;margin:0 0 6px;font-weight:600}
+.lead{color:#9a9ab3;margin:0 0 20px}
+.small{font-size:12px;color:#7a7a93}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer;background:#818cf8;color:#0b0b16}
+.btn:hover{background:#9aa3fb}
+.btn.ghost{background:transparent;color:#9a9ab3;border:1px solid #2a2a3e;font-weight:500}
+.btn.ghost:hover{color:#e7e7f0;border-color:#3a3d5c}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:24px}
+.gets{display:grid;gap:10px;margin:0 0 6px}
+.get{display:flex;gap:12px;align-items:flex-start;border:1px solid #2a2a3e;border-radius:12px;padding:11px 13px;background:#12121f}
+.get .ic{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#181830;color:#818cf8;font-size:15px}
+.get b{display:block;font-weight:600;font-size:13.5px}
+.get span{color:#9a9ab3;font-size:12.5px}
+.shopify{display:inline-block;width:16px;height:16px;border-radius:4px;background:#95bf47;vertical-align:-3px}
+.field{display:flex;align-items:center;border:1px solid #2a2a3e;border-radius:10px;background:#12121f;overflow:hidden;margin:6px 0 4px}
+.field input{flex:1;background:transparent;border:0;color:#e7e7f0;font:inherit;padding:11px 12px;outline:none}
+.field em{font-style:normal;color:#7a7a93;padding-right:12px}
+.perm{border:1px solid #2a2a3e;border-radius:12px;overflow:hidden;margin-top:16px}
+.perm div{display:flex;justify-content:space-between;padding:9px 13px;border-top:1px solid #1d1d30;font-size:13px}
+.perm div:first-child{border-top:0;background:#12121f;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#7a7a93}
+.ok{color:#34d399}.no{color:#f87171}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+.box{border:1px solid #2a2a3e;border-radius:12px;padding:12px 13px;background:#12121f;font-size:13px}
+.box h4{margin:0 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.box ul{margin:0;padding-left:16px;color:#c9c9d8}.box li{margin:2px 0}
+.check{display:flex;gap:10px;align-items:flex-start;cursor:pointer;border:1px solid #2a2a3e;border-radius:12px;padding:12px 13px}
+.check input{margin-top:3px;accent-color:#818cf8;width:16px;height:16px}
+.check:has(input:checked){border-color:#818cf8;background:#14152a}
+.pipe{display:flex;align-items:center;gap:0;margin:6px 0 18px}
+.pipe .node{flex:none;text-align:center;font-size:11px;color:#9a9ab3;width:82px}
+.pipe .node i{display:grid;place-items:center;width:40px;height:40px;margin:0 auto 5px;border-radius:12px;border:1px solid #2a2a3e;background:#12121f;font-style:normal;font-size:16px;transition:border-color .3s}
+.pipe .node.on i{border-color:#818cf8}
+.pipe .wire{flex:1;height:2px;background:#2a2a3e;position:relative;overflow:hidden;margin-bottom:20px}
+.pipe .wire.on:after{content:"";position:absolute;top:0;left:-30%;width:30%;height:100%;background:#818cf8;animation:run 1.1s linear infinite}
+@keyframes run{to{left:100%}}
+.items{display:grid;gap:7px}
+.item{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;font-size:13.5px;padding:8px 12px;border-radius:10px;background:#12121f;border:1px solid #1d1d30}
+.item .st{width:16px;height:16px;border-radius:50%;border:2px solid #2a2a3e}
+.item.busy .st{border-color:#818cf8;border-right-color:transparent;animation:spin .8s linear infinite}
+.item.done .st{border:0;background:#34d399;display:grid;place-items:center}
+.item.done .st:after{content:"✓";color:#0b0b16;font-size:10px;font-weight:700}
+.item .n{font-variant-numeric:tabular-nums;color:#9a9ab3}
+.item.done .n{color:#e7e7f0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.notice{border:1px solid #3a3320;background:#17140c;border-radius:12px;padding:12px 14px;font-size:13px;color:#e8d9a8;margin-top:14px}
+.notice b{color:#fbbf24}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 6px}
+.summary div{border:1px solid #2a2a3e;border-radius:12px;padding:11px 12px;background:#12121f}
+.summary b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.summary span{font-size:11.5px;color:#9a9ab3}
+.more{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.more div{border:1px dashed #2a2a3e;border-radius:12px;padding:10px 11px;font-size:12.5px;color:#9a9ab3}
+.more b{display:block;color:#c9c9d8;font-weight:600;font-size:13px}
+.annot{position:fixed;right:14px;bottom:14px;max-width:260px;font-size:11.5px;color:#7a7a93;border:1px solid #2a2a3e;border-radius:10px;padding:9px 11px;background:#0c0c16;z-index:3}
+.annot b{color:#c9c9d8}
+</style></head>
+<body><div class="wrap">
+<div class="floor"></div>
+<div class="brand"><i></i>The Terminal</div>
+<div class="steps" id="steps"><span></span><span></span><span></span><span></span><span></span></div>
+
+<!-- 1 welcome -->
+<section class="card" data-step="0">
+ <h1>See your whole store live</h1>
+ <p class="lead">Connect your Shopify store once. Takes about 2 minutes, and we can never change anything in your store.</p>
+ <div class="gets">
+  <div class="get"><div class="ic">◍</div><div><b>Your store on a 3D globe</b><span>Stock per location and where your orders go, updated by itself.</span></div></div>
+  <div class="get"><div class="ic">✦</div><div><b>Which products sell together</b><span>Your best sellers and what customers buy with them.</span></div></div>
+  <div class="get"><div class="ic">↗</div><div><b>Tested predictions for the next 14 days</b><span>NVIDIA Kumo, shown as a range. Only predictions that passed a test on your own data.</span></div></div>
+ </div>
+ <div class="row"><span class="small">Free while in pilot</span><button class="btn" data-go="1"><span class="shopify"></span> Connect Shopify</button></div>
+</section>
+
+<!-- 2 connect -->
+<section class="card" data-step="1">
+ <h2>Which store?</h2>
+ <p class="lead">Shopify opens a secure window where you log in and click Allow. Your login stays with Shopify and Nango; we never see it.</p>
+ <label class="small">Store address</label>
+ <div class="field"><input id="shop" value="test-z23ov9ar"><em>.myshopify.com</em></div>
+ <div class="perm">
+  <div><span>The Terminal may</span><span></span></div>
+  <div><span>Read products and stock</span><span class="ok">✓ read</span></div>
+  <div><span>Read orders and deliveries</span><span class="ok">✓ read</span></div>
+  <div><span>Read customers (city only is used)</span><span class="ok">✓ read</span></div>
+  <div><span>Change, delete or create anything</span><span class="no">✗ never</span></div>
+ </div>
+ <div class="row"><button class="btn ghost" data-go="0">Back</button><button class="btn" data-go="2">Continue to Shopify →</button></div>
+</section>
+
+<!-- 3 consent -->
+<section class="card" data-step="2">
+ <h2>Predictions with NVIDIA Kumo</h2>
+ <p class="lead">To predict your next 14 days, we send sales numbers to NVIDIA's Kumo model. Here is exactly what.</p>
+ <div class="two">
+  <div class="box"><h4 class="ok">Sent to Kumo</h4><ul><li>Units sold per product per day</li><li>Number of orders, revenue</li><li>Product age and type</li></ul></div>
+  <div class="box"><h4 class="no">Never sent</h4><ul><li>Customer names, emails</li><li>Addresses</li><li>Your login or payment data</li></ul></div>
+ </div>
+ <label class="check"><input type="checkbox" id="consent"><span>I agree that sales numbers from my store are sent to NVIDIA Kumo to make predictions. <span class="small">You can turn this off any time in Connections.</span></span></label>
+ <div class="row"><button class="btn ghost" data-go="3" data-noconsent>Not now: no predictions</button><button class="btn" id="agree" data-go="3" disabled>Agree and continue</button></div>
+</section>
+
+<!-- 4 importing -->
+<section class="card" data-step="3">
+ <h2>Bringing in your store</h2>
+ <p class="lead" id="implead">Copying your data from Shopify. You can close this page; it keeps going.</p>
+ <div class="pipe">
+  <div class="node on" id="p0"><i><span class="shopify" style="width:18px;height:18px"></span></i>Shopify</div><div class="wire" id="w0"></div>
+  <div class="node" id="p1"><i>⇄</i>Nango</div><div class="wire" id="w1"></div>
+  <div class="node" id="p2"><i>▤</i>The Terminal</div><div class="wire" id="w2"></div>
+  <div class="node" id="p3"><i>✦</i>Kumo</div>
+ </div>
+ <div class="items" id="items"></div>
+ <div class="row"><span class="small" id="impnote"></span><button class="btn" id="impnext" data-go="4" disabled>Continue</button></div>
+</section>
+
+<!-- 5 done -->
+<section class="card" data-step="4">
+ <h2>Your store is in</h2>
+ <p class="lead"><span id="shopname">test-z23ov9ar</span>.myshopify.com is connected and stays up to date by itself (every hour).</p>
+ <div class="summary"><div><b>3</b><span>locations on the globe</span></div><div><b>17</b><span>products · 26 variants</span></div><div><b>28</b><span>stock levels</span></div></div>
+ <div class="notice" id="kumonote"><b>Predictions start after your first sales.</b> Your store has no orders yet. Kumo needs at least a few weeks of sales to say anything useful, so we wait instead of guessing.</div>
+ <div style="margin-top:18px" class="small">Add more data later (optional)</div>
+ <div class="more"><div><b>Ads</b>Google, Meta, TikTok</div><div><b>Payments</b>Stripe, PayPal</div><div><b>Support</b>Gorgias</div></div>
+ <div class="row"><button class="btn ghost" data-go="0">Start over (mockup)</button><button class="btn">Open my store →</button></div>
+</section>
+
+</div>
+<div class="annot"><b>Mockup</b> · numbers are your real test store (via Nango). Click through all 5 steps. The Shopify login window itself is Shopify's own page and not shown here.</div>
+<script>
+const cards=[...document.querySelectorAll('.card')], bars=[...document.querySelectorAll('#steps span')];
+let consent=false;
+function go(i){cards.forEach(c=>c.classList.toggle('show',+c.dataset.step===i));bars.forEach((b,k)=>b.classList.toggle('on',k<=i));if(i===3)runImport();if(i===4){document.getElementById('shopname').textContent=document.getElementById('shop').value||'your-store';document.getElementById('kumonote').innerHTML=consent?'<b>Predictions start after your first sales.</b> Your store has no orders yet. Kumo needs at least a few weeks of sales to say anything useful, so we wait instead of guessing.':'<b>Predictions are off.</b> You chose not to send sales numbers to Kumo. Everything else works; turn predictions on any time in Connections.'}}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{if(b.hasAttribute('data-noconsent'))consent=false;if(b.id==='agree')consent=true;go(+b.dataset.go)}));
+document.getElementById('consent').addEventListener('change',e=>document.getElementById('agree').disabled=!e.target.checked);
+const STEPS=[["Locations",3],["Products",17],["Variants",26],["Stock levels",28],["Customers",3],["Orders",0]];
+let timer;
+function runImport(){
+ clearTimeout(timer);const box=document.getElementById('items');const next=document.getElementById('impnext');next.disabled=true;
+ box.innerHTML=STEPS.map(([n])=>`<div class="item"><span class="st"></span><span>${n}</span><span class="n">–</span></div>`).join('');
+ const rows=[...box.children];['p1','p2','p3'].forEach(p=>document.getElementById(p).classList.remove('on'));['w0','w1','w2'].forEach(w=>document.getElementById(w).classList.remove('on'));
+ const on=(id)=>document.getElementById(id).classList.add('on');
+ on('w0');setTimeout(()=>{on('p1');on('w1')},500);setTimeout(()=>on('p2'),1000);
+ let k=0;
+ const step=()=>{if(k>0){rows[k-1].className='item done'}
+  if(k===STEPS.length){
+    if(consent){on('w2');setTimeout(()=>on('p3'),500)}
+    document.getElementById('impnote').textContent=consent?'Done. Kumo starts once there are sales.':'Done. Predictions are off.';next.disabled=false;return}
+  rows[k].className='item busy';const target=STEPS[k][1];const n=rows[k].querySelector('.n');let v=0;
+  const tick=setInterval(()=>{v=Math.min(target,v+Math.max(1,Math.ceil(target/8)));n.textContent=v.toLocaleString();if(v>=target){clearInterval(tick)}},70);
+  if(target===0)n.textContent='0';
+  k++;timer=setTimeout(step,650)};
+ timer=setTimeout(step,900);
+}
+go(0);
+</script>
+</body></html>
