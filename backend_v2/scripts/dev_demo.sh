@@ -14,12 +14,20 @@ cat db/test_bootstrap.sql db/migrations/*.sql | "$BIN/psql" -q -h 127.0.0.1 -p "
 export DATABASE_URL="postgresql://postgres@127.0.0.1:$PORT/terminal_demo"
 export SUPABASE_JWT_SECRET="local-demo-only-secret-at-least-32-bytes-long"
 TOKEN="$(.venv/bin/python scripts/demo_seed.py)"
+DEV_MERCHANT=00000000-0000-0000-0000-000000000001
+if [ "${DEMO_DATA:-}" = "uci" ]; then
+  # Real UK online shop (UCI Online Retail II, CC BY 4.0), labelled as such; the demo user can open it.
+  .venv/bin/python scripts/uci_load.py
+  "$BIN/psql" -q -h 127.0.0.1 -p "$PORT" -U postgres -d terminal_demo -c \
+    "insert into merchant_users (merchant_id, user_id) values ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000002')"
+  DEV_MERCHANT=00000000-0000-0000-0000-000000000003
+fi
 ENVF=../frontend/.env.development.local
 touch "$ENVF"
 grep -v -e '^NEXT_PUBLIC_DEV_TOKEN=' -e '^NEXT_PUBLIC_DEV_MERCHANT=' -e '^NEXT_PUBLIC_SHOW_UNTESTED=' "$ENVF" > "$ENVF.tmp" || true
 # SHOW_UNTESTED: local dev may show sell-out risk before its backtest; production builds never set it.
-printf 'NEXT_PUBLIC_DEV_TOKEN=%s\nNEXT_PUBLIC_DEV_MERCHANT=00000000-0000-0000-0000-000000000001\nNEXT_PUBLIC_SHOW_UNTESTED=1\n' "$TOKEN" >> "$ENVF.tmp"
+printf 'NEXT_PUBLIC_DEV_TOKEN=%s\nNEXT_PUBLIC_DEV_MERCHANT=%s\nNEXT_PUBLIC_SHOW_UNTESTED=1\n' "$TOKEN" "$DEV_MERCHANT" >> "$ENVF.tmp"
 mv "$ENVF.tmp" "$ENVF"
-echo "Demo data ready (made-up). Start the app: cd frontend && npm run dev"
+if [ "${DEMO_DATA:-}" = "uci" ]; then echo "Demo data ready: UCI Online Retail II (real UK shop). Start the app: cd frontend && npm run dev"; else echo "Demo data ready (made-up). Start the app: cd frontend && npm run dev"; fi
 # Only the DB and JWT settings above: keys in .env (Nango, NVIDIA, GPU) still apply if present.
 .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
