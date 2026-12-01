@@ -28,6 +28,8 @@ if [ "${DEMO_DATA:-}" = "uci" ]; then
     "insert into merchant_users (merchant_id, user_id) values ('00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000002')"
   DEV_MERCHANT=00000000-0000-0000-0000-000000000003
 fi
+# The owner's Shopify test store, through Nango and the real importer (only when a Nango key is in .env)
+if grep -q '^NANGO_SECRET_KEY=' .env 2>/dev/null; then .venv/bin/python scripts/nango_test_store.py || echo "Shopify test store: import skipped"; fi
 ENVF=../frontend/.env.development.local
 touch "$ENVF"
 grep -v -e '^NEXT_PUBLIC_DEV_TOKEN=' -e '^NEXT_PUBLIC_DEV_MERCHANT=' -e '^NEXT_PUBLIC_SHOW_UNTESTED=' "$ENVF" > "$ENVF.tmp" || true

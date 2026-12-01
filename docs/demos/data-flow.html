@@ -1,0 +1,109 @@
+<style>
+.df{color:var(--foreground);font-size:14px;line-height:1.45;position:relative}
+.df h3{margin:0 0 2px;font-size:16px}
+.df .sub{color:var(--muted-foreground);font-size:12.5px;margin-bottom:14px}
+.df .flow{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:22px;align-items:start}
+.df .col h4{margin:0 0 8px;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted-foreground);font-weight:600}
+.df .n{position:relative;z-index:2;border:1px solid var(--border);background:var(--card);border-radius:10px;padding:7px 9px;margin-bottom:8px;font-size:12.5px;transition:opacity .2s,border-color .2s}
+.df .n small{display:block;color:var(--muted-foreground);font-size:11px;line-height:1.3;margin-top:2px}
+.df .n.on{border-color:var(--accent)}
+.df .n.dim{opacity:.32}
+.df .n .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.df svg.lines{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:visible}
+.df .sec{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-foreground);margin:20px 0 8px}
+.df .preds{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:7px}
+.df .p{border:1px solid var(--border);border-radius:10px;padding:8px 10px;cursor:pointer;background:var(--card);transition:border-color .15s}
+.df .p:hover{border-color:color-mix(in srgb,var(--accent) 60%,var(--border))}
+.df .p.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.df .p .t{font-size:13px;font-weight:500}
+.df .p .w{font-size:11.5px;color:var(--muted-foreground);margin-top:2px}
+.df .chip{display:inline-block;font-size:10.5px;font-weight:600;border-radius:999px;padding:1px 7px;margin-top:5px}
+.df .detail{margin-top:10px;border-left:2px solid var(--accent);padding:4px 0 4px 10px;font-size:12.5px;min-height:38px}
+.df .detail b{font-weight:600}
+@media (max-width:640px){.df .flow{grid-template-columns:1fr 1fr}.df svg.lines{display:none}}
+</style>
+<div class="df" id="df">
+<h3>How data flows through The Terminal</h3>
+<div class="sub">Left to right: where data comes from → stored by us → Kumo predicts → tested → shown on a page. Click a prediction below to see its path.</div>
+
+<div class="flow" id="flow">
+ <div class="col"><h4>1 · Data comes from (via Nango)</h4>
+  <div class="n" data-id="shop"><span class="dot" style="background:#34d399"></span>Shop orders &amp; products<small>now: UCI demo shop, loaded by a script · later: Shopify through Nango</small></div>
+  <div class="n" data-id="sim"><span class="dot" style="background:#fbbf24"></span>Stock &amp; deliveries<small>stock: simulated · deliveries: none yet</small></div>
+  <div class="n" data-id="ads"><span class="dot" style="background:#8b8ba3"></span>Ads<small>not connected · empty tables ready</small></div>
+  <div class="n" data-id="pay"><span class="dot" style="background:#8b8ba3"></span>Payments &amp; support<small>not connected · empty tables ready</small></div>
+ </div>
+ <div class="col"><h4>2 · Stored by us</h4>
+  <div class="n" data-id="db"><span class="dot" style="background:#34d399"></span>The Terminal database<small>✓ real: 39,516 orders, 5,852 customers (city only), 4,707 products</small></div>
+ </div>
+ <div class="col"><h4>3 · Kumo predicts</h4>
+  <div class="n" data-id="kumo"><span class="dot" style="background:#34d399"></span>NVIDIA Kumo<small>✓ works · numbers only, no names · predictions not saved in the app yet</small></div>
+ </div>
+ <div class="col"><h4>4 · Tested first</h4>
+  <div class="n" data-id="gate"><span class="dot" style="background:#34d399"></span>Test gate<small>today: checked by hand, hidden by hand · automatic in milestone 4</small></div>
+ </div>
+ <div class="col"><h4>5 · Shown on</h4>
+  <div class="n" data-id="command"><span class="dot" style="background:#34d399"></span>Command globe<small>stock, deliveries, needs attention</small></div>
+  <div class="n" data-id="products"><span class="dot" style="background:#34d399"></span>Products galaxy<small>best sellers, bought together</small></div>
+  <div class="n" data-id="product"><span class="dot" style="background:#34d399"></span>Product page<small>sales, range, variants</small></div>
+  <div class="n" data-id="customers"><span class="dot" style="background:#fbbf24"></span>Customers<small>built, but not in v1 yet</small></div>
+ </div>
+ <svg class="lines" id="lines"></svg>
+</div>
+
+<div class="sec">Kumo predictions — click one</div>
+<div class="preds" id="preds"></div>
+<div class="detail" id="detail"></div>
+</div>
+<script>
+(() => {
+const S = {
+  passed:  ["Passed test · goes on pages next", "#34d399"],
+  ready:   ["Data ready · to build", "#818cf8"],
+  check:   ["Data to check", "#60a5fa"],
+  pilot:   ["Waits for a real store", "#fbbf24"],
+  integ:   ["Waits for an integration", "#8b8ba3"],
+  failed:  ["Failed its test · hidden", "#f87171"],
+};
+const P = [
+  {t:"How many will sell, next 14 days", s:"passed", from:["shop"], to:["product","products","command"], d:"Tested today on 320 best sellers: real sales inside Kumo's range 85% of the time, 41% better than the simple guess. Next: show it on the product page, cards and Command."},
+  {t:"What a customer buys next (top 5)", s:"ready", from:["shop"], to:["customers","product"], d:"All the data is there (real UCI customers and orders). Needs a test and a place to show it: mostly the Customers page."},
+  {t:"First-time buyers who come back", s:"ready", from:["shop"], to:["customers","command"], d:"Data is there. Shown as counts per region on the globe (low / medium / high), never per person."},
+  {t:"Returns per product", s:"check", from:["shop"], to:["product"], d:"The UCI shop has real cancellations. I need to check we loaded them; if so, this can be tested on real data."},
+  {t:"Could run out (sell-out risk)", s:"pilot", from:["shop","sim"], to:["product","command"], d:"Built but held back. Needs real stock levels to test: the demo shop's stock is simulated, so testing it would only test our own simulation."},
+  {t:"Demand per warehouse / city", s:"pilot", from:["shop","sim"], to:["command"], d:"The most visual one on the globe. Needs real delivery data (which warehouse shipped where) from a real store."},
+  {t:"Delivery delays per route", s:"pilot", from:["shop","sim"], to:["command"], d:"Coloured route lines on the globe. Needs real delivery timestamps from a real store."},
+  {t:"Demand with ad spend", s:"integ", from:["shop","ads"], to:["products","product"], d:"Makes the sales forecast sharper when ads run. Needs Google / Meta Ads connected (via Nango) plus a real store."},
+  {t:"Customers likely to stop buying", s:"failed", from:["shop"], to:["customers"], d:"Tested in November: lost to a simple method, and 14 days is too short to see it. Hidden until a new test passes."},
+];
+const root = document.getElementById('df'), flow = document.getElementById('flow'), svg = document.getElementById('lines');
+const node = id => flow.querySelector(`[data-id="${id}"]`);
+let sel = 0;
+const predsEl = document.getElementById('preds');
+predsEl.innerHTML = P.map((p,i)=>`<div class="p" data-i="${i}"><div class="t">${p.t}</div><span class="chip" style="color:${S[p.s][1]};background:color-mix(in srgb,${S[p.s][1]} 15%,transparent)">${S[p.s][0]}</span></div>`).join('');
+predsEl.querySelectorAll('.p').forEach(el=>el.onclick=()=>{sel=+el.dataset.i;render()});
+function edges(p){ const e=[]; p.from.forEach(f=>e.push([f,'db'])); e.push(['db','kumo'],['kumo','gate']); p.to.forEach(t=>e.push(['gate',t])); return e; }
+function render(){
+  const p = P[sel], col = S[p.s][1];
+  predsEl.querySelectorAll('.p').forEach(el=>el.classList.toggle('sel', +el.dataset.i===sel));
+  const on = new Set([...p.from,'db','kumo','gate',...p.to]);
+  flow.querySelectorAll('.n').forEach(n=>{n.classList.toggle('on',on.has(n.dataset.id));n.classList.toggle('dim',!on.has(n.dataset.id))});
+  document.getElementById('detail').innerHTML = `<b>${p.t}</b> — <span style="color:${col}">${S[p.s][0]}</span><br>${p.d}`;
+  const box = flow.getBoundingClientRect();
+  const all = [];
+  ['shop','sim','ads','pay'].forEach(f=>all.push([f,'db']));
+  all.push(['db','kumo'],['kumo','gate']);
+  ['command','products','product','customers'].forEach(t=>all.push(['gate',t]));
+  const lit = new Set(edges(p).map(e=>e.join('>')));
+  const blocked = p.s==='pilot'||p.s==='integ'||p.s==='failed';
+  svg.innerHTML = all.map(([a,b])=>{
+    const A=node(a).getBoundingClientRect(), B=node(b).getBoundingClientRect();
+    const x1=A.right-box.left, y1=A.top+A.height/2-box.top, x2=B.left-box.left, y2=B.top+B.height/2-box.top, mx=(x1+x2)/2;
+    const L=lit.has(a+'>'+b);
+    const dash = L && blocked && (a==='kumo'||a==='gate') ? 'stroke-dasharray="4 4"' : '';
+    return `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${L?col:'var(--border)'}" stroke-width="${L?2:1}" stroke-opacity="${L?0.9:0.6}" ${dash}>${L&&!blocked?'<animate attributeName="stroke-dasharray" values="0 400;400 0" dur="1.6s" repeatCount="indefinite"/>':''}</path>`;
+  }).join('');
+}
+render(); new ResizeObserver(render).observe(root);
+})();
+</script>

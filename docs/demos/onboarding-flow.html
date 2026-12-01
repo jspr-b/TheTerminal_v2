@@ -1,0 +1,43 @@
+<style>
+.ob{color:var(--foreground);font-size:14px;line-height:1.45}
+.ob h3{margin:0 0 2px;font-size:16px}
+.ob .sub{color:var(--muted-foreground);font-size:12.5px;margin-bottom:12px}
+.ob .lanes{display:grid;grid-template-columns:88px 1fr;gap:0}
+.ob .who{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-foreground);padding:10px 6px 0 0;border-top:1px solid var(--border)}
+.ob .row{display:flex;gap:8px;padding:8px 0;border-top:1px solid var(--border);flex-wrap:wrap}
+.ob .s{flex:1;min-width:130px;border:1px solid var(--border);border-radius:10px;padding:7px 9px;background:var(--card);font-size:12.5px;position:relative}
+.ob .s.ghost{visibility:hidden}
+.ob .s b{display:inline-flex;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;align-items:center;justify-content:center;margin-right:5px}
+.ob .s small{display:block;color:var(--muted-foreground);font-size:11px;margin-top:3px}
+.ob .tag{display:inline-block;font-size:10px;font-weight:600;border-radius:999px;padding:0 6px;margin-top:4px}
+.ob .have{color:#34d399;background:color-mix(in srgb,#34d399 15%,transparent)}
+.ob .todo{color:#fbbf24;background:color-mix(in srgb,#fbbf24 15%,transparent)}
+.ob .note{margin-top:12px;font-size:12.5px;color:var(--muted-foreground)}
+.ob .note b{color:var(--foreground)}
+</style>
+<div class="ob">
+<h3>How a new shop gets onboarded</h3>
+<div class="sub">Numbers = order of events. Green = built already, yellow = to build.</div>
+<div class="lanes">
+ <div class="who">Shop owner</div>
+ <div class="row">
+  <div class="s"><b>1</b>Clicks "Connect Shopify" in The Terminal<span class="tag todo">to build</span></div>
+  <div class="s"><b>3</b>Logs in to Shopify, sees <i>our</i> app name and what it may read, clicks Allow<small>read-only: products, orders, stock, deliveries</small><span class="tag todo">needs our Shopify app</span></div>
+  <div class="s"><b>4</b>Ticks "OK to send sales numbers to NVIDIA Kumo"<small>our privacy rule: nothing goes to Kumo before this</small><span class="tag todo">to build</span></div>
+  <div class="s"><b>8</b>Sees their store on Command and Products<span class="tag have">pages built</span></div>
+ </div>
+ <div class="who">Nango</div>
+ <div class="row">
+  <div class="s"><b>2</b>Opens its login window (ticket valid 30 min)<small>shop passwords and tokens stay at Nango; we never see them</small><span class="tag todo">to wire up</span></div>
+  <div class="s"><b>5</b>Tells our app "shop connected, id …" and starts copying data<span class="tag have">Shopify sync scripts written</span></div>
+  <div class="s ghost"></div><div class="s ghost"></div>
+ </div>
+ <div class="who">Our app</div>
+ <div class="row">
+  <div class="s"><b>6</b>Saves the connection, pulls the data into our database<small>each shop strictly separate (tested)</small><span class="tag have">importer built</span></div>
+  <div class="s"><b>7</b>Asks Kumo, tests, saves predictions<span class="tag todo">step 1 of the plan</span></div>
+  <div class="s ghost"></div><div class="s ghost"></div>
+ </div>
+</div>
+<div class="note"><b>Pilot shop:</b> can be onboarded with a private install link for just their store, no Shopify App Store review needed. <b>Public launch:</b> the same flow, but through the Shopify App Store and "Sign in with Shopify" (milestone 6).</div>
+</div>
