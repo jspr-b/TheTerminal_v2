@@ -358,3 +358,16 @@ def test_pairs_stay_small_for_a_shop_with_hundreds_of_products(client, shops, db
     assert body["total_products"] >= 400
     assert len(body["nodes"]) == main.PAIR_MAX_NODES and len(body["links"]) <= main.PAIR_MAX_LINKS
     assert len(r.content) < 200_000
+
+
+def test_pairs_focus_cannot_pull_in_another_shops_product(client, shops, db):  # noqa: F811
+    """Isolation: a product id from shop B in shop A's pairs request must not appear, nor its links."""
+    a, b = shops
+    do_import(client, a, "a")
+    do_import(client, b, "b")
+    theirs, theirs2 = add_product(db, b, "Their tote"), add_product(db, b, "Their hat")
+    for days in (2, 3):
+        add_order(db, b, [theirs, theirs2], days)
+    body = client.get(f"/merchants/{a.merchant}/products/pairs?product_id={theirs}", headers=auth(a.user)).json()
+    ids = {n["id"] for n in body["nodes"]} | {l["source"] for l in body["links"]} | {l["target"] for l in body["links"]}
+    assert str(theirs) not in ids and str(theirs2) not in ids
