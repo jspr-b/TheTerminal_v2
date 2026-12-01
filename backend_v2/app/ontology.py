@@ -359,20 +359,44 @@ class OntologyService:
 
         return {"days": days, "currency": currency, "current": period(True), "previous": period(False), "daily_units": [r["units"] for r in daily]}
 
-    async def product_pairs(self, merchant_id: UUID, days: int, min_orders: int) -> dict:
-        """Products bought in the same order over the last `days` days. Exact counts, each pair once."""
-        window = """select distinct l.order_id, l.product_id, l.quantity from order_lines l
+    async def product_pairs(self, merchant_id: UUID, days: int, min_orders: int, max_nodes: int | None = None,
+                            max_links: int | None = None, focus: UUID | None = None) -> dict:
+        """Products bought in the same order over the last `days` days. Exact counts, each pair once.
+
+        A real shop has thousands of products: only the max_nodes products with the most orders are sent (plus the
+        product in focus and its partners), with at most max_links of their strongest links. total_products says
+        how many products sold in the window.
+        """
+        all_lines = """select distinct l.order_id, l.product_id, l.quantity from order_lines l
                     join orders o on o.merchant_id = l.merchant_id and o.id = l.order_id
                     where l.merchant_id = %(m)s and l.product_id is not null and o.cancelled_at is null
                       and l.ordered_at >= now() - make_interval(days => %(d)s)"""
+        p = {"m": merchant_id, "d": days, "n": min_orders}
+        ranked = await self._all(f"with w as ({all_lines}) select product_id, count(distinct order_id) as n from w group by 1 order by n desc, product_id", p)
+        total = len(ranked)
+        chosen = [r["product_id"] for r in ranked[:max_nodes] if max_nodes is not None] if max_nodes is not None else [r["product_id"] for r in ranked]
+        if focus is not None:
+            partners = await self._all(
+                f"""with w as ({all_lines}) select b.product_id from w a join w b on b.order_id = a.order_id and b.product_id <> a.product_id
+                    where a.product_id = %(f)s group by 1 having count(distinct a.order_id) >= %(n)s order by count(distinct a.order_id) desc limit 50""",
+                {**p, "f": focus})
+            for pid in [focus, *(r["product_id"] for r in partners)]:
+                if pid not in chosen:
+                    chosen.append(pid)
+        p["ids"] = chosen
+        window = all_lines + " and l.product_id = any(%(ids)s)"
         links = await self._all(
             f"""with w as ({window}) select a.product_id as source, b.product_id as target, count(distinct a.order_id)::int as orders
                 from w a join w b on b.order_id = a.order_id and a.product_id < b.product_id
-                group by 1, 2 having count(distinct a.order_id) >= %(n)s order by orders desc""", {"m": merchant_id, "d": days, "n": min_orders})
+                group by 1, 2 having count(distinct a.order_id) >= %(n)s order by orders desc, 1, 2""", p)
+        if max_links is not None and len(links) > max_links:
+            keep = links[:max_links]
+            if focus is not None:  # the focus product's own links always stay
+                keep += [l for l in links[max_links:] if focus in (l["source"], l["target"])]
+            links = keep
         nodes = await self._all(
             f"""with w as ({window}) select p.id, p.title, p.product_type, sum(w.quantity)::int as sold
-                from w join products p on p.merchant_id = %(m)s and p.id = w.product_id group by p.id, p.title, p.product_type order by sold desc""",
-            {"m": merchant_id, "d": days})
+                from w join products p on p.merchant_id = %(m)s and p.id = w.product_id group by p.id, p.title, p.product_type order by sold desc""", p)
         # What Kumo gets to see per product, counts only: orders, customers, customers who bought it again, units returned.
         buyers = {r["product_id"]: r for r in await self._all(
             f"""with w as ({window}), per as (
@@ -380,7 +404,7 @@ class OntologyService:
                   join orders o on o.merchant_id = %(m)s and o.id = w.order_id group by 1, 2)
                 select product_id, sum(n)::int as orders, count(customer_id)::int as customers,
                        count(customer_id) filter (where n > 1)::int as repeat_customers
-                from per group by product_id""", {"m": merchant_id, "d": days})}
+                from per group by product_id""", p)}
         returned = {r["product_id"]: r["units"] for r in await self._all(
             """select rl.product_id, sum(rl.quantity)::int as units from refund_lines rl
                join refunds r on r.merchant_id = rl.merchant_id and r.id = rl.refund_id
@@ -390,7 +414,7 @@ class OntologyService:
             b = buyers.get(n["id"], {})
             n.update(orders=b.get("orders", 0), customers=b.get("customers", 0),
                      repeat_customers=b.get("repeat_customers", 0), returned=returned.get(n["id"], 0))
-        return {"days": days, "min_orders": min_orders, "nodes": nodes, "links": links}
+        return {"days": days, "min_orders": min_orders, "total_products": total, "nodes": nodes, "links": links}
 
     async def shop_track_record(self, merchant_id: UUID) -> dict:
         """The latest demand run whose 14 days are over: each product's range next to what really sold."""

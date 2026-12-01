@@ -169,7 +169,7 @@ export default function ProductPage() {
   const params = useParams<{ id: string }>();
   const id = decodeURIComponent(params?.id ?? "");
   const product = useLoad(() => getProduct(DEV_MERCHANT, id), `product:${DEV_MERCHANT}:${id}`);
-  const pairs = useLoad(() => getProductPairs(DEV_MERCHANT), `products-pairs:${DEV_MERCHANT}`);
+  const pairs = useLoad(() => getProductPairs(DEV_MERCHANT, id), `products-pairs:${DEV_MERCHANT}:${id}`);
   const overview = useLoad(() => getProductsOverview(DEV_MERCHANT), `products-overview:${DEV_MERCHANT}`);
   const search = useSearchParams();
   const router = useRouter();

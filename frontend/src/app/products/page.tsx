@@ -219,6 +219,7 @@ function World() {
           {world && (
             <span className="whitespace-nowrap text-xs text-[#55556d]">
               {count} of {world.items.length} products
+              {world.limited && ` · the ${world.shown} best sellers of ${world.total.toLocaleString()}`}
             </span>
           )}
         </div>

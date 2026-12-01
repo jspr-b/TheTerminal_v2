@@ -176,6 +176,8 @@ export interface ProductPairs {
   days: number;
   /** A pair needs at least this many shared orders. */
   min_orders: number;
+  /** Products sold in the window. nodes holds at most the shop's best sellers (plus the product asked for). */
+  total_products: number;
   nodes: PairNode[];
   links: PairLink[];
 }
@@ -411,8 +413,10 @@ export function getProduct(merchantId: string, productId: string): Promise<Produ
   return get<ProductDetail>(`/merchants/${enc(merchantId)}/products/${enc(productId)}`);
 }
 
-export function getProductPairs(merchantId: string): Promise<ProductPairs> {
-  return get<ProductPairs>(`/merchants/${enc(merchantId)}/products/pairs`);
+/** Best sellers and their pairs; productId makes sure that product and its partners are included. */
+export function getProductPairs(merchantId: string, productId?: string): Promise<ProductPairs> {
+  const q = productId ? `?product_id=${enc(productId)}` : "";
+  return get<ProductPairs>(`/merchants/${enc(merchantId)}/products/pairs${q}`);
 }
 
 export function getTrackRecord(merchantId: string): Promise<TrackRecord> {

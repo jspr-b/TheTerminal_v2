@@ -1,5 +1,7 @@
 """Products page data: sell-out math, the overview route, and the extra product page fields."""
 import uuid
+
+import pytest
 from datetime import datetime, timedelta, timezone
 
 
@@ -299,3 +301,43 @@ def test_track_record_uses_only_own_runs(client, shops, db):  # noqa: F811
     add_run(db, b, 20, {product_of(db, b): (1, 2, 3)})
     body = record(client, a)
     assert body["checked"] == 0 and body["window_start"] is None  # b's run must not even be picked
+
+
+
+# Pairs at real size (PB0001 01/03): a real shop has thousands of products; the browser gets the best sellers only.
+
+@pytest.fixture
+def small_cap(monkeypatch):
+    from app import main
+    monkeypatch.setattr(main, "PAIR_MAX_NODES", 2)
+
+
+def test_pairs_send_only_the_best_sellers_and_say_how_many_there_are(client, shops, db, small_cap):  # noqa: F811
+    a, _ = shops
+    do_import(client, a, "a")
+    shirt = product_of(db, a)
+    tote, hat = add_product(db, a, "Tote"), add_product(db, a, "Hat")
+    for days in (3, 4, 5):
+        add_order(db, a, [shirt, tote], days)
+    add_order(db, a, [shirt, hat], 6)
+    add_order(db, a, [hat, tote], 7)
+    add_order(db, a, [hat, tote], 8)
+    body = pairs(client, a)
+    shown = {n["id"] for n in body["nodes"]}
+    assert shown == {str(shirt), str(tote)}              # most orders first
+    assert body["total_products"] == 3
+    assert all(l["source"] in shown and l["target"] in shown for l in body["links"])
+
+
+def test_pairs_always_include_the_product_in_focus(client, shops, db, small_cap):  # noqa: F811
+    a, _ = shops
+    do_import(client, a, "a")
+    shirt = product_of(db, a)
+    tote, hat = add_product(db, a, "Tote"), add_product(db, a, "Hat")
+    for days in (3, 4, 5):
+        add_order(db, a, [shirt, tote], days)
+    add_order(db, a, [hat, tote], 7)
+    add_order(db, a, [hat, tote], 8)
+    body = client.get(f"/merchants/{a.merchant}/products/pairs?product_id={hat}", headers=auth(a.user)).json()
+    assert str(hat) in {n["id"] for n in body["nodes"]}
+    assert any({l["source"], l["target"]} == {str(hat), str(tote)} for l in body["links"])

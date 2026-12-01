@@ -167,12 +167,14 @@ async def products_overview(merchant: Merchant, svc: Service) -> dict:
 
 
 MIN_SHARED = MIN_SHARED_ORDERS  # one window and threshold for the galaxy and the product page
+PAIR_MAX_NODES = 150   # a browser-sized galaxy: the best sellers of a shop with thousands of products
+PAIR_MAX_LINKS = 600
 
 
 @app.get("/merchants/{merchant_id}/products/pairs", response_model=ProductPairs)
-async def product_pairs(merchant: Merchant, svc: Service) -> dict:
-    """The basket galaxy: products bought in the same order (exact Shopify data)."""
-    return await svc.product_pairs(merchant, PAIR_DAYS, MIN_SHARED)
+async def product_pairs(merchant: Merchant, svc: Service, product_id: UUID | None = None) -> dict:
+    """The basket galaxy: products bought in the same order (exact data). Best sellers only, plus product_id and its partners."""
+    return await svc.product_pairs(merchant, PAIR_DAYS, MIN_SHARED, max_nodes=PAIR_MAX_NODES, max_links=PAIR_MAX_LINKS, focus=product_id)
 
 
 @app.get("/merchants/{merchant_id}/products/track-record", response_model=TrackRecord)

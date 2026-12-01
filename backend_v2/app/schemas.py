@@ -285,6 +285,7 @@ class PairLink(BaseModel):
 class ProductPairs(BaseModel):
     days: int
     min_orders: int
+    total_products: int  # products sold in the window; nodes holds at most PAIR_MAX_NODES of them (best sellers + focus)
     nodes: list[PairNode]
     links: list[PairLink]
 

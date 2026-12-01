@@ -5,8 +5,15 @@ import type { WorldPair, WorldProduct } from "./engine";
 
 const NEUTRAL = "#a0a3c4";
 
-/** One mapping from the API to the world, used by the Products page and the product page alike. */
-export function worldData(products: OverviewProduct[], pairs: ProductPairs) {
+/**
+ * One mapping from the API to the world, used by the Products page and the product page alike.
+ * A real shop can have thousands of products: the 3D world shows the products the pairs endpoint sent
+ * (its best sellers), the full list stays in the side list. `limited` tells the page to say so.
+ */
+export function worldData(allProducts: OverviewProduct[], pairs: ProductPairs) {
+  const inPairs = new Set(pairs.nodes.map((n) => n.id));
+  const limited = pairs.total_products > pairs.nodes.length;
+  const products = limited ? allProducts.filter((p) => inPairs.has(p.id)) : allProducts;
   const colors = typeColors(pairs.nodes);
   const showSellout = selloutVisibility(products.map((p) => p.sellout)).shown;
   const index = new Map(products.map((p, i) => [p.id, i]));
@@ -31,5 +38,5 @@ export function worldData(products: OverviewProduct[], pairs: ProductPairs) {
     const b = index.get(l.target);
     return a === undefined || b === undefined ? [] : [{ a, b, o: l.orders }];
   });
-  return { items, links, index };
+  return { items, links, index, limited, shown: products.length, total: allProducts.length };
 }
