@@ -196,3 +196,22 @@ def test_run_records_calls_and_payload_size(client, shops, kumo, budget, db):  #
     calls, size, status = db.execute("select calls, payload_bytes, status from kumo_runs where merchant_id = %s", (a.merchant,)).fetchone()
     assert status == "done" and calls == len(kumo["now"].payloads) == 2
     assert size == sum(len(json.dumps(p)) for p in kumo["now"].payloads)
+
+
+
+# Stale by age (PB0001 03/02): a forecast older than 48 hours is shown as stale, even if no run failed.
+
+def age_last_run(db, shop, hours):  # noqa: F811
+    when = datetime.now(timezone.utc) - timedelta(hours=hours)
+    db.execute("update kumo_runs set created_at = %s where merchant_id = %s", (when, shop.merchant))
+    db.execute("update predictions set generated_at = %s where merchant_id = %s", (when, shop.merchant))
+
+
+@pytest.mark.parametrize("hours, state", [(47, "forecast"), (49, "stale")])
+def test_forecast_goes_stale_after_48_hours(client, shops, kumo, db, hours, state):  # noqa: F811
+    a, _ = shops
+    do_import(client, a, "a")
+    add_recent_orders(db, a, 3)
+    forecast(client, a)
+    age_last_run(db, a, hours)
+    assert product_view(client, a)["forecast_state"] == state

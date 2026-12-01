@@ -1,7 +1,7 @@
 """All data access. Every method that touches merchant data takes merchant_id and filters on it."""
 import hashlib
 import json
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from uuid import UUID
 
 from psycopg import sql
@@ -14,6 +14,7 @@ UPSERT_TABLES = frozenset({"locations", "products", "product_variants", "invento
 ID_MAP_TABLES = frozenset({"locations", "products", "product_variants", "customers", "orders"})
 _KEY = ("merchant_id", "source", "external_id")
 DEMAND_QUERY = "demand_14d"
+STALE_AFTER = timedelta(hours=48)  # a demand forecast older than this shows as stale (D-PP4 proposal)
 MIN_SHARED_ORDERS = 2  # "bought in the same order" needs at least this many shared orders
 PAIR_DAYS = 90  # bought together: the product page and the basket galaxy use the same window
 
@@ -76,7 +77,7 @@ class OntologyService:
         return {"locations": locations, "products": list(products.values())}
 
     async def latest_demand_forecasts(self, merchant_id: UUID) -> tuple[dict[UUID, dict], bool]:
-        """Ranges from the latest finished demand run. Stale when a later run failed."""
+        """Ranges from the latest finished demand run. Stale when a later run failed or the run is older than STALE_AFTER."""
         current = await self._one(
             """select id, created_at from kumo_runs where merchant_id = %s and query_name = %s and status in ('done', 'skipped')
                order by created_at desc limit 1""", (merchant_id, DEMAND_QUERY))
@@ -89,7 +90,8 @@ class OntologyService:
             "select entity_id, lower, value, upper, generated_at from predictions where merchant_id = %s and run_id = %s and target = %s",
             (merchant_id, current["id"], DEMAND_QUERY))
         ranges = {r["entity_id"]: {"lower": float(r["lower"]), "value": float(r["value"]), "upper": float(r["upper"]), "generated_at": r["generated_at"]} for r in rows}
-        return ranges, failed_after is not None
+        too_old = datetime.now(timezone.utc) - current["created_at"] > STALE_AFTER
+        return ranges, failed_after is not None or too_old
 
     async def sales_history(self, merchant_id: UUID, start: datetime, end: datetime) -> list[dict]:
         """Order lines for forecasting. Only these columns leave the database: no customer or address fields."""
