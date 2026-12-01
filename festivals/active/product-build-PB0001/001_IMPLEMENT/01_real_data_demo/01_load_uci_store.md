@@ -21,10 +21,18 @@ Load the UCI Online Retail II shop (real UK online shop, CC BY 4.0, already in e
 ## Requirements
 
 - [x] Script backend_v2/scripts/uci_seed.py, local DB only
-- [x] Merchant and pages say the data is UCI, not a Shopify customer's
+- [ ] Merchant and pages say the data is UCI, not a Shopify customer's
 - [x] No names, emails or street addresses
 - [x] Test: row counts match the source; a second load adds no duplicates
 
+## Findings
+
+- Built `backend_v2/scripts/uci_load.py` (the requirement's name `uci_seed.py` was changed to `uci_load.py`); `DEMO_DATA=uci sh scripts/dev_demo.sh` loads it.
+- Loaded: 4,707 products, 5,852 customers, 39,516 orders, 1,014,945 lines in ~51 s (COPY + upsert). Commit c324d9a.
+- Tests: `tests/test_uci_load.py` (5). Sabotage: removing the upsert fails the re-run test.
+- Privacy: UCI has customer ids and countries only; no names, emails, addresses are loaded.
+- Merchant name and every row's `source` say UCI. **Not yet on screen:** Command chips still say SHOPIFY. Covered by 05_honest_source_labels.
+
 ## Done When
 
-- [x] All requirements met
+- [ ] All requirements met

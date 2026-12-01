@@ -23,6 +23,13 @@ GET /command/summary answers in under 2 s on 1M order lines.
 - [x] Measure the slow query (EXPLAIN), index or rewrite
 - [x] Timing check on the UCI shop
 
+## Findings
+
+- Measured first: the endpoint answered in 0.5-0.8 s on the UCI shop. The 'minutes' in 02 were caused by the 175 MB pairs request hogging the database (fixed by 03).
+- EXPLAIN: the per-day units query scanned all 1,014,945 lines (1.4 s). Rewritten to read the 28-day window only. Commit 9e35a62.
+- Test with 300k old lines: 0.06 s new vs 0.25 s old; sabotage with the old query fails.
+- Also found: tests read the owner's real NVIDIA key from .env. conftest now empties it.
+
 ## Done When
 
 - [x] All requirements met

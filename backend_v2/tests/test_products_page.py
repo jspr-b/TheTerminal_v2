@@ -341,3 +341,20 @@ def test_pairs_always_include_the_product_in_focus(client, shops, db, small_cap)
     body = client.get(f"/merchants/{a.merchant}/products/pairs?product_id={hat}", headers=auth(a.user)).json()
     assert str(hat) in {n["id"] for n in body["nodes"]}
     assert any({l["source"], l["target"]} == {str(hat), str(tote)} for l in body["links"])
+
+
+
+def test_pairs_stay_small_for_a_shop_with_hundreds_of_products(client, shops, db):  # noqa: F811
+    """Real size (PB0001 01/03): 400 products bought in pairs; the browser gets at most PAIR_MAX_NODES of them."""
+    from app import main
+    a, _ = shops
+    do_import(client, a, "a")
+    products = [add_product(db, a, f"P{i}") for i in range(400)]
+    for i in range(0, 400, 2):
+        for days in (2, 3):
+            add_order(db, a, [products[i], products[i + 1]], days)
+    r = client.get(f"/merchants/{a.merchant}/products/pairs", headers=auth(a.user))
+    body = r.json()
+    assert body["total_products"] >= 400
+    assert len(body["nodes"]) == main.PAIR_MAX_NODES and len(body["links"]) <= main.PAIR_MAX_LINKS
+    assert len(r.content) < 200_000

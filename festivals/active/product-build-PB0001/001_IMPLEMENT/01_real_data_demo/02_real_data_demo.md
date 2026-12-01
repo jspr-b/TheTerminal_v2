@@ -20,10 +20,17 @@ Run the app on the UCI shop and check every page in the browser (no Playwright).
 
 ## Requirements
 
-- [x] Command, Products list and product page load with real behaviour
+- [ ] Command, Products list and product page load with real behaviour
 - [x] Screens and a short demo note for the owner
 - [x] Anything that breaks on real data becomes a task
 
+## Findings
+
+- Checked in the browser (no Playwright): Command and the product page work; the Products list did NOT (3D view could not start, 175 MB pairs). Fixed later by 03.
+- Screens in `~/.hermes/cache/scratch/uci-*.png`, notes in `docs/demos/m1-uci-shop.md`.
+- Three problems became tasks 03, 04, 05 (commit 36b629a).
+- This box re-ticks at the sequence demo, once every page works on the UCI shop.
+
 ## Done When
 
-- [x] All requirements met
+- [ ] All requirements met
