@@ -24,6 +24,23 @@ def _code(customer_id: UUID) -> str:
     return str(customer_id).replace("-", "")[:6].upper()
 
 
+# Units per UTC day from `first` to `today`. `since` (UTC midnight of `first`) is a fixed value, so the planner sees a small
+# window and reads it through order_lines_time_idx instead of the shop's full history.
+DAILY_UNITS_SQL = """with per as (select (l.ordered_at at time zone 'utc')::date as day, sum(l.quantity) as units
+                            from order_lines l join orders o on o.merchant_id = l.merchant_id and o.id = l.order_id and o.cancelled_at is null
+                            where l.merchant_id = %(m)s and l.ordered_at >= %(since)s
+                            group by 1)
+               select d::date as day, coalesce(per.units, 0)::int as units
+               from generate_series(%(first)s::date, %(today)s::date, interval '1 day') d
+               left join per on per.day = d::date
+               order by d"""
+def daily_params(merchant_id, days: int, now: datetime | None = None) -> dict:
+    """Parameters for DAILY_UNITS_SQL: the last 2*days UTC days, ending today."""
+    today = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).date()
+    first = today - timedelta(days=2 * days - 1)
+    return {"m": merchant_id, "first": first, "today": today, "since": datetime(first.year, first.month, first.day, tzinfo=timezone.utc)}
+
+
 SOURCE_LABELS = {"shopify": "Shopify", "uci": "UCI"}
 SOURCE_NOTES = {"uci": "UCI Online Retail II: a real UK online shop (CC BY 4.0), not a Shopify store. No stock levels or cities in it."}
 
@@ -346,15 +363,7 @@ class OntologyService:
                group by 1""", {"m": merchant_id, "d": days})
         # Only the window's lines are read (index on merchant_id, ordered_at): a shop's full history is not scanned.
         daily = await self._all(
-            """with first as (select (now() at time zone 'utc')::date - (2 * %(d)s - 1) as day),
-                    per as (select (l.ordered_at at time zone 'utc')::date as day, sum(l.quantity) as units
-                            from order_lines l join orders o on o.merchant_id = l.merchant_id and o.id = l.order_id and o.cancelled_at is null
-                            where l.merchant_id = %(m)s and l.ordered_at >= ((select day from first)::timestamp at time zone 'utc')
-                            group by 1)
-               select d::date as day, coalesce(per.units, 0)::int as units
-               from generate_series((select day from first), (now() at time zone 'utc')::date, interval '1 day') d
-               left join per on per.day = d::date
-               order by d""", {"m": merchant_id, "d": days})
+            DAILY_UNITS_SQL, daily_params(merchant_id, days))
         by = {r["current"]: r for r in periods}
         u = {r["current"]: r["units"] for r in units}
         mixed = any(r["currencies"] > 1 for r in periods) or len({r["currency"] for r in periods if r["currency"]}) > 1
@@ -383,7 +392,7 @@ class OntologyService:
         p = {"m": merchant_id, "d": days, "n": min_orders}
         ranked = await self._all(f"with w as ({all_lines}) select product_id, count(distinct order_id) as n from w group by 1 order by n desc, product_id", p)
         total = len(ranked)
-        chosen = [r["product_id"] for r in ranked[:max_nodes] if max_nodes is not None] if max_nodes is not None else [r["product_id"] for r in ranked]
+        chosen = [r["product_id"] for r in (ranked[:max_nodes] if max_nodes is not None else ranked)]
         if focus is not None:
             partners = await self._all(
                 f"""with w as ({all_lines}) select b.product_id from w a join w b on b.order_id = a.order_id and b.product_id <> a.product_id
@@ -458,10 +467,9 @@ class OntologyService:
 
     async def data_source(self, merchant_id: UUID) -> dict:
         """Where this merchant's data comes from, named honestly on every label."""
-        row = await self._one(
-            "select source, count(*) as n from orders where merchant_id = %s group by source order by n desc limit 1", (merchant_id,))
-        src = row["source"] if row else None
-        label = SOURCE_LABELS.get(src, src.capitalize() if src else "No data yet")
+        row = await self._one("select source from orders where merchant_id = %s limit 1", (merchant_id,))
+        src = row["source"] if row else None   # a shop has one source; no orders yet: a Shopify shop still importing
+        label = SOURCE_LABELS.get(src, src.capitalize()) if src else "Shopify"
         has_stock = await self.has_stock(merchant_id)
         note = SOURCE_NOTES.get(src, "")
         return {"source": src, "label": label, "has_stock": has_stock, "note": note}

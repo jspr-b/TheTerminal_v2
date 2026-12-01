@@ -7,7 +7,8 @@ What is and is not in the data (nothing is made up to fill gaps):
 - products, invoices (orders), order lines, customers with their country.
 - No stock levels, no ship city or address, no product types: those stay empty.
 - Dates are moved forward by whole days so the last sales day is yesterday; gaps and weekdays-of-gap stay.
-Ids are derived from the UCI ids, so running it again adds nothing.
+Ids are derived from the UCI ids, so running it again adds nothing (and so does not move the dates again:
+dev_demo.sh starts from a fresh database each time).
 
 Usage (local database only): DATABASE_URL=... python scripts/uci_load.py [data_dir]
 """
@@ -100,8 +101,10 @@ def _copy_upsert(conn, table: str, columns: list[str], rows) -> None:
 if __name__ == "__main__":
     import psycopg
 
+    from urllib.parse import urlparse
+
     url = os.environ["DATABASE_URL"]
-    if "127.0.0.1" not in url and "localhost" not in url:
+    if urlparse(url).hostname not in ("127.0.0.1", "localhost"):
         raise SystemExit("uci_load only writes to a local database")
     merchant = uuid.UUID(os.environ.get("UCI_MERCHANT", str(uuid.UUID(int=3))))
     with psycopg.connect(url, autocommit=True) as c:

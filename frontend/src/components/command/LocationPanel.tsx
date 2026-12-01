@@ -117,7 +117,7 @@ export default function LocationPanel({
 }) {
   const src = useDataSource();
   const label = src?.label ?? "Shopify";
-  const noStock = src !== null && !src.has_stock;   // e.g. UCI: stock unknown, never shown as 0
+  const noStock = src?.has_stock !== true;   // e.g. UCI, or not loaded yet: stock unknown, never shown as 0
   const store = location.kind === "store";
   const accent = KIND_COLOR[location.kind] ?? KUMO;
   const all = data.locations.reduce((a, l) => a + l.units, 0);
@@ -154,7 +154,7 @@ export default function LocationPanel({
   const checked = track?.products ?? [];
   const off = checked.filter((t) => t.result !== "inside");
 
-  const kpis: [string, string, string][] = noStock ? [["–", "no stock data in this shop's data", "#a9a9c2"]] : [
+  const kpis: [string, string, string][] = noStock ? [["–", src === null ? "stock loading…" : "no stock data in this shop's data", "#a9a9c2"]] : [
     [location.units.toLocaleString(), "units in stock here", accent],
     [`${Math.round(share * 100)}%`, "of all your stock", accent],
     [`${location.products} of ${data.products.length}`, "products stocked here", "#a9b4ff"],
@@ -217,7 +217,7 @@ export default function LocationPanel({
           </Block>
 
           <Block title="Lowest stock here" chip={label} tone="place" accent={accent}>
-            {noStock && <p className="text-xs text-[#8d8da6]">No stock data in this shop&apos;s data.</p>}
+            {noStock && <p className="text-xs text-[#8d8da6]">{src === null ? "Loading…" : "No stock data in this shop’s data."}</p>}
             {!noStock && low.map((p) => (
               <Product key={p.id} id={p.id} title={p.title} right={<span style={{ color: accent }}>{p.here}</span>} sub={`${p.here} here of ${p.all} in all locations`}>
                 <span className="mt-1 block h-1 overflow-hidden rounded-full bg-white/[0.06]">

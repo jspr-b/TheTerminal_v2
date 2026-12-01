@@ -194,7 +194,7 @@ function SkylinePanel({ p, picked, track, onClear }: { p: OverviewProduct; picke
       sales={sales}
       forecast={f}
       stale={p.forecast_state === "stale"}
-      stock={p.units ?? 0}
+      stock={p.units}
       likelyOutDay={vis.shown && p.sellout ? p.sellout.likely_day : null}
       showStock={vis.shown && f !== null && p.units !== null}
       untested={vis.untested}

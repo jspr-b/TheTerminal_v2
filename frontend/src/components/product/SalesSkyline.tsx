@@ -5,6 +5,7 @@ import type { ForecastRange } from "@/lib/api";
 import { RISK_COLOR, UntestedTag, dayFromToday, dayName } from "@/components/shared/ProductVisuals";
 import SourceChip from "@/components/shared/SourceChip";
 import { SourceName } from "@/lib/dataSource";
+import { stockText } from "@/lib/format";
 
 /** Same background as the basket galaxy stage. */
 const BG = "radial-gradient(75% 75% at 50% 42%,#121427 0%,#0a0a14 55%,#05050b 100%)";
@@ -36,7 +37,8 @@ export default function SalesSkyline({
   sales: { date: string; units: number }[];
   forecast: ForecastRange | null;
   stale?: boolean;
-  stock: number;
+  /** null: the shop has no stock data (e.g. UCI). */
+  stock: number | null;
   /** Day the stock likely runs out (our math); null = lasts, or sell-out may not be shown. */
   likelyOutDay: number | null;
   /** Sell-out may be shown (CLAUDE.md backtest rule, or local dev). */
@@ -369,8 +371,8 @@ export default function SalesSkyline({
   };
   const left = (k: number) => {
     if (!forecast) return null;
-    const lo = Math.max(0, Math.round(stock - (forecast.upper * k) / AHEAD));
-    const hi = Math.max(0, Math.round(stock - (forecast.lower * k) / AHEAD));
+    const lo = Math.max(0, Math.round((stock ?? 0) - (forecast.upper * k) / AHEAD));
+    const hi = Math.max(0, Math.round((stock ?? 0) - (forecast.lower * k) / AHEAD));
     return lo === hi ? `${lo}` : `${lo}–${hi}`;
   };
   const dayRange = perDay ? `${Math.floor(perDay.lower)}–${Math.max(Math.ceil(perDay.upper), Math.floor(perDay.lower) + 1)}` : null;
@@ -446,7 +448,7 @@ export default function SalesSkyline({
                     value={left(picked.k) ?? "–"}
                   />
                 )}
-                {!compact && <Line label="In stock today" value={`${stock}`} />}
+                {!compact && <Line label="In stock today" value={stockText(stock)} />}
                 {showStock && likelyOutDay !== null && picked.k >= likelyOutDay ? (
                   <p className="mt-2 text-xs" style={{ color: RISK_COLOR.high }}>
                     By this day the stock is likely gone, so these sales can only happen with more stock.

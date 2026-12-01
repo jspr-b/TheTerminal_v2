@@ -10,15 +10,15 @@ export const ATTN_H = 190;
 const ACCENT = "#7c8cff";
 
 /** A value (white line) against a range (violet band), scaled to fit the card. */
-function Bar({ value, range }: { value: number; range: { lo: number; hi: number } | null }) {
+function Bar({ value, range }: { value: number | null; range: { lo: number; hi: number } | null }) {
   if (!range) return <div className="h-3.5" />;
-  const m = Math.max(value, range.hi, 1) * 1.08;
+  const m = Math.max(value ?? 0, range.hi, 1) * 1.08;
   const x = (v: number) => `${(Math.max(0, v) / m) * 100}%`;
   return (
     <div className="relative mt-auto h-3.5 flex-none overflow-hidden" aria-hidden="true">
-      <span className="absolute left-0 top-[5px] h-[3px] rounded-sm bg-white/25" style={{ width: x(value) }} />
+      {value !== null && <span className="absolute left-0 top-[5px] h-[3px] rounded-sm bg-white/25" style={{ width: x(value) }} />}
       <span className="absolute top-px h-2.5 rounded-[3px] border" style={{ left: x(range.lo), width: `calc(${x(range.hi)} - ${x(range.lo)})`, borderColor: ACCENT, background: `${ACCENT}33` }} />
-      <span className="absolute -top-px h-3.5 w-0.5 bg-white" style={{ left: x(value) }} />
+      {value !== null && <span className="absolute -top-px h-3.5 w-0.5 bg-white" style={{ left: x(value) }} />}
     </div>
   );
 }
@@ -37,7 +37,7 @@ function Card({
   value: string;
   line2: string;
   line3: string;
-  bar: { value: number; range: { lo: number; hi: number } | null };
+  bar: { value: number | null; range: { lo: number; hi: number } | null };
   onHover: (it: AttentionItem | null) => void;
 }) {
   const router = useRouter();
@@ -91,7 +91,7 @@ export default function AttentionStrip({ open, onClose, a, onHover }: { open: bo
   const shortIds = new Set(a.short.map((s) => s.id));
   const busiest = a.busiest.filter((b) => !shortIds.has(b.id));   // never the same card twice
   const count = a.short.length + busiest.length + a.above.length + a.below.length;
-  const stock = (it: AttentionItem) => ({ value: it.stock ?? 0, range: it.range });
+  const stock = (it: AttentionItem) => ({ value: it.stock, range: it.range });
   const have = (it: AttentionItem) => (it.stock === null ? "no stock data" : `you have ${it.stock}`);
   const sold = (it: AttentionItem) => ({ value: it.actual ?? 0, range: it.checked ?? null });
   return (

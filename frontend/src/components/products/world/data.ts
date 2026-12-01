@@ -8,7 +8,7 @@ const NEUTRAL = "#a0a3c4";
 /**
  * One mapping from the API to the world, used by the Products page and the product page alike.
  * A real shop can have thousands of products: the 3D world shows the products the pairs endpoint sent
- * (its best sellers), the full list stays in the side list. `limited` tells the page to say so.
+ * (its best sellers); the side list shows the same products. `limited` tells the page to say so.
  */
 export function worldData(allProducts: OverviewProduct[], pairs: ProductPairs) {
   const inPairs = new Set(pairs.nodes.map((n) => n.id));
@@ -38,5 +38,6 @@ export function worldData(allProducts: OverviewProduct[], pairs: ProductPairs) {
     const b = index.get(l.target);
     return a === undefined || b === undefined ? [] : [{ a, b, o: l.orders }];
   });
-  return { items, links, index, limited, shown: products.length, total: allProducts.length };
+  // `products` lines up with `items` (same index): pass it to anything that uses world positions (side list, filters).
+  return { items, links, index, products, limited, shown: products.length, total: pairs.total_products };
 }

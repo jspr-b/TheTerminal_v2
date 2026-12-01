@@ -93,9 +93,13 @@ def test_summary_needs_access(client, shops):  # noqa: F811
     assert r.status_code in (403, 404)
 
 
-def test_summary_stays_fast_with_a_real_shops_history(client, shops, db):  # noqa: F811
-    """PB0001 01/04: the UCI shop (1M order lines) took minutes. Old lines must not be scanned once per day."""
-    import time
+def test_daily_units_read_only_the_window_not_the_full_history(client, shops, db):  # noqa: F811
+    """PB0001 01/04: the UCI shop's 1M lines were all scanned for 28 days of units. The plan must use the date index.
+
+    Checked on the query plan, not the clock, so a busy machine cannot make it fail.
+    """
+    import json
+    from app.ontology import DAILY_UNITS_SQL, daily_params
     a, _ = shops
     do_import(client, a, "a")
     p = add_product(db, a, "Tote")
@@ -105,8 +109,8 @@ def test_summary_stays_fast_with_a_real_shops_history(client, shops, db):  # noq
                   from generate_series(1, 300000) g""", (a.merchant, oid, p))
     db.execute("analyze order_lines")
     order(db, a, 2, "10", qty=3, product=p)
-    start = time.perf_counter()
-    body = summary(client, a)
-    took = time.perf_counter() - start
-    assert sum(body["daily_units"]) == 3
-    assert took < 0.15, f"summary took {took:.2f} s"  # window-only reads ~0.06 s; scanning all history ~0.25 s
+    assert sum(summary(client, a)["daily_units"]) == 3
+    plan = db.execute("explain (format json) " + DAILY_UNITS_SQL, daily_params(a.merchant, 14)).fetchone()[0]
+    text = json.dumps(plan)
+    assert '"Relation Name": "order_lines"' in text
+    assert "order_lines_time_idx" in text and "ordered_at" in text, "the window must be read through the date index"

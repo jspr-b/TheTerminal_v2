@@ -169,7 +169,7 @@ export default function StorePanel({
 }) {
   const src = useDataSource();
   const label = src?.label ?? "Shopify";
-  const noStock = src !== null && !src.has_stock;
+  const noStock = src?.has_stock !== true;   // unknown until the source has loaded: never flash a 0
   const units = data.locations.reduce((a, l) => a + l.units, 0);
   return (
     <aside
@@ -195,14 +195,14 @@ export default function StorePanel({
             <Link href="/products" className="hover:text-accent">
               {data.products.length} products
             </Link>{" "}
-            · {noStock ? "no stock data" : `${units.toLocaleString()} units in stock`}
+            · {src === null ? "stock …" : noStock ? "no stock data" : `${units.toLocaleString()} units in stock`}
           </div>
           {summary ? <Shopify s={summary} /> : <p className="text-xs text-muted">Loading store numbers…</p>}
           <div className="mt-3 border-t border-white/[0.07] pt-3">
             <Kumo a={attention} track={track} />
           </div>
           <div className="mt-3 border-t border-white/[0.07] pt-3">
-            <Heading right={noStock ? "no stock data" : "units"}>
+            <Heading right={src === null ? "" : noStock ? "no stock data" : "units"}>
               Locations <SourceChip source="shopify" />
             </Heading>
             {data.locations.map((l) => {

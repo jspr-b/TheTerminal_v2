@@ -11,3 +11,5 @@
 {"ts":"2026-12-01T17:01:42.079527Z","event":"completed","task":"001_IMPLEMENT/01_real_data_demo/04_summary_speed.md"}
 {"ts":"2026-12-01T17:19:24.482942Z","event":"completed","task":"001_IMPLEMENT/01_real_data_demo/05_honest_source_labels.md"}
 {"ts":"2026-12-01T17:21:47.009697Z","event":"completed","task":"001_IMPLEMENT/01_real_data_demo/06_testing.md"}
+{"ts":"2026-12-01T17:31:04.431959Z","event":"completed","task":"001_IMPLEMENT/01_real_data_demo/07_review.md"}
+{"ts":"2026-12-01T17:31:04.464936Z","event":"completed","task":"001_IMPLEMENT/01_real_data_demo/08_iterate.md"}

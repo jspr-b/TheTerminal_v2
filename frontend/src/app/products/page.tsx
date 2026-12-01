@@ -10,6 +10,7 @@ import ProductList, { LIST_W } from "@/components/products/world/ProductList";
 import { worldData } from "@/components/products/world/data";
 import { createWorld, type View, type WorldApi } from "@/components/products/world/engine";
 import { DEV_MERCHANT, getProductPairs, getProductsOverview, type OverviewProduct, type Sellout } from "@/lib/api";
+import { useDataSource } from "@/lib/dataSource";
 
 const VIEWS: { key: string; label: string; sub: string }[] = [
   { key: "galaxy", label: "Galaxy", sub: "bought together" },
@@ -23,8 +24,8 @@ const SORTS: [Sort, string][] = [
   ["name", "A–Z"],
 ];
 
-function Answer({ products, sellout }: { products: OverviewProduct[]; sellout: boolean }) {
-  if (products.length > 0 && products.every((p) => p.units === null))
+function Answer({ products, sellout, noStock }: { products: OverviewProduct[]; sellout: boolean; noStock: boolean }) {
+  if (noStock)
     return <>What each product will likely sell in the next 14 days. This shop&apos;s data has no stock levels, so run-out risk is not shown.</>;
   if (!sellout) return <>Stock now and what each product will likely sell in the next 14 days.</>;
   const counted = products.filter((p) => p.sellout && p.forecast_state === "forecast");
@@ -44,6 +45,7 @@ function World() {
   const params = useSearchParams();
   const overview = useLoad(() => getProductsOverview(DEV_MERCHANT), `products-overview:${DEV_MERCHANT}`);
   const pairs = useLoad(() => getProductPairs(DEV_MERCHANT), `products-pairs:${DEV_MERCHANT}`);
+  const src = useDataSource();
   const host = useRef<HTMLDivElement>(null);
   const tip = useRef<HTMLDivElement>(null);
   const api = useRef<WorldApi | null>(null);
@@ -223,12 +225,12 @@ function World() {
           {world && (
             <span className="whitespace-nowrap text-xs text-[#55556d]">
               {count} of {world.items.length} products
-              {world.limited && ` · the ${world.shown} best sellers of ${world.total.toLocaleString()}`}
+              {world.limited && ` · the ${world.shown} best sellers of ${world.total.toLocaleString()} sold in ${pairs.data?.days ?? 90} days`}
             </span>
           )}
         </div>
         <div className={`text-[13px] text-[#c9c9d8] transition-opacity duration-300 ${focused ? "opacity-0" : "opacity-100"}`}>
-          {overview.data && <Answer products={products} sellout={vis.shown} />}
+          {overview.data && <Answer products={products} sellout={vis.shown} noStock={src?.has_stock === false} />}
           {vis.shown && vis.untested && <UntestedTag />}
         </div>
         </div>
@@ -250,7 +252,7 @@ function World() {
           <ProductList
             open={listOpen}
             onToggle={() => setParams({ list: listOpen ? null : "1" })}
-            products={products}
+            products={world.products}
             order={order}
             matches={matches}
             focusId={focusId}

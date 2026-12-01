@@ -266,7 +266,7 @@ export default function ProductPage() {
               </button>
             </div>
             {view === "skyline" && (
-              <SalesSkyline sales={p.sales} forecast={f} stale={p.forecast_state === "stale"} stock={p.units ?? 0} likelyOutDay={outDay} showStock={showStock && p.units !== null} untested={vis.untested} />
+              <SalesSkyline sales={p.sales} forecast={f} stale={p.forecast_state === "stale"} stock={p.units} likelyOutDay={outDay} showStock={showStock && p.units !== null} untested={vis.untested} />
             )}
             {view === "pairs" &&
               (inGalaxy && pairs.data ? (
