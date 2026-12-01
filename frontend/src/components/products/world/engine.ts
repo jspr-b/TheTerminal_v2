@@ -54,8 +54,6 @@ export interface WorldApi {
 const RISK: Record<"low" | "medium" | "high", string> = { high: "#f87171", medium: "#fbbf24", low: "#34d399" };
 /** Galaxy: this many best sellers are drawn big; the rest are small dots in the background (owner, 2026-12-01). */
 export const TOP = 30;
-/** Their names show without hovering. */
-const NAMED = 10;
 /** Lines drawn per product when nothing is selected: only its strongest pairs, so the map stays readable. */
 const LINES_EACH = 3;
 /** Partners gathered around a selected product. */
@@ -194,7 +192,6 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
 
   // galaxy layout: a small 3D force layout of the best sellers; the rest wait on a ring in the background
   const top = prods.map((p) => p.rank < TOP);
-  const named = prods.map((p) => p.rank < NAMED);
   // the lines drawn when nothing is selected: per best seller its LINES_EACH strongest pairs with other best sellers
   const shownPair = pairs.map(() => false);
   {
@@ -588,7 +585,7 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
     const F = selected;
     const near = F === null ? [] : partners(F).slice(0, FOCUS_PARTNERS);   // a best seller can have 100+ partners: show the strongest
     const nearIds = new Set(near.map((n) => n.id));
-    const hovNear = hovered === null ? null : new Set([hovered, ...partners(hovered).map((n) => n.id)]);
+    const hovNear = hovered === null ? null : new Set([hovered, ...partners(hovered).slice(0, FOCUS_PARTNERS).map((n) => n.id)]);
     items.forEach((it, id) => {
       const p = it.p;
       const r = rank.indexOf(id);
@@ -659,7 +656,7 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
         it.cardTex.needsUpdate = true;
       }
       const L = it.label;
-      const showGal = isF || isN || id === hovered || (F === null && hovered === null && named[id]) ? 1 : 0;
+      const showGal = isF || isN || id === hovered ? 1 : 0;   // names only on hover (owner, 2026-12-01) and around a selected product
       const mat = L.material as T.SpriteMaterial;
       if (mode < 0.5) {
         // the focused product's name sits under it, partners' names above them
@@ -688,7 +685,7 @@ export async function createWorld(host: HTMLElement, tip: HTMLElement, prods: Wo
       pos.setXYZ(1, B.x, B.y, B.z);
       pos.needsUpdate = true;
       const mine = F !== null && (a === F || b === F) && nearIds.has(a === F ? b : a);
-      const hov = F === null && hovered !== null && (a === hovered || b === hovered);
+      const hov = F === null && hovered !== null && (a === hovered || b === hovered) && hovNear !== null && hovNear.has(a === hovered ? b : a);
       linkMats[i].opacity = wGal * (mine ? 0 : F !== null ? 0 : hov ? 0.9 : !shownPair[i] ? 0 : hovered !== null ? 0.08 : 0.35) * (matches[a] && matches[b] ? 1 : 0.15);
       links[i].visible = linkMats[i].opacity > 0.005;
       const t = tubes[i];

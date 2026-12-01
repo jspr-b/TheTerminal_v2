@@ -20,7 +20,7 @@ Products page: galaxy and product cards side by side in one view (owner approved
 
 ## Requirements
 
-- [x] Galaxy: top 30 best sellers big, coloured by type, names on the top 10 (others on hover); the rest as small faint dots in the background; only each product's 3 strongest pairs drawn; products spread out, no clump
+- [x] Galaxy: top 30 best sellers big, coloured by type, names only on hover (owner change, 2026-12-01; first build showed the top 10 always); the rest as small faint dots in the background; only each product's 3 strongest pairs drawn; products spread out, no clump
 - [x] Cards on the right, always visible: rank, sold 28 days, small daily bars, Kumo's likely 14-day range (or 'too few sales'), bought with
 - [x] Hover a card lights its product; hover a product lights its card; click either: galaxy flies to it and the card opens with details
 - [x] Checked in the browser on the UCI shop (1440 and 900 px), no console errors
@@ -38,6 +38,7 @@ Products page: galaxy and product cards side by side in one view (owner approved
 - Narrow screens (< 1000 px stage): the cards slide in from a "Best sellers" handle so the galaxy keeps its room.
 - Browser on UCI: 1440 px overview, hover, select (8 partners, card opened); 900 px closed and open (30 cards);
   Skyline view still uses the old list. 0 console errors, tsc clean.
+- Hover now lights only the 8 strongest partners' lines (was all 100+ for the #1 best seller).
 - Seen, not in this task: all balls grey until product types exist (06_real_extras); the Skyline with 150 rows is dense.
 
 ## Done When
