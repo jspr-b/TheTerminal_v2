@@ -10,6 +10,21 @@ Later: ads, then payments, then Gorgias, one app at a time. Plan: festivals/PLAN
 The old backend is gone. Old frontend is reference only: copy a piece in
 when real data exists for it, and adapt it. Never revive it wholesale.
 
+## Production v1 (owner, 2026-11-27; full plan: docs/production-v1.md)
+- Who: Shopify store owners, small to medium shops (up to ~500 products). One login per shop.
+- Way in: our own website with "Sign in with Shopify" (Shopify OAuth). No App Store listing.
+- Pages: Command, Products list, product page. Ads/Money/Support/Customers pages are not in v1.
+- Predictions: every Kumo endpoint on those pages, each shown only after its backtest passes.
+- Customers on Command keep exact shipping addresses (needs Shopify protected customer data, level 2).
+- Freshness: Shopify data live through webhooks; Kumo runs as often as its measured cost allows.
+- History: all of the shop's orders, stored in our database. Needs the `read_all_orders` scope
+  (Shopify approval through the Dev Dashboard → Access requests); without it Shopify gives 60 days.
+- No notifications, desktop only, no team members.
+- Billing: the owner wants Stripe. Shopify's rules say every public app, unlisted too, charges
+  merchants acquired through Shopify via Shopify Billing. Open decision before building billing.
+- Build order: Kumo first, then data, live updates, running online, pilot store; sign-in and billing last.
+  Festival: festivals/active/product-build-PB0001.
+
 ## Layout
 frontend/             New Next.js app
 backend_v2/           FastAPI service and database

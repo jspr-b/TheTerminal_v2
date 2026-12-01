@@ -41,3 +41,17 @@ fest_tracking: true
 
 - [ ] All sequences completed
 - [ ] PP0001 release check (14 days on the pilot store) passed
+
+## Build order (docs/production-v1.md, reverse path read bottom-up)
+
+| Order | Sequence | Waits on owner |
+|---|---|---|
+| 1 | 01 kumo_resilience (retries done; batching, budget, cost; first hosted run) | NVIDIA key |
+| 2 | 04 proof: backtest tool, #1 on public data | |
+| 3 | 03 auto_refresh: Kumo schedule from measured cost, stale age | |
+| 4 | 02 complete_data: full history (read_all_orders), refunds, fulfillments | read_all_orders request |
+| 5 | 07 live_updates: Shopify webhooks, safety sync | |
+| 6 | 05 operations + 06 compliance: online, CI, monitoring, privacy webhooks | hosting choice, Shopify level 2 |
+| 7 | 04 proof: pilot backtests; 14-day pilot (store connected by hand) | pilot store |
+| 8 | 08 sign_in: Shopify OAuth, connect + import, real session | Shopify app setup |
+| 9 | 09 billing_and_account: subscription, account, legal | billing decision |
