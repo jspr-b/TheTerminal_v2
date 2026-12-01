@@ -79,3 +79,66 @@ def test_kumo_client_posts_json_with_server_side_bearer_key():
         "payload": {"model": "kumo-relational"},
     }
 
+
+
+
+# Retries (PB0001 01/01): Kumo busy or down must not lose a run on the first hiccup.
+
+def _client(handler, sleeps, **kw):
+    async def sleep(seconds):
+        sleeps.append(seconds)
+    return KumoClient("unit-test-key", endpoint="https://kumo.test/predictions",
+                      transport=httpx.MockTransport(handler), sleep=sleep, **kw)
+
+
+def _flaky(statuses, headers=None):
+    calls = []
+
+    async def handler(request):
+        calls.append(request)
+        status = statuses[min(len(calls) - 1, len(statuses) - 1)]
+        if status == "timeout":
+            raise httpx.ReadTimeout("slow", request=request)
+        return httpx.Response(status, json={"predictions": []} if status == 200 else {"error": "busy"},
+                              headers=(headers or {}) if status != 200 else {})
+    return handler, calls
+
+
+@pytest.mark.parametrize("first", [429, 500, 502, 503, 504, "timeout"])
+def test_kumo_retries_busy_errors_and_timeouts(first):
+    handler, calls = _flaky([first, first, 200])
+    sleeps = []
+    assert asyncio.run(_client(handler, sleeps).predict({})) == {"predictions": []}
+    assert len(calls) == 3
+    assert len(sleeps) == 2 and sleeps[1] > sleeps[0]  # backoff grows
+
+
+def test_kumo_respects_retry_after():
+    handler, _ = _flaky([429, 200], headers={"Retry-After": "7"})
+    sleeps = []
+    asyncio.run(_client(handler, sleeps).predict({}))
+    assert sleeps == [7.0]
+
+
+def test_kumo_gives_up_after_the_last_try_so_the_run_goes_stale():
+    handler, calls = _flaky([503])
+    sleeps = []
+    with pytest.raises(httpx.HTTPStatusError):
+        asyncio.run(_client(handler, sleeps, attempts=4).predict({}))
+    assert len(calls) == 4 and len(sleeps) == 3
+
+
+@pytest.mark.parametrize("status", [400, 401, 403, 422])
+def test_kumo_does_not_retry_errors_that_will_not_change(status):
+    handler, calls = _flaky([status])
+    sleeps = []
+    with pytest.raises(httpx.HTTPStatusError):
+        asyncio.run(_client(handler, sleeps).predict({}))
+    assert len(calls) == 1 and sleeps == []
+
+
+def test_kumo_caps_a_long_retry_after():
+    handler, _ = _flaky([429, 200], headers={"Retry-After": "3600"})
+    sleeps = []
+    asyncio.run(_client(handler, sleeps).predict({}))
+    assert sleeps == [60.0]

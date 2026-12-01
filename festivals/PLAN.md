@@ -2,7 +2,7 @@
 
 Goal: the predictions in CLAUDE.md, built on Kumo, with the map as the home
 screen. First version is Shopify only. Backtests inform what we claim; they do
-not block building. The build is festival SM0001. Every Shopify prediction Kumo
+not block building. The build is festival SM0001. Where the app stands and what production-ready means (onboarding excluded) is festival PP0001 (product-production-ready). Every Shopify prediction Kumo
 can serve, and the UX for them, is festival KF0001 (kumo-forecasting-ux).
 
 ## Where we are

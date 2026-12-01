@@ -1,6 +1,7 @@
 """Kumo Relational request construction and response parsing."""
 from __future__ import annotations
 
+import asyncio
 import math
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
@@ -305,8 +306,25 @@ def parse_forecast_response(
     return result
 
 
+RETRY_STATUSES = {429, 500, 502, 503, 504}
+MAX_WAIT_SECONDS = 60.0
+
+
+def _retry_after(response: httpx.Response) -> float | None:
+    value = response.headers.get("Retry-After")
+    try:
+        return max(0.0, float(value)) if value is not None else None
+    except ValueError:
+        return None  # an HTTP date: fall back to our own backoff
+
+
 class KumoClient:
-    """Small async client; credentials stay server-side and are never logged."""
+    """Small async client; credentials stay server-side and are never logged.
+
+    Busy or flaky answers (429, 5xx, timeouts) are retried with growing waits, honouring
+    Retry-After up to a minute. Errors that will not change (400, 401, 403, 422) fail at once.
+    After the last try the error propagates: the run fails and forecasts go stale (no fallback model).
+    """
 
     def __init__(
         self,
@@ -314,24 +332,44 @@ class KumoClient:
         endpoint: str = KUMO_ENDPOINT,
         timeout: float = 60.0,
         transport: httpx.AsyncBaseTransport | None = None,
+        attempts: int = 4,
+        base_wait: float = 2.0,
+        sleep: Any = None,
     ):
         if not api_key.strip():
             raise ValueError("Kumo API key is required")
+        if attempts < 1:
+            raise ValueError("attempts must be at least 1")
         self.api_key = api_key
         self.endpoint = endpoint
         self.timeout = timeout
         self.transport = transport
+        self.attempts = attempts
+        self.base_wait = base_wait
+        self._sleep = sleep or asyncio.sleep
 
     async def predict(self, payload: Mapping[str, Any]) -> Mapping[str, Any]:
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.api_key}",
+        }
         async with httpx.AsyncClient(timeout=self.timeout, transport=self.transport) as client:
-            response = await client.post(
-                self.endpoint,
-                headers={
-                    "Accept": "application/json",
-                    "Content-Type": "application/json",
-                    "Authorization": f"Bearer {self.api_key}",
-                },
-                json=payload,
-            )
-            response.raise_for_status()
-            return response.json()
+            for attempt in range(1, self.attempts + 1):
+                last = attempt == self.attempts
+                try:
+                    response = await client.post(self.endpoint, headers=headers, json=payload)
+                except httpx.TimeoutException:
+                    if last:
+                        raise
+                    await self._sleep(min(MAX_WAIT_SECONDS, self.base_wait * 2 ** (attempt - 1)))
+                    continue
+                if response.status_code in RETRY_STATUSES and not last:
+                    wait = _retry_after(response)
+                    if wait is None:
+                        wait = self.base_wait * 2 ** (attempt - 1)
+                    await self._sleep(min(MAX_WAIT_SECONDS, wait))
+                    continue
+                response.raise_for_status()
+                return response.json()
+        raise RuntimeError("unreachable")

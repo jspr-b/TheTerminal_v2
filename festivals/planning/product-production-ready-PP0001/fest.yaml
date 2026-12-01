@@ -1,0 +1,50 @@
+version: "1.0"
+metadata:
+  id: PP0001
+  uuid: f5dbbbb7-4ee2-45bb-b5a3-ab15348bbdb2
+  name: product-production-ready
+  goal: Map where The Terminal stands today and define the production-ready product (the merchant-facing app itself, onboarding excluded), with the gap list and build order to get there.
+  festival_type: research
+  created_at: 2026-11-27T22:19:04.641635Z
+  initial_size_bytes: 61933
+  status_history:
+    - status: planning
+      timestamp: 2026-11-27T22:19:04.641635Z
+      path: /Users/jasperbutter/TheTerminal_v2/festivals/planning/product-production-ready-PP0001
+      notes: Festival created
+type_config:
+  auto_phases:
+    - INGEST
+    - RESEARCH
+    - SYNTHESIZE
+quality_gates:
+  enabled: true
+  auto_append: true
+  implementation:
+    - id: testing
+      template: gates/implementation/QUALITY_GATE_TESTING
+      name: Testing and Verification
+      enabled: true
+    - id: review
+      template: gates/implementation/QUALITY_GATE_REVIEW
+      name: Code Review
+      enabled: true
+    - id: iterate
+      template: gates/implementation/QUALITY_GATE_ITERATE
+      name: Review Results and Iterate
+      enabled: true
+    - id: fest-commit
+      template: gates/implementation/QUALITY_GATE_FEST_COMMIT
+      name: Fest Commit Changes
+      enabled: true
+excluded_patterns:
+  - '*_planning'
+  - '*_research'
+  - '*_requirements'
+  - '*_docs'
+templates:
+  task_default: tasks/SIMPLE
+  prefer_simple: true
+tracking:
+  enabled: true
+  checksum_file: .festival-checksums.json
