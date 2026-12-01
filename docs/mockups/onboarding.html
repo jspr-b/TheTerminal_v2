@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>The Terminal · onboarding to first forecast</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Terminal · onboarding to first forecast</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#080812;color:#e7e7f0;font:13.5px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif}
-.stage{position:relative;height:780px;overflow:hidden}
+.stage{position:relative;height:100vh;min-height:620px;overflow:hidden}
 .scene{position:absolute;inset:0;display:none}.scene.show{display:block;animation:in .35s ease}
 @keyframes in{from{opacity:0}to{opacity:1}}
 .ic{display:inline-grid;place-items:center;border-radius:7px;flex:none}
@@ -16,11 +16,11 @@ html,body{margin:0;background:#080812;color:#e7e7f0;font:13.5px/1.45 -apple-syst
 .site:after{content:"";position:absolute;left:50%;bottom:-430px;width:920px;height:920px;transform:translateX(-50%);border-radius:50%;border:1px solid #2a2a3e;background:radial-gradient(circle at 50% 30%,#12122a,#0a0a16 60%)}
 .sitebar{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:18px 28px}
 .login{color:#9a9ab3;font-size:13px;display:flex;align-items:center;gap:6px}
-.hero{position:relative;z-index:1;max-width:640px;margin:80px auto 0;text-align:center;padding:0 20px}
-.hero h1{font-size:38px;line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
+.hero{position:relative;z-index:1;max-width:640px;margin:clamp(30px,10vh,80px) auto 0;text-align:center;padding:0 20px}
+.hero h1{font-size:clamp(26px,4.6vw,38px);line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
 .hero p{color:#9a9ab3;font-size:15.5px;margin:0 0 26px}
 .connect{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.shopfield{display:flex;align-items:center;gap:9px;border:1px solid #2a2a3e;border-radius:11px;background:#0f0f1a;padding:0 12px;min-width:310px}
+.shopfield{display:flex;align-items:center;gap:9px;border:1px solid #2a2a3e;border-radius:11px;background:#0f0f1a;padding:0 12px;min-width:min(310px,100%)}
 .shopfield input{flex:1;background:transparent;border:0;color:#e7e7f0;font:inherit;font-size:14.5px;padding:12px 0;outline:none;min-width:0}
 .shopfield em{font-style:normal;color:#7a7a93}
 .cbtn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:11px;padding:12px 18px;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer;background:#818cf8;color:#0b0b16}
@@ -33,7 +33,7 @@ html,body{margin:0;background:#080812;color:#e7e7f0;font:13.5px/1.45 -apple-syst
 @keyframes hint{0%,100%{box-shadow:0 0 0 0 rgba(129,140,248,0)}50%{box-shadow:0 0 0 5px rgba(129,140,248,.4)}}
 /* shopify pop-up */
 .popup-scene{background:rgba(5,5,12,.55);z-index:5}
-.pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:480px;background:#fff;color:#303030;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+.pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(480px,92vw);background:#fff;color:#303030;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.55)}
 .popbar{height:34px;background:#e3e3e6;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:11.5px;color:#555}
 .popbar .dots{display:flex;gap:6px}.popbar .dots i{width:10px;height:10px;border-radius:50%;background:#c9c9ce;display:block}
 .popurl{flex:1;background:#fff;border-radius:6px;padding:3px 8px;color:#444}
@@ -54,7 +54,7 @@ html,body{margin:0;background:#080812;color:#e7e7f0;font:13.5px/1.45 -apple-syst
 .status b{color:#e7e7f0;font-weight:600}
 .live{width:7px;height:7px;border-radius:50%;background:#34d399}
 canvas{position:absolute;left:0;top:46px;width:calc(100% - 340px);height:calc(100% - 46px)}
-.panel{position:absolute;right:0;top:46px;bottom:0;width:340px;border-left:1px solid #2a2a3e;background:#0b0b16;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.panel{overflow-x:hidden;min-width:0;position:absolute;right:0;top:46px;bottom:0;width:340px;border-left:1px solid #2a2a3e;background:#0b0b16;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
 .panel h3{margin:4px 0 0;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#7a7a93;font-weight:600;display:flex;align-items:center;gap:7px}
 .kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .kpi div{border:1px solid #2a2a3e;border-radius:10px;padding:8px 9px;background:#0f0f1a}
@@ -63,11 +63,11 @@ canvas{position:absolute;left:0;top:46px;width:calc(100% - 340px);height:calc(10
 .thinking{display:flex;align-items:center;gap:9px;border:1px dashed #2a2a3e;border-radius:10px;padding:10px 11px;font-size:12.5px;color:#9a9ab3}
 .spin{width:14px;height:14px;border-radius:50%;border:2px solid #818cf8;border-right-color:transparent;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.fc{display:grid;gap:5px}
-.row{border:1px solid #2a2a3e;border-radius:10px;padding:8px 10px;background:#0f0f1a;cursor:pointer;animation:in .4s ease}
+.fc{display:grid;gap:5px;grid-template-columns:minmax(0,1fr)}
+.row{min-width:0;border:1px solid #2a2a3e;border-radius:10px;padding:8px 10px;background:#0f0f1a;cursor:pointer;animation:in .4s ease}
 .row:hover{border-color:#3a3d5c}.row.open{border-color:#818cf8;background:#14152a}
 .row .top{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}
-.row .top span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .top span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .row .top span:last-child{color:#c3c9ff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar{position:relative;height:6px;margin-top:6px;border-radius:3px;background:#1a1a2e}
 .bar i{position:absolute;top:0;height:6px;border-radius:3px;background:rgba(129,140,248,.45)}
@@ -84,7 +84,7 @@ canvas{position:absolute;left:0;top:46px;width:calc(100% - 340px);height:calc(10
 .appc .on{color:#34d399;font-size:11.5px;font-weight:600}
 .modal{position:absolute;inset:0;background:rgba(5,5,12,.6);display:none;place-items:center;z-index:30}
 .modal.show{display:grid}
-.mbox{width:340px;background:#fff;color:#303030;border-radius:14px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.mbox{width:min(340px,90vw);background:#fff;color:#303030;border-radius:14px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 .mbox header{padding:12px 16px;border-bottom:1px solid #eee;font-size:12px;color:#777;display:flex;justify-content:space-between}
 .mbox .mb{padding:18px 16px;text-align:center}
 .mbox .mb .lg{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
@@ -101,6 +101,38 @@ canvas{position:absolute;left:0;top:46px;width:calc(100% - 340px);height:calc(10
 .counter .ok{color:#34d399;font-weight:600;display:none}
 .restart{position:fixed;right:12px;bottom:12px;z-index:40;font-size:11.5px;background:#0c0c16;border:1px solid #2a2a3e;color:#9a9ab3;border-radius:8px;padding:6px 10px;cursor:pointer}
 .annot{position:fixed;left:12px;top:56px;z-index:40;max-width:250px;font-size:11px;color:#7a7a93;background:#0c0c16;border:1px solid #2a2a3e;border-radius:10px;padding:8px 10px}
+
+/* medium screens: narrower side panel */
+@media (max-width:1000px){
+ .panel{width:300px}
+ canvas{width:calc(100% - 300px)}
+}
+/* small screens and phones: globe on top, panel below, page scrolls */
+@media (max-width:760px){
+ .stage{height:auto;min-height:100vh;overflow:visible}
+ .scene[data-s="2"].show{position:relative}
+ .app{height:auto}
+ canvas{position:relative;top:0;width:100%;height:46vh;display:block}
+ .load{top:46px}
+ .status{top:58px;left:12px;font-size:11.5px}
+ .panel{position:relative;top:0;width:100%;border-left:0;border-top:1px solid #2a2a3e;overflow:visible}
+ .sitebar{padding:14px 16px}
+ .login{font-size:0}.login .ic{font-size:13px}
+ .connect{flex-direction:column;align-items:stretch}
+ .cbtn{justify-content:center}
+ .opt{display:flex;text-align:left;align-items:flex-start}
+ .opt small{display:block}
+ .counter{width:auto;right:12px;left:12px;bottom:8px;padding:7px 10px}
+ .counter .big b{font-size:17px}
+ .restart{bottom:auto;top:auto;bottom:92px;right:12px}
+ .annot{display:none}
+ .titlebar .who span:last-child{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .panel{padding-bottom:90px}
+}
+@media (max-height:700px) and (min-width:761px){
+ .hero p{margin-bottom:16px}
+ .kpi b{font-size:15px}
+}
 </style></head>
 <body><div class="stage">
 
