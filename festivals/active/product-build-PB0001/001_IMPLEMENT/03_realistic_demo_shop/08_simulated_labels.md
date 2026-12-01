@@ -2,7 +2,7 @@
 fest_type: task
 fest_id: 08_simulated_labels.md
 fest_name: simulated_labels
-fest_parent: 02_realistic_demo_shop
+fest_parent: 03_realistic_demo_shop
 fest_order: 8
 fest_status: pending
 fest_autonomy: medium

@@ -7,7 +7,7 @@ fest_id: 05_review.md
 fest_managed: true
 fest_name: Code Review
 fest_order: 5
-fest_parent: 03_kumo_resilience
+fest_parent: 02_kumo_resilience
 fest_status: pending
 fest_tracking: true
 fest_type: gate

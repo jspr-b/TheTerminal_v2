@@ -1,0 +1,84 @@
+<style>
+.kb{color:var(--foreground);font-size:14px;line-height:1.45}
+.kb h3{margin:0 0 4px;font-size:16px}
+.kb .sub{color:var(--muted-foreground);font-size:12.5px;margin-bottom:14px}
+.kb .road{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.kb .st{flex:1;min-width:120px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--card);font-size:12.5px}
+.kb .st b{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px}
+.kb .done b{color:#34d399}.kb .now{border-color:var(--accent)}.kb .now b{color:var(--accent)}.kb .next b{color:var(--muted-foreground)}
+.kb .sec{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-foreground);margin:18px 0 8px}
+.kb .tl{display:flex;height:34px;border-radius:8px;overflow:hidden;font-size:12px}
+.kb .tl div{display:flex;align-items:center;justify-content:center;padding:0 8px;text-align:center}
+.kb .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.kb .ck{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--card)}
+.kb .ck .big{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.kb .ck .ok{color:#34d399;font-size:12px;font-weight:600}
+.kb .ck p{margin:2px 0 0;color:var(--muted-foreground);font-size:12px}
+.kb .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted-foreground);margin-bottom:6px}
+.kb .leg i{display:inline-block;vertical-align:middle;margin-right:5px}
+.kb #tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:12px;display:none;z-index:9}
+.kb ul{margin:4px 0 0;padding-left:18px;color:var(--muted-foreground);font-size:12.5px}
+</style>
+<div class="kb">
+<h3>Kumo predictions — where we are</h3>
+<div class="sub">Milestone 2: real Kumo forecasts on the product page · demo shop = UCI (real UK online shop, public data)</div>
+
+<div class="road">
+ <div class="st done"><b>✓ Done</b>Connect to NVIDIA<br>key works</div>
+ <div class="st done"><b>✓ Done · today</b>Test on the real shop<br>passed</div>
+ <div class="st now"><b>Next</b>Show it on the product page</div>
+ <div class="st next"><b>Later</b>Refresh by itself (milestone 3)</div>
+</div>
+
+<div class="sec">How the test works</div>
+<div class="tl">
+ <div style="flex:5;background:color-mix(in srgb,var(--accent) 22%,transparent)">Sales history: Kumo sees this</div>
+ <div style="flex:0 0 2px;background:var(--foreground);padding:0"></div>
+ <div style="flex:2;background:color-mix(in srgb,#34d399 22%,transparent)">14 days hidden from Kumo</div>
+</div>
+<div style="display:flex;font-size:11.5px;color:var(--muted-foreground);margin-top:4px"><span style="flex:5;text-align:right;padding-right:6px">17 Nov ↑ "pretend it's today"</span><span style="flex:2;padding-left:6px">17–30 Nov: what really sold</span></div>
+<div style="font-size:12.5px;color:var(--muted-foreground);margin-top:6px">Kumo predicted the hidden 14 days for the shop's 320 best sellers. Then we compared with what really happened. The pass rule was written down before the run.</div>
+
+<div class="sec">Result: 3 of 3 checks passed</div>
+<div class="checks">
+ <div class="ck"><div class="ok">✓ PASS</div><div class="big">320 / 320</div><p>Kumo answered for every product (needed 95%+)</p></div>
+ <div class="ck"><div class="ok">✓ PASS</div><div class="big">85%</div><p>of real sales landed inside Kumo's low–high range (good is 60–95%; ideal about 80%)</p></div>
+ <div class="ck"><div class="ok">✓ PASS</div><div class="big">41% closer</div><p>than the simple guess "next 14 days = last 14 days" (typical miss 90 vs 154 units)</p></div>
+</div>
+
+<div class="sec">The 30 best sellers — Kumo's range vs what really sold</div>
+<div class="leg"><span><i style="width:22px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--accent) 45%,transparent)"></i>Kumo: low – high</span><span><i style="width:2px;height:12px;background:var(--accent)"></i>Kumo: most likely</span><span><i style="width:9px;height:9px;border-radius:50%;background:#34d399"></i>really sold (inside)</span><span><i style="width:9px;height:9px;border-radius:50%;background:#f87171"></i>really sold (outside)</span></div>
+<div id="chart"></div>
+<div id="tip"></div>
+
+<div class="sec">Good to know</div>
+<ul>
+ <li>Sent to NVIDIA: only daily sales per product (units, orders, revenue) and product age. No customers, names, emails or addresses — a test checks this on every run.</li>
+ <li>2 calls, 1.7 seconds each.</li>
+ <li>NVIDIA had changed its rules since November; two small fixes to our request were needed (with tests, so we notice if it happens again).</li>
+ <li>When Kumo misses, it's mostly on sudden spikes (e.g. Rabbit Night Light sold 7,982 vs ≤6,717 expected). That's why the app always shows the range, not one number.</li>
+</ul>
+</div>
+<script>
+const D = [{"product": "Paper Chain Kit 50's Christmas", "low": 1113.9, "likely": 2381.2, "high": 4294.1, "actual": 3156.0, "naive": 3906.0, "inside": true}, {"product": "Rabbit Night Light", "low": 464.3, "likely": 4209.1, "high": 6717.2, "actual": 7982.0, "naive": 6391.0, "inside": false}, {"product": "Hot Water Bottle Keep Calm", "low": 484.3, "likely": 1050.2, "high": 1833.9, "actual": 935.0, "naive": 1015.0, "inside": true}, {"product": "Jumbo Bag Red Retrospot", "low": 1042.2, "likely": 2083.7, "high": 3380.2, "actual": 1529.0, "naive": 2375.0, "inside": true}, {"product": "Paper Chain Kit Vintage Christmas", "low": 781.8, "likely": 1589.5, "high": 2636.3, "actual": 1272.0, "naive": 2243.0, "inside": true}, {"product": "White Hanging Heart T-light Holder", "low": 698.5, "likely": 1403.5, "high": 2317.5, "actual": 1412.0, "naive": 2289.0, "inside": true}, {"product": "Jumbo Bag 50's Christmas", "low": 789.1, "likely": 1446.0, "high": 2264.3, "actual": 1664.0, "naive": 1771.0, "inside": true}, {"product": "Wooden Star Christmas Scandinavian", "low": 807.7, "likely": 1871.1, "high": 3911.6, "actual": 1770.0, "naive": 2765.0, "inside": true}, {"product": "Regency Cakestand 3 Tier", "low": 218.6, "likely": 509.5, "high": 1135.2, "actual": 642.0, "naive": 495.0, "inside": true}, {"product": "Small Popcorn Holder", "low": 1103.3, "likely": 2370.6, "high": 4868.0, "actual": 7778.0, "naive": 6167.0, "inside": false}, {"product": "Wooden Heart Christmas Scandinavian", "low": 888.1, "likely": 1940.2, "high": 4060.3, "actual": 1430.0, "naive": 2500.0, "inside": true}, {"product": "Jumbo Bag Vintage Doily", "low": 581.6, "likely": 1201.6, "high": 2041.2, "actual": 909.0, "naive": 1668.0, "inside": true}, {"product": "Baking Set 9 Piece Retrospot", "low": 173.4, "likely": 433.8, "high": 825.7, "actual": 394.0, "naive": 558.0, "inside": true}, {"product": "Assorted Colour Bird Ornament", "low": 949.2, "likely": 1823.3, "high": 2976.4, "actual": 1633.0, "naive": 2411.0, "inside": true}, {"product": "Gardeners Kneeling Pad Keep Calm", "low": 408.6, "likely": 777.2, "high": 1334.5, "actual": 1241.0, "naive": 1297.0, "inside": true}, {"product": "Hand Warmer Owl Design", "low": 343.5, "likely": 827.0, "high": 1552.3, "actual": 1238.0, "naive": 946.0, "inside": true}, {"product": "Hot Water Bottle Tea And Sympathy", "low": 290.3, "likely": 631.9, "high": 1172.4, "actual": 981.0, "naive": 876.0, "inside": true}, {"product": "Chocolate Hot Water Bottle", "low": 285.0, "likely": 635.6, "high": 1175.0, "actual": 813.0, "naive": 776.0, "inside": true}, {"product": "Doormat Keep Calm And Come In", "low": 213.3, "likely": 492.2, "high": 983.8, "actual": 276.0, "naive": 344.0, "inside": true}, {"product": "Set Of 20 Vintage Christmas Napkins", "low": 327.5, "likely": 705.8, "high": 1323.8, "actual": 872.0, "naive": 1298.0, "inside": true}, {"product": "Vintage Doily Travel Sewing Kit", "low": 364.7, "likely": 720.4, "high": 1241.5, "actual": 718.0, "naive": 951.0, "inside": true}, {"product": "Christmas Craft Little Friends", "low": 282.4, "likely": 595.2, "high": 1063.5, "actual": 442.0, "naive": 724.0, "inside": true}, {"product": "Set Of 3 Cake Tins Pantry Design", "low": 109.7, "likely": 282.4, "high": 535.4, "actual": 293.0, "naive": 211.0, "inside": true}, {"product": "Retrospot Tea Set Ceramic 11 Pc", "low": 170.8, "likely": 388.6, "high": 727.4, "actual": 336.0, "naive": 429.0, "inside": true}, {"product": "60 Cake Cases Vintage Christmas", "low": 864.2, "likely": 1637.3, "high": 2795.7, "actual": 1622.0, "naive": 2012.0, "inside": true}, {"product": "Love Hot Water Bottle", "low": 160.1, "likely": 384.6, "high": 695.8, "actual": 227.0, "naive": 427.0, "inside": true}, {"product": "Scottie Dog Hot Water Bottle", "low": 170.8, "likely": 354.1, "high": 643.0, "actual": 570.0, "naive": 446.0, "inside": true}, {"product": "Lunch Bag Vintage Doily", "low": 176.1, "likely": 457.7, "high": 839.0, "actual": 693.0, "naive": 536.0, "inside": true}, {"product": "Alarm Clock Bakelike Green", "low": 247.8, "likely": 514.8, "high": 925.3, "actual": 559.0, "naive": 404.0, "inside": true}, {"product": "Hand Warmer Scotty Dog Design", "low": 192.0, "likely": 531.4, "high": 1028.9, "actual": 940.0, "naive": 697.0, "inside": true}];
+const el = document.getElementById('chart'), tip = document.getElementById('tip');
+function draw(){
+  const W = el.clientWidth || 700, lab = Math.min(230, W*0.38), row = 20, H = D.length*row + 24;
+  const max = Math.max(...D.map(d=>Math.max(d.high,d.actual)))*1.03;
+  const x = v => lab + (W-lab-10)*v/max;
+  let s = `<svg width="${W}" height="${H}" style="display:block">`;
+  [0,2000,4000,6000,8000].filter(t=>t<max).forEach(t=>{s+=`<line x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H-18}" stroke="var(--border)"/><text x="${x(t)}" y="${H-4}" font-size="10.5" fill="var(--muted-foreground)" text-anchor="middle">${t.toLocaleString()}</text>`});
+  D.forEach((d,i)=>{const y=i*row+row/2; const name=d.product.length>32?d.product.slice(0,31)+'…':d.product;
+    s+=`<g data-i="${i}" style="cursor:default"><rect x="0" y="${y-row/2}" width="${W}" height="${row}" fill="transparent"/>
+    <text x="${lab-8}" y="${y+4}" font-size="11.5" text-anchor="end" fill="var(--foreground)">${name.replace(/</g,'&lt;')}</text>
+    <rect x="${x(d.low)}" y="${y-4}" width="${Math.max(2,x(d.high)-x(d.low))}" height="8" rx="4" fill="color-mix(in srgb,var(--accent) 45%,transparent)"/>
+    <rect x="${x(d.likely)-1}" y="${y-6}" width="2" height="12" fill="var(--accent)"/>
+    <circle cx="${x(d.actual)}" cy="${y}" r="4.5" fill="${d.inside?'#34d399':'#f87171'}" stroke="var(--card)" stroke-width="1"/></g>`});
+  el.innerHTML = s + `</svg><div style="font-size:11px;color:var(--muted-foreground);margin-top:2px">units sold in 14 days · hover a row for the numbers</div>`;
+  el.querySelectorAll('g[data-i]').forEach(g=>{
+    g.onmousemove=e=>{const d=D[+g.dataset.i];tip.style.display='block';tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY+12)+'px';
+      tip.innerHTML=`<b>${d.product}</b><br>Kumo: ${Math.round(d.low).toLocaleString()} – ${Math.round(d.high).toLocaleString()} (likely ${Math.round(d.likely).toLocaleString()})<br>Really sold: <b>${d.actual.toLocaleString()}</b> ${d.inside?'✓ inside':'✗ outside'}<br><span style="color:var(--muted-foreground)">Simple guess: ${d.naive.toLocaleString()}</span>`};
+    g.onmouseleave=()=>tip.style.display='none'});
+}
+draw(); new ResizeObserver(draw).observe(el);
+</script>

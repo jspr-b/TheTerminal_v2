@@ -2,7 +2,7 @@
 fest_type: task
 fest_id: 05_attention_bar_quiet.md
 fest_name: attention_bar_quiet
-fest_parent: 02_realistic_demo_shop
+fest_parent: 03_realistic_demo_shop
 fest_order: 5
 fest_status: completed
 fest_autonomy: medium

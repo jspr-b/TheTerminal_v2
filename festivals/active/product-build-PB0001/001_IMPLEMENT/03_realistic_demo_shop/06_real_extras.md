@@ -2,7 +2,7 @@
 fest_type: task
 fest_id: 06_real_extras.md
 fest_name: real_extras
-fest_parent: 02_realistic_demo_shop
+fest_parent: 03_realistic_demo_shop
 fest_order: 6
 fest_status: pending
 fest_autonomy: medium

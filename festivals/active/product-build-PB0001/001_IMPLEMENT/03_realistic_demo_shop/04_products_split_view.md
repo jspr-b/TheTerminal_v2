@@ -2,7 +2,7 @@
 fest_type: task
 fest_id: 04_products_split_view.md
 fest_name: products_split_view
-fest_parent: 02_realistic_demo_shop
+fest_parent: 03_realistic_demo_shop
 fest_order: 4
 fest_status: completed
 fest_autonomy: medium

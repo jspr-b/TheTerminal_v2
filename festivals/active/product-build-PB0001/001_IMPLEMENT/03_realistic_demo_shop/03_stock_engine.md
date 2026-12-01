@@ -2,7 +2,7 @@
 fest_type: task
 fest_id: 03_stock_engine.md
 fest_name: stock_engine
-fest_parent: 02_realistic_demo_shop
+fest_parent: 03_realistic_demo_shop
 fest_order: 3
 fest_status: completed
 fest_autonomy: medium

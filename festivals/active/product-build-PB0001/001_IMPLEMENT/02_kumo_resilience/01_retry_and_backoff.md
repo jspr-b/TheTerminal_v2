@@ -2,7 +2,7 @@
 fest_type: task
 fest_id: 01_retry_and_backoff.md
 fest_name: retry_and_backoff
-fest_parent: 03_kumo_resilience
+fest_parent: 02_kumo_resilience
 fest_order: 1
 fest_status: completed
 fest_autonomy: medium

@@ -1,9 +1,9 @@
 ---
 fest_type: sequence
-fest_id: 02_realistic_demo_shop
+fest_id: 03_realistic_demo_shop
 fest_name: realistic_demo_shop
 fest_parent: 001_IMPLEMENT
-fest_order: 2
+fest_order: 3
 fest_status: pending
 fest_created: 2026-12-01T19:59:45.895382+01:00
 fest_tracking: true

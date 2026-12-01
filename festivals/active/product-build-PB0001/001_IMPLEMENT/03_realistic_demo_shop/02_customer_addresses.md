@@ -2,7 +2,7 @@
 fest_type: task
 fest_id: 02_customer_addresses.md
 fest_name: customer_addresses
-fest_parent: 02_realistic_demo_shop
+fest_parent: 03_realistic_demo_shop
 fest_order: 2
 fest_status: completed
 fest_autonomy: medium

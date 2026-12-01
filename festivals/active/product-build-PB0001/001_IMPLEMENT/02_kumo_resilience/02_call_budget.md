@@ -2,7 +2,7 @@
 fest_type: task
 fest_id: 02_call_budget.md
 fest_name: call_budget
-fest_parent: 03_kumo_resilience
+fest_parent: 02_kumo_resilience
 fest_order: 2
 fest_status: completed
 fest_autonomy: medium

@@ -2,7 +2,7 @@
 fest_type: task
 fest_id: 07_order_details.md
 fest_name: order_details
-fest_parent: 02_realistic_demo_shop
+fest_parent: 03_realistic_demo_shop
 fest_order: 7
 fest_status: pending
 fest_autonomy: medium

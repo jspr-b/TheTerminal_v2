@@ -73,13 +73,15 @@ SCHEMA = {
         "sales_daily": {
             "columns": {
                 "instance_id": _column("int64", "ID", False),
+                # NVIDIA's API (Dec 2026) refuses a date inside the key: each daily row gets its own id
+                "sale_id": _column("string", "ID", False),
                 "product_id": _column("string", "ID", False),
                 "sale_date": _column("timestamp[us]", "timestamp", False),
                 "units": _column("float64", "numerical"),
                 "orders": _column("float64", "numerical"),
                 "revenue": _column("float64", "numerical"),
             },
-            "primary_key": ["instance_id", "product_id", "sale_date"],
+            "primary_key": ["instance_id", "sale_id"],
         },
     },
     "relationships": [
@@ -88,9 +90,11 @@ SCHEMA = {
             "target_table": "products",
             "target_columns": ["instance_id", "product_id"],
         },
+        # NVIDIA's API allows exactly one link out of the instance table: daily sales hang off the product row
         {
+            "source_table": "sales_daily",
             "source_columns": ["instance_id", "product_id"],
-            "target_table": "sales_daily",
+            "target_table": "products",
             "target_columns": ["instance_id", "product_id"],
         },
     ],
@@ -109,7 +113,7 @@ _PRODUCT_COLUMNS = [
     "days_since_first_sale",
     "units_same_14d_last_year",
 ]
-_SALES_COLUMNS = ["instance_id", "product_id", "sale_date", "units", "orders", "revenue"]
+_SALES_COLUMNS = ["instance_id", "sale_id", "product_id", "sale_date", "units", "orders", "revenue"]
 
 
 def _daily_sales(
@@ -182,7 +186,7 @@ def _sales_rows(
 ) -> list[list[Any]]:
     start = anchor - timedelta(days=HISTORY_DAYS)
     return [
-        [instance_id, product_id, _timestamp(row["date"]), row["units"], row["orders"], row["revenue"]]
+        [instance_id, f"{product_id}|{row['date'].isoformat()}", product_id, _timestamp(row["date"]), row["units"], row["orders"], row["revenue"]]
         for row in rows
         if start <= row["date"] < anchor
     ]

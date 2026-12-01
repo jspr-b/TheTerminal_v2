@@ -7,7 +7,7 @@ fest_id: 11_review.md
 fest_managed: true
 fest_name: Code Review
 fest_order: 11
-fest_parent: 02_realistic_demo_shop
+fest_parent: 03_realistic_demo_shop
 fest_status: pending
 fest_tracking: true
 fest_type: gate

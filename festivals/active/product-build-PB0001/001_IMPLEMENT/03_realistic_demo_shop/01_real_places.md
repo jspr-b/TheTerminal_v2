@@ -2,7 +2,7 @@
 fest_type: task
 fest_id: 01_real_places.md
 fest_name: real_places
-fest_parent: 02_realistic_demo_shop
+fest_parent: 03_realistic_demo_shop
 fest_order: 1
 fest_status: completed
 fest_autonomy: medium

@@ -24,14 +24,15 @@ def test_request_uses_only_pre_anchor_sales_and_excludes_personal_fields():
     assert "99.0" not in serialized
 
     prediction_table = payload["predict"]["related_tables"]["sales_daily"]
-    assert all(row[2] < "2025-01-01T00:00:00Z" for row in prediction_table["rows"])
+    day = prediction_table["columns"].index("sale_date")
+    assert all(row[day] < "2025-01-01T00:00:00Z" for row in prediction_table["rows"])
     assert set(ids.values()) == {"p1"}
 
     context_instances = payload["context"]["instance_table"]["rows"]
     context_anchors = {row[0]: row[1] for row in context_instances}
     assert all(row[1] < "2025-01-01T00:00:00Z" for row in context_instances)
     assert all(
-        row[2] < context_anchors[row[0]]
+        row[day] < context_anchors[row[0]]
         for row in payload["context"]["related_tables"]["sales_daily"]["rows"]
     )
 
@@ -142,3 +143,32 @@ def test_kumo_caps_a_long_retry_after():
     sleeps = []
     asyncio.run(_client(handler, sleeps).predict({}))
     assert sleeps == [60.0]
+
+
+def test_request_links_the_instance_table_to_exactly_one_table():
+    """NVIDIA's API (v1.1, Nov 2026) rejects more than one link out of the instance table (422 invalid-schema,
+    found on the first hosted run). Daily sales hang off the product row instead."""
+    from app.kumo import SCHEMA
+    rels = SCHEMA["relationships"]
+    from_instance = [r for r in rels if "source_table" not in r]
+    assert len(from_instance) == 1 and from_instance[0]["target_table"] == "products"
+    sales = [r for r in rels if r.get("source_table") == "sales_daily"]
+    assert len(sales) == 1 and sales[0]["target_table"] == "products"
+
+
+def test_daily_sales_rows_have_a_simple_row_key_not_a_date():
+    """NVIDIA's API (Dec 2026) refuses a date inside a related table's key ("table cannot be represented by SDM",
+    found on the first hosted run). Each daily row gets its own id; the date stays as an ordinary column."""
+    from datetime import datetime, timezone
+    from app.kumo import SCHEMA, build_forecast_request
+    sd = SCHEMA["related_tables"]["sales_daily"]
+    assert sd["primary_key"] == ["instance_id", "sale_id"]
+    assert "sale_date" in sd["columns"]
+    t0 = datetime(2026, 9, 1, tzinfo=timezone.utc)
+    sales = [{"product_id": "p1", "order_id": f"o{d}", "ordered_at": t0.replace(day=d), "quantity": 2, "price": 1.0} for d in range(1, 29)]
+    _, payload = build_forecast_request(sales, ["p1"], datetime(2026, 9, 29, tzinfo=timezone.utc), {})
+    for split in ("context", "predict"):
+        table = payload[split]["related_tables"]["sales_daily"]
+        assert table["columns"][:2] == ["instance_id", "sale_id"]
+        keys = [(r[0], r[1]) for r in table["rows"]]
+        assert len(keys) == len(set(keys)) and keys

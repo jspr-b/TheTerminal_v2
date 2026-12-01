@@ -1,13 +1,13 @@
 ---
 fest_autonomy: medium
-fest_created: 2026-12-01T19:59:48.441564+01:00
+fest_created: 2026-12-01T14:49:13.92264+01:00
 fest_gate_id: testing
 fest_gate_type: testing
-fest_id: 10_testing.md
+fest_id: 04_testing.md
 fest_managed: true
 fest_name: Testing and Verification
-fest_order: 10
-fest_parent: 02_realistic_demo_shop
+fest_order: 4
+fest_parent: 02_kumo_resilience
 fest_status: pending
 fest_tracking: true
 fest_type: gate

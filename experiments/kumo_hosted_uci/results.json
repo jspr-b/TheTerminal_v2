@@ -1,0 +1,2905 @@
+{
+ "run_at": "2026-12-01T20:16:42+00:00",
+ "cut_off": "2026-11-17",
+ "window_end": "2026-11-30",
+ "asked": 320,
+ "answered": 320,
+ "answered_share": 1.0,
+ "range_holds_share": 0.85,
+ "median_error_kumo": 90.45,
+ "median_error_simple_guess": 154.0,
+ "calls": 2,
+ "seconds_per_call": [
+  1.7,
+  1.7
+ ],
+ "request_bytes": 11859053,
+ "checks": {
+  "answered": true,
+  "range_holds": true,
+  "beats_simple_guess": true
+ },
+ "passed": true,
+ "products": [
+  {
+   "product": "Paper Chain Kit 50's Christmas",
+   "low": 1113.9,
+   "likely": 2381.2,
+   "high": 4294.1,
+   "actual": 3156.0,
+   "naive": 3906.0,
+   "inside": true
+  },
+  {
+   "product": "Rabbit Night Light",
+   "low": 464.3,
+   "likely": 4209.1,
+   "high": 6717.2,
+   "actual": 7982.0,
+   "naive": 6391.0,
+   "inside": false
+  },
+  {
+   "product": "Hot Water Bottle Keep Calm",
+   "low": 484.3,
+   "likely": 1050.2,
+   "high": 1833.9,
+   "actual": 935.0,
+   "naive": 1015.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Bag Red Retrospot",
+   "low": 1042.2,
+   "likely": 2083.7,
+   "high": 3380.2,
+   "actual": 1529.0,
+   "naive": 2375.0,
+   "inside": true
+  },
+  {
+   "product": "Paper Chain Kit Vintage Christmas",
+   "low": 781.8,
+   "likely": 1589.5,
+   "high": 2636.3,
+   "actual": 1272.0,
+   "naive": 2243.0,
+   "inside": true
+  },
+  {
+   "product": "White Hanging Heart T-light Holder",
+   "low": 698.5,
+   "likely": 1403.5,
+   "high": 2317.5,
+   "actual": 1412.0,
+   "naive": 2289.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Bag 50's Christmas",
+   "low": 789.1,
+   "likely": 1446.0,
+   "high": 2264.3,
+   "actual": 1664.0,
+   "naive": 1771.0,
+   "inside": true
+  },
+  {
+   "product": "Wooden Star Christmas Scandinavian",
+   "low": 807.7,
+   "likely": 1871.1,
+   "high": 3911.6,
+   "actual": 1770.0,
+   "naive": 2765.0,
+   "inside": true
+  },
+  {
+   "product": "Regency Cakestand 3 Tier",
+   "low": 218.6,
+   "likely": 509.5,
+   "high": 1135.2,
+   "actual": 642.0,
+   "naive": 495.0,
+   "inside": true
+  },
+  {
+   "product": "Small Popcorn Holder",
+   "low": 1103.3,
+   "likely": 2370.6,
+   "high": 4868.0,
+   "actual": 7778.0,
+   "naive": 6167.0,
+   "inside": false
+  },
+  {
+   "product": "Wooden Heart Christmas Scandinavian",
+   "low": 888.1,
+   "likely": 1940.2,
+   "high": 4060.3,
+   "actual": 1430.0,
+   "naive": 2500.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Bag Vintage Doily",
+   "low": 581.6,
+   "likely": 1201.6,
+   "high": 2041.2,
+   "actual": 909.0,
+   "naive": 1668.0,
+   "inside": true
+  },
+  {
+   "product": "Baking Set 9 Piece Retrospot",
+   "low": 173.4,
+   "likely": 433.8,
+   "high": 825.7,
+   "actual": 394.0,
+   "naive": 558.0,
+   "inside": true
+  },
+  {
+   "product": "Assorted Colour Bird Ornament",
+   "low": 949.2,
+   "likely": 1823.3,
+   "high": 2976.4,
+   "actual": 1633.0,
+   "naive": 2411.0,
+   "inside": true
+  },
+  {
+   "product": "Gardeners Kneeling Pad Keep Calm",
+   "low": 408.6,
+   "likely": 777.2,
+   "high": 1334.5,
+   "actual": 1241.0,
+   "naive": 1297.0,
+   "inside": true
+  },
+  {
+   "product": "Hand Warmer Owl Design",
+   "low": 343.5,
+   "likely": 827.0,
+   "high": 1552.3,
+   "actual": 1238.0,
+   "naive": 946.0,
+   "inside": true
+  },
+  {
+   "product": "Hot Water Bottle Tea And Sympathy",
+   "low": 290.3,
+   "likely": 631.9,
+   "high": 1172.4,
+   "actual": 981.0,
+   "naive": 876.0,
+   "inside": true
+  },
+  {
+   "product": "Chocolate Hot Water Bottle",
+   "low": 285.0,
+   "likely": 635.6,
+   "high": 1175.0,
+   "actual": 813.0,
+   "naive": 776.0,
+   "inside": true
+  },
+  {
+   "product": "Doormat Keep Calm And Come In",
+   "low": 213.3,
+   "likely": 492.2,
+   "high": 983.8,
+   "actual": 276.0,
+   "naive": 344.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 20 Vintage Christmas Napkins",
+   "low": 327.5,
+   "likely": 705.8,
+   "high": 1323.8,
+   "actual": 872.0,
+   "naive": 1298.0,
+   "inside": true
+  },
+  {
+   "product": "Vintage Doily Travel Sewing Kit",
+   "low": 364.7,
+   "likely": 720.4,
+   "high": 1241.5,
+   "actual": 718.0,
+   "naive": 951.0,
+   "inside": true
+  },
+  {
+   "product": "Christmas Craft Little Friends",
+   "low": 282.4,
+   "likely": 595.2,
+   "high": 1063.5,
+   "actual": 442.0,
+   "naive": 724.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 3 Cake Tins Pantry Design",
+   "low": 109.7,
+   "likely": 282.4,
+   "high": 535.4,
+   "actual": 293.0,
+   "naive": 211.0,
+   "inside": true
+  },
+  {
+   "product": "Retrospot Tea Set Ceramic 11 Pc",
+   "low": 170.8,
+   "likely": 388.6,
+   "high": 727.4,
+   "actual": 336.0,
+   "naive": 429.0,
+   "inside": true
+  },
+  {
+   "product": "60 Cake Cases Vintage Christmas",
+   "low": 864.2,
+   "likely": 1637.3,
+   "high": 2795.7,
+   "actual": 1622.0,
+   "naive": 2012.0,
+   "inside": true
+  },
+  {
+   "product": "Love Hot Water Bottle",
+   "low": 160.1,
+   "likely": 384.6,
+   "high": 695.8,
+   "actual": 227.0,
+   "naive": 427.0,
+   "inside": true
+  },
+  {
+   "product": "Scottie Dog Hot Water Bottle",
+   "low": 170.8,
+   "likely": 354.1,
+   "high": 643.0,
+   "actual": 570.0,
+   "naive": 446.0,
+   "inside": true
+  },
+  {
+   "product": "Lunch Bag Vintage Doily",
+   "low": 176.1,
+   "likely": 457.7,
+   "high": 839.0,
+   "actual": 693.0,
+   "naive": 536.0,
+   "inside": true
+  },
+  {
+   "product": "Alarm Clock Bakelike Green",
+   "low": 247.8,
+   "likely": 514.8,
+   "high": 925.3,
+   "actual": 559.0,
+   "naive": 404.0,
+   "inside": true
+  },
+  {
+   "product": "Hand Warmer Scotty Dog Design",
+   "low": 192.0,
+   "likely": 531.4,
+   "high": 1028.9,
+   "actual": 940.0,
+   "naive": 697.0,
+   "inside": true
+  },
+  {
+   "product": "Gardeners Kneeling Pad Cup Of Tea",
+   "low": 285.0,
+   "likely": 544.7,
+   "high": 986.4,
+   "actual": 640.0,
+   "naive": 832.0,
+   "inside": true
+  },
+  {
+   "product": "Wooden Tree Christmas Scandinavian",
+   "low": 465.7,
+   "likely": 1047.5,
+   "high": 2062.4,
+   "actual": 17.0,
+   "naive": 1366.0,
+   "inside": false
+  },
+  {
+   "product": "Zinc Folkart Sleigh Bells",
+   "low": 363.4,
+   "likely": 670.7,
+   "high": 1129.9,
+   "actual": 531.0,
+   "naive": 929.0,
+   "inside": true
+  },
+  {
+   "product": "Vintage Snap Cards",
+   "low": 504.9,
+   "likely": 874.8,
+   "high": 1446.0,
+   "actual": 929.0,
+   "naive": 1362.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Bag Paisley Park",
+   "low": 332.8,
+   "likely": 898.7,
+   "high": 1855.2,
+   "actual": 943.0,
+   "naive": 1541.0,
+   "inside": true
+  },
+  {
+   "product": "Lunch Bag Red Retrospot",
+   "low": 386.0,
+   "likely": 699.1,
+   "high": 1172.4,
+   "actual": 613.0,
+   "naive": 931.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Bag Vintage Christmas",
+   "low": 320.9,
+   "likely": 630.1,
+   "high": 1060.8,
+   "actual": 1243.0,
+   "naive": 808.0,
+   "inside": false
+  },
+  {
+   "product": "Set Of 6 Ribbons Vintage Christmas",
+   "low": 221.2,
+   "likely": 453.7,
+   "high": 799.8,
+   "actual": 247.0,
+   "naive": 569.0,
+   "inside": true
+  },
+  {
+   "product": "Antique Silver Tea Glass Etched",
+   "low": 624.3,
+   "likely": 1071.4,
+   "high": 1775.5,
+   "actual": 983.0,
+   "naive": 1579.0,
+   "inside": true
+  },
+  {
+   "product": "Lunch Bag Spaceboy Design",
+   "low": 266.4,
+   "likely": 532.1,
+   "high": 953.2,
+   "actual": 236.0,
+   "naive": 860.0,
+   "inside": false
+  },
+  {
+   "product": "Hand Warmer Bird Design",
+   "low": 242.5,
+   "likely": 503.5,
+   "high": 912.0,
+   "actual": 899.0,
+   "naive": 647.0,
+   "inside": true
+  },
+  {
+   "product": "Lunch Bag Paisley Park",
+   "low": 165.5,
+   "likely": 538.7,
+   "high": 1124.6,
+   "actual": 619.0,
+   "naive": 928.0,
+   "inside": true
+  },
+  {
+   "product": "Alarm Clock Bakelike Red",
+   "low": 231.9,
+   "likely": 484.3,
+   "high": 896.1,
+   "actual": 1213.0,
+   "naive": 359.0,
+   "inside": false
+  },
+  {
+   "product": "Set Of 3 Regency Cake Tins",
+   "low": 215.9,
+   "likely": 420.5,
+   "high": 746.6,
+   "actual": 363.0,
+   "naive": 354.0,
+   "inside": true
+  },
+  {
+   "product": "Lunch Bag Black Skull.",
+   "low": 255.8,
+   "likely": 453.7,
+   "high": 755.3,
+   "actual": 478.0,
+   "naive": 759.0,
+   "inside": true
+  },
+  {
+   "product": "Hand Warmer Red Love Heart",
+   "low": 302.3,
+   "likely": 583.2,
+   "high": 1015.6,
+   "actual": 539.0,
+   "naive": 655.0,
+   "inside": true
+  },
+  {
+   "product": "Heart Of Wicker Small",
+   "low": 250.5,
+   "likely": 548.0,
+   "high": 1020.9,
+   "actual": 916.0,
+   "naive": 597.0,
+   "inside": true
+  },
+  {
+   "product": "Small White Heart Of Wicker",
+   "low": 266.4,
+   "likely": 494.9,
+   "high": 868.2,
+   "actual": 350.0,
+   "naive": 622.0,
+   "inside": true
+  },
+  {
+   "product": "Hot Water Bottle I Am So Poorly",
+   "low": 208.0,
+   "likely": 386.0,
+   "high": 682.2,
+   "actual": 439.0,
+   "naive": 501.0,
+   "inside": true
+  },
+  {
+   "product": "Rex Cash+carry Jumbo Shopper",
+   "low": 53.9,
+   "likely": 136.2,
+   "high": 263.8,
+   "actual": 157.0,
+   "naive": 163.0,
+   "inside": true
+  },
+  {
+   "product": "Christmas Craft Tree Top Angel",
+   "low": 242.5,
+   "likely": 451.1,
+   "high": 787.8,
+   "actual": 250.0,
+   "naive": 479.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 3 Wooden Heart Decorations",
+   "low": 255.8,
+   "likely": 465.7,
+   "high": 787.2,
+   "actual": 321.0,
+   "naive": 618.0,
+   "inside": true
+  },
+  {
+   "product": "Box Of 6 Mini 50's Crackers",
+   "low": 261.1,
+   "likely": 481.0,
+   "high": 805.1,
+   "actual": 353.0,
+   "naive": 456.0,
+   "inside": true
+  },
+  {
+   "product": "Playing Cards Keep Calm & Carry On",
+   "low": 287.7,
+   "likely": 479.6,
+   "high": 777.9,
+   "actual": 376.0,
+   "naive": 655.0,
+   "inside": true
+  },
+  {
+   "product": "Pack Of 72 Retrospot Cake Cases",
+   "low": 495.6,
+   "likely": 945.2,
+   "high": 1679.8,
+   "actual": 827.0,
+   "naive": 1004.0,
+   "inside": true
+  },
+  {
+   "product": "Large White Heart Of Wicker",
+   "low": 192.0,
+   "likely": 352.8,
+   "high": 608.8,
+   "actual": 159.0,
+   "naive": 354.0,
+   "inside": false
+  },
+  {
+   "product": "Hand Warmer Union Jack",
+   "low": 287.7,
+   "likely": 532.1,
+   "high": 902.7,
+   "actual": 625.0,
+   "naive": 610.0,
+   "inside": true
+  },
+  {
+   "product": "Vintage Christmas Stocking",
+   "low": 215.9,
+   "likely": 390.0,
+   "high": 649.7,
+   "actual": 291.0,
+   "naive": 394.0,
+   "inside": true
+  },
+  {
+   "product": "Natural Slate Heart Chalkboard",
+   "low": 242.5,
+   "likely": 415.2,
+   "high": 696.2,
+   "actual": 1030.0,
+   "naive": 369.0,
+   "inside": false
+  },
+  {
+   "product": "Roll Wrap 50's Christmas",
+   "low": 239.8,
+   "likely": 441.8,
+   "high": 737.3,
+   "actual": 469.0,
+   "naive": 579.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Bag Vintage Leaf",
+   "low": 298.3,
+   "likely": 504.9,
+   "high": 813.7,
+   "actual": 779.0,
+   "naive": 741.0,
+   "inside": true
+  },
+  {
+   "product": "Wall Art Stop For Tea",
+   "low": 117.6,
+   "likely": 258.4,
+   "high": 510.8,
+   "actual": 141.0,
+   "naive": 224.0,
+   "inside": true
+  },
+  {
+   "product": "Vintage Christmas Bunting",
+   "low": 237.2,
+   "likely": 481.6,
+   "high": 900.1,
+   "actual": 472.0,
+   "naive": 626.0,
+   "inside": true
+  },
+  {
+   "product": "Christmas Craft White Fairy",
+   "low": 277.0,
+   "likely": 477.6,
+   "high": 791.8,
+   "actual": 195.0,
+   "naive": 522.0,
+   "inside": false
+  },
+  {
+   "product": "Box Of 6 Mini Vintage Crackers",
+   "low": 234.5,
+   "likely": 445.7,
+   "high": 736.0,
+   "actual": 396.0,
+   "naive": 502.0,
+   "inside": true
+  },
+  {
+   "product": "Recipe Box Pantry Yellow Design",
+   "low": 149.5,
+   "likely": 299.6,
+   "high": 554.0,
+   "actual": 625.0,
+   "naive": 327.0,
+   "inside": false
+  },
+  {
+   "product": "Red Retrospot Charlotte Bag",
+   "low": 522.8,
+   "likely": 856.2,
+   "high": 1382.3,
+   "actual": 1206.0,
+   "naive": 1185.0,
+   "inside": true
+  },
+  {
+   "product": "Traditional Knitting Nancy",
+   "low": 295.6,
+   "likely": 485.6,
+   "high": 773.2,
+   "actual": 440.0,
+   "naive": 812.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Bag Alphabet",
+   "low": 269.1,
+   "likely": 546.0,
+   "high": 946.6,
+   "actual": 933.0,
+   "naive": 655.0,
+   "inside": true
+  },
+  {
+   "product": "Wooden Frame Antique White",
+   "low": 282.4,
+   "likely": 487.6,
+   "high": 820.4,
+   "actual": 412.0,
+   "naive": 569.0,
+   "inside": true
+  },
+  {
+   "product": "Roll Wrap Vintage Christmas",
+   "low": 234.5,
+   "likely": 427.2,
+   "high": 713.4,
+   "actual": 400.0,
+   "naive": 383.0,
+   "inside": true
+  },
+  {
+   "product": "Wooden Box Of Dominoes",
+   "low": 279.7,
+   "likely": 506.2,
+   "high": 873.5,
+   "actual": 433.0,
+   "naive": 804.0,
+   "inside": true
+  },
+  {
+   "product": "Lunch Bag Suki Design",
+   "low": 223.9,
+   "likely": 386.0,
+   "high": 626.2,
+   "actual": 285.0,
+   "naive": 435.0,
+   "inside": true
+  },
+  {
+   "product": "Spotty Bunting",
+   "low": 205.3,
+   "likely": 379.3,
+   "high": 668.3,
+   "actual": 210.0,
+   "naive": 595.0,
+   "inside": true
+  },
+  {
+   "product": "Blue Harmonica In Box",
+   "low": 282.4,
+   "likely": 515.5,
+   "high": 893.4,
+   "actual": 741.0,
+   "naive": 1073.0,
+   "inside": true
+  },
+  {
+   "product": "6 Gift Tags Vintage Christmas",
+   "low": 215.9,
+   "likely": 411.2,
+   "high": 730.0,
+   "actual": 372.0,
+   "naive": 335.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 12 Fairy Cake Baking Cases",
+   "low": 323.5,
+   "likely": 527.4,
+   "high": 841.6,
+   "actual": 735.0,
+   "naive": 1029.0,
+   "inside": true
+  },
+  {
+   "product": "Retrospot Heart Hot Water Bottle",
+   "low": 133.6,
+   "likely": 263.8,
+   "high": 471.7,
+   "actual": 225.0,
+   "naive": 403.0,
+   "inside": true
+  },
+  {
+   "product": "6 Ribbons Rustic Charm",
+   "low": 274.4,
+   "likely": 488.9,
+   "high": 816.4,
+   "actual": 349.0,
+   "naive": 473.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 4 Pantry Jelly Moulds",
+   "low": 372.7,
+   "likely": 587.6,
+   "high": 912.0,
+   "actual": 852.0,
+   "naive": 848.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Bag Pink Polkadot",
+   "low": 366.0,
+   "likely": 734.7,
+   "high": 1318.5,
+   "actual": 560.0,
+   "naive": 777.0,
+   "inside": true
+  },
+  {
+   "product": "Pantry Magnetic Shopping List",
+   "low": 160.1,
+   "likely": 295.6,
+   "high": 513.5,
+   "actual": 344.0,
+   "naive": 221.0,
+   "inside": true
+  },
+  {
+   "product": "Traditional Naughts & Crosses",
+   "low": 208.0,
+   "likely": 596.9,
+   "high": 1206.9,
+   "actual": 400.0,
+   "naive": 1108.0,
+   "inside": true
+  },
+  {
+   "product": "Traditional Pick Up Sticks Game",
+   "low": 173.4,
+   "likely": 489.6,
+   "high": 983.8,
+   "actual": 566.0,
+   "naive": 992.0,
+   "inside": true
+  },
+  {
+   "product": "6 Gift Tags 50's Christmas",
+   "low": 194.7,
+   "likely": 382.0,
+   "high": 689.8,
+   "actual": 361.0,
+   "naive": 459.0,
+   "inside": true
+  },
+  {
+   "product": "Lunch Bag Cars Blue",
+   "low": 245.2,
+   "likely": 419.2,
+   "high": 685.9,
+   "actual": 239.0,
+   "naive": 618.0,
+   "inside": false
+  },
+  {
+   "product": "Lunch Bag Apple Design",
+   "low": 271.7,
+   "likely": 487.6,
+   "high": 808.4,
+   "actual": 334.0,
+   "naive": 601.0,
+   "inside": true
+  },
+  {
+   "product": "Red Toadstool Led Night Light",
+   "low": 327.5,
+   "likely": 632.2,
+   "high": 1145.8,
+   "actual": 686.0,
+   "naive": 1140.0,
+   "inside": true
+  },
+  {
+   "product": "Heart Of Wicker Large",
+   "low": 176.1,
+   "likely": 334.2,
+   "high": 589.2,
+   "actual": 927.0,
+   "naive": 276.0,
+   "inside": false
+  },
+  {
+   "product": "Set 6 School Milk Bottles In Crate",
+   "low": 231.9,
+   "likely": 408.6,
+   "high": 699.8,
+   "actual": 449.0,
+   "naive": 546.0,
+   "inside": true
+  },
+  {
+   "product": "Set 12 Colour Pencils Spaceboy",
+   "low": 287.7,
+   "likely": 497.6,
+   "high": 823.0,
+   "actual": 514.0,
+   "naive": 790.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Bag Apples",
+   "low": 386.0,
+   "likely": 665.6,
+   "high": 1137.8,
+   "actual": 372.0,
+   "naive": 694.0,
+   "inside": false
+  },
+  {
+   "product": "Set Of 60 Pantry Design Cake Cases",
+   "low": 247.8,
+   "likely": 502.2,
+   "high": 922.6,
+   "actual": 704.0,
+   "naive": 474.0,
+   "inside": true
+  },
+  {
+   "product": "Rotating Silver Angels T-light Hldr",
+   "low": 639.6,
+   "likely": 1339.8,
+   "high": 2615.0,
+   "actual": 1271.0,
+   "naive": 1886.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Shopper Vintage Red Paisley",
+   "low": 285.0,
+   "likely": 498.2,
+   "high": 848.3,
+   "actual": 666.0,
+   "naive": 658.0,
+   "inside": true
+  },
+  {
+   "product": "Vintage Doily Jumbo Bag Red",
+   "low": 168.1,
+   "likely": 497.6,
+   "high": 1074.1,
+   "actual": 2351.0,
+   "naive": 762.0,
+   "inside": false
+  },
+  {
+   "product": "Set Of 3 Wooden Stocking Decoration",
+   "low": 162.8,
+   "likely": 293.0,
+   "high": 502.2,
+   "actual": 244.0,
+   "naive": 333.0,
+   "inside": true
+  },
+  {
+   "product": "Jam Making Set Printed",
+   "low": 379.3,
+   "likely": 628.4,
+   "high": 1020.9,
+   "actual": 1210.0,
+   "naive": 900.0,
+   "inside": false
+  },
+  {
+   "product": "Grey Heart Hot Water Bottle",
+   "low": 146.9,
+   "likely": 282.4,
+   "high": 504.9,
+   "actual": 203.0,
+   "naive": 306.0,
+   "inside": true
+  },
+  {
+   "product": "Wooden Picture Frame White Finish",
+   "low": 237.2,
+   "likely": 428.5,
+   "high": 740.7,
+   "actual": 312.0,
+   "naive": 358.0,
+   "inside": true
+  },
+  {
+   "product": "Alarm Clock Bakelike Pink",
+   "low": 120.3,
+   "likely": 253.1,
+   "high": 482.3,
+   "actual": 378.0,
+   "naive": 198.0,
+   "inside": true
+  },
+  {
+   "product": "Jam Making Set With Jars",
+   "low": 202.7,
+   "likely": 367.4,
+   "high": 643.9,
+   "actual": 574.0,
+   "naive": 379.0,
+   "inside": true
+  },
+  {
+   "product": "Jingle Bell Heart Decoration",
+   "low": 311.6,
+   "likely": 510.2,
+   "high": 819.0,
+   "actual": 324.0,
+   "naive": 555.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 3 Wooden Sleigh Decorations",
+   "low": 170.8,
+   "likely": 295.6,
+   "high": 488.3,
+   "actual": 285.0,
+   "naive": 312.0,
+   "inside": true
+  },
+  {
+   "product": "Vintage Heads And Tails Card Game",
+   "low": 269.1,
+   "likely": 483.6,
+   "high": 835.0,
+   "actual": 457.0,
+   "naive": 861.0,
+   "inside": true
+  },
+  {
+   "product": "Red Harmonica In Box",
+   "low": 234.5,
+   "likely": 751.9,
+   "high": 1711.7,
+   "actual": 1122.0,
+   "naive": 373.0,
+   "inside": true
+  },
+  {
+   "product": "Plasters In Tin Woodland Animals",
+   "low": 231.9,
+   "likely": 401.9,
+   "high": 658.5,
+   "actual": 250.0,
+   "naive": 589.0,
+   "inside": true
+  },
+  {
+   "product": "Giant 50's Christmas Cracker",
+   "low": 194.7,
+   "likely": 340.8,
+   "high": 559.0,
+   "actual": 504.0,
+   "naive": 244.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Storage Bag Suki",
+   "low": 311.6,
+   "likely": 545.4,
+   "high": 928.0,
+   "actual": 446.0,
+   "naive": 416.0,
+   "inside": true
+  },
+  {
+   "product": "Roll Wrap Vintage Spot",
+   "low": 178.7,
+   "likely": 331.5,
+   "high": 555.3,
+   "actual": 285.0,
+   "naive": 305.0,
+   "inside": true
+  },
+  {
+   "product": "Party Bunting",
+   "low": 221.2,
+   "likely": 428.5,
+   "high": 801.1,
+   "actual": 177.0,
+   "naive": 676.0,
+   "inside": false
+  },
+  {
+   "product": "Set 12 Colour Pencils Dolly Girl",
+   "low": 242.5,
+   "likely": 456.4,
+   "high": 823.0,
+   "actual": 271.0,
+   "naive": 517.0,
+   "inside": true
+  },
+  {
+   "product": "Biscuit Tin 50's Christmas",
+   "low": 144.2,
+   "likely": 287.7,
+   "high": 518.8,
+   "actual": 194.0,
+   "naive": 166.0,
+   "inside": true
+  },
+  {
+   "product": "Lunch Bag Woodland",
+   "low": 154.8,
+   "likely": 287.7,
+   "high": 481.6,
+   "actual": 260.0,
+   "naive": 318.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 3 Wooden Tree Decorations",
+   "low": 152.2,
+   "likely": 271.7,
+   "high": 447.1,
+   "actual": 187.0,
+   "naive": 387.0,
+   "inside": true
+  },
+  {
+   "product": "Hand Warmer Red Retrospot",
+   "low": 269.1,
+   "likely": 443.1,
+   "high": 714.4,
+   "actual": 344.0,
+   "naive": 609.0,
+   "inside": true
+  },
+  {
+   "product": "Roses Regency Teacup And Saucer",
+   "low": 192.0,
+   "likely": 339.5,
+   "high": 578.9,
+   "actual": 424.0,
+   "naive": 342.0,
+   "inside": true
+  },
+  {
+   "product": "White Skull Hot Water Bottle",
+   "low": 138.9,
+   "likely": 266.4,
+   "high": 496.2,
+   "actual": 440.0,
+   "naive": 605.0,
+   "inside": true
+  },
+  {
+   "product": "Gingerbread Man Cookie Cutter",
+   "low": 274.4,
+   "likely": 448.4,
+   "high": 709.8,
+   "actual": 419.0,
+   "naive": 479.0,
+   "inside": true
+  },
+  {
+   "product": "Red Hanging Heart T-light Holder",
+   "low": 231.9,
+   "likely": 412.5,
+   "high": 715.4,
+   "actual": 502.0,
+   "naive": 527.0,
+   "inside": true
+  },
+  {
+   "product": "Box Of 6 Christmas Cake Decorations",
+   "low": 194.7,
+   "likely": 423.2,
+   "high": 794.5,
+   "actual": 433.0,
+   "naive": 297.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 6 Spice Tins Pantry Design",
+   "low": 141.5,
+   "likely": 266.4,
+   "high": 474.3,
+   "actual": 145.0,
+   "naive": 255.0,
+   "inside": true
+  },
+  {
+   "product": "Set/5 Red Retrospot Lid Glass Bowls",
+   "low": 128.3,
+   "likely": 247.8,
+   "high": 423.2,
+   "actual": 333.0,
+   "naive": 348.0,
+   "inside": true
+  },
+  {
+   "product": "Gin + Tonic Diet Metal Sign",
+   "low": 298.3,
+   "likely": 518.8,
+   "high": 881.5,
+   "actual": 569.0,
+   "naive": 751.0,
+   "inside": true
+  },
+  {
+   "product": "Wall Art Bicycle Safety",
+   "low": 85.8,
+   "likely": 202.7,
+   "high": 403.2,
+   "actual": 348.0,
+   "naive": 176.0,
+   "inside": true
+  },
+  {
+   "product": "Christmas Lights 10 Reindeer",
+   "low": 51.2,
+   "likely": 154.8,
+   "high": 338.1,
+   "actual": 240.0,
+   "naive": 217.0,
+   "inside": true
+  },
+  {
+   "product": "Spaceboy Lunch Box",
+   "low": 350.1,
+   "likely": 596.4,
+   "high": 986.4,
+   "actual": 534.0,
+   "naive": 648.0,
+   "inside": true
+  },
+  {
+   "product": "Charlotte Bag Suki Design",
+   "low": 583.2,
+   "likely": 1106.0,
+   "high": 1998.7,
+   "actual": 1513.0,
+   "naive": 1067.0,
+   "inside": true
+  },
+  {
+   "product": "Plasters In Tin Spaceboy",
+   "low": 269.1,
+   "likely": 456.4,
+   "high": 753.3,
+   "actual": 388.0,
+   "naive": 551.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 12 Mini Loaf Baking Cases",
+   "low": 215.9,
+   "likely": 386.0,
+   "high": 654.0,
+   "actual": 271.0,
+   "naive": 562.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 4 Knick Knack Tins Doily",
+   "low": 184.1,
+   "likely": 320.9,
+   "high": 551.4,
+   "actual": 250.0,
+   "naive": 325.0,
+   "inside": true
+  },
+  {
+   "product": "Lunch Bag Pink Polkadot",
+   "low": 181.4,
+   "likely": 316.9,
+   "high": 530.8,
+   "actual": 255.0,
+   "naive": 403.0,
+   "inside": true
+  },
+  {
+   "product": "Traditional Christmas Ribbons",
+   "low": 162.8,
+   "likely": 327.5,
+   "high": 573.3,
+   "actual": 352.0,
+   "naive": 292.0,
+   "inside": true
+  },
+  {
+   "product": "Woodland Charlotte Bag",
+   "low": 319.6,
+   "likely": 544.7,
+   "high": 908.0,
+   "actual": 709.0,
+   "naive": 536.0,
+   "inside": true
+  },
+  {
+   "product": "Gingham Heart Decoration",
+   "low": 152.2,
+   "likely": 354.1,
+   "high": 730.0,
+   "actual": 163.0,
+   "naive": 445.0,
+   "inside": true
+  },
+  {
+   "product": "Scandinavian Reds Ribbons",
+   "low": 115.0,
+   "likely": 242.5,
+   "high": 436.5,
+   "actual": 146.0,
+   "naive": 225.0,
+   "inside": true
+  },
+  {
+   "product": "Mini Lights Woodland Mushrooms",
+   "low": 162.8,
+   "likely": 393.9,
+   "high": 759.3,
+   "actual": 337.0,
+   "naive": 657.0,
+   "inside": true
+  },
+  {
+   "product": "Plasters In Tin Skulls",
+   "low": 152.2,
+   "likely": 287.7,
+   "high": 498.9,
+   "actual": 221.0,
+   "naive": 296.0,
+   "inside": true
+  },
+  {
+   "product": "Dolly Girl Lunch Box",
+   "low": 261.1,
+   "likely": 456.4,
+   "high": 777.2,
+   "actual": 264.0,
+   "naive": 581.0,
+   "inside": true
+  },
+  {
+   "product": "White Wicker Star",
+   "low": 101.7,
+   "likely": 202.7,
+   "high": 351.4,
+   "actual": 208.0,
+   "naive": 234.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 3 Hanging Owls Ollie Beak",
+   "low": 239.8,
+   "likely": 420.5,
+   "high": 711.1,
+   "actual": 474.0,
+   "naive": 613.0,
+   "inside": true
+  },
+  {
+   "product": "Christmas Hanging Star With Bell",
+   "low": 540.7,
+   "likely": 1098.0,
+   "high": 2094.3,
+   "actual": 989.0,
+   "naive": 1474.0,
+   "inside": true
+  },
+  {
+   "product": "Ivory Kitchen Scales",
+   "low": 6.0,
+   "likely": 64.5,
+   "high": 184.1,
+   "actual": 90.0,
+   "naive": 63.0,
+   "inside": true
+  },
+  {
+   "product": "Round Snack Boxes Set Of4 Woodland",
+   "low": 279.7,
+   "likely": 484.9,
+   "high": 819.0,
+   "actual": 381.0,
+   "naive": 580.0,
+   "inside": true
+  },
+  {
+   "product": "Chilli Lights",
+   "low": 464.3,
+   "likely": 997.0,
+   "high": 1966.8,
+   "actual": 607.0,
+   "naive": 1336.0,
+   "inside": true
+  },
+  {
+   "product": "12 Pencil Small Tube Woodland",
+   "low": 269.1,
+   "likely": 518.1,
+   "high": 925.3,
+   "actual": 455.0,
+   "naive": 1040.0,
+   "inside": true
+  },
+  {
+   "product": "Feltcraft Christmas Fairy",
+   "low": 91.1,
+   "likely": 202.7,
+   "high": 380.7,
+   "actual": 124.0,
+   "naive": 151.0,
+   "inside": true
+  },
+  {
+   "product": "Lunch Bag Alphabet Design",
+   "low": 189.4,
+   "likely": 336.8,
+   "high": 552.0,
+   "actual": 206.0,
+   "naive": 533.0,
+   "inside": true
+  },
+  {
+   "product": "Pink Cream Felt Craft Trinket Box",
+   "low": 160.1,
+   "likely": 343.5,
+   "high": 666.3,
+   "actual": 298.0,
+   "naive": 485.0,
+   "inside": true
+  },
+  {
+   "product": "Red Woolly Hottie White Heart.",
+   "low": 215.9,
+   "likely": 449.7,
+   "high": 898.7,
+   "actual": 484.0,
+   "naive": 792.0,
+   "inside": true
+  },
+  {
+   "product": "Victorian Glass Hanging T-light",
+   "low": 504.9,
+   "likely": 898.7,
+   "high": 1573.6,
+   "actual": 1441.0,
+   "naive": 798.0,
+   "inside": true
+  },
+  {
+   "product": "Pink Blue Felt Craft Trinket Box",
+   "low": 229.2,
+   "likely": 534.1,
+   "high": 1111.3,
+   "actual": 465.0,
+   "naive": 767.0,
+   "inside": true
+  },
+  {
+   "product": "Lunch Bag Vintage Leaf Design",
+   "low": 149.5,
+   "likely": 293.0,
+   "high": 488.9,
+   "actual": 424.0,
+   "naive": 298.0,
+   "inside": true
+  },
+  {
+   "product": "Ivory Wicker Heart Large",
+   "low": 157.5,
+   "likely": 290.3,
+   "high": 496.9,
+   "actual": 236.0,
+   "naive": 294.0,
+   "inside": true
+  },
+  {
+   "product": "Childrens Apron Spaceboy Design",
+   "low": 120.3,
+   "likely": 239.8,
+   "high": 431.1,
+   "actual": 171.0,
+   "naive": 345.0,
+   "inside": true
+  },
+  {
+   "product": "Feltcraft Cushion Owl",
+   "low": 115.0,
+   "likely": 255.8,
+   "high": 519.5,
+   "actual": 25.0,
+   "naive": 270.0,
+   "inside": false
+  },
+  {
+   "product": "Green Regency Teacup And Saucer",
+   "low": 120.3,
+   "likely": 247.8,
+   "high": 461.7,
+   "actual": 422.0,
+   "naive": 247.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Bag Baroque Black White",
+   "low": 348.8,
+   "likely": 656.7,
+   "high": 1177.7,
+   "actual": 588.0,
+   "naive": 831.0,
+   "inside": true
+  },
+  {
+   "product": "Ribbon Reel Christmas Sock Bauble",
+   "low": 122.9,
+   "likely": 239.8,
+   "high": 425.8,
+   "actual": 140.0,
+   "naive": 249.0,
+   "inside": true
+  },
+  {
+   "product": "Plasters In Tin Strongman",
+   "low": 133.6,
+   "likely": 263.8,
+   "high": 481.0,
+   "actual": 274.0,
+   "naive": 288.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 6 Soldier Skittles",
+   "low": 55.7,
+   "likely": 137.2,
+   "high": 270.0,
+   "actual": 252.0,
+   "naive": 178.0,
+   "inside": true
+  },
+  {
+   "product": "Set/20 Red Retrospot Paper Napkins",
+   "low": 157.7,
+   "likely": 340.0,
+   "high": 682.4,
+   "actual": 286.0,
+   "naive": 614.0,
+   "inside": true
+  },
+  {
+   "product": "Gumball Coat Rack",
+   "low": 184.1,
+   "likely": 410.5,
+   "high": 906.9,
+   "actual": 446.0,
+   "naive": 398.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Bag Woodland Animals",
+   "low": 168.7,
+   "likely": 393.6,
+   "high": 854.0,
+   "actual": 247.0,
+   "naive": 308.0,
+   "inside": true
+  },
+  {
+   "product": "Biscuit Tin Vintage Christmas",
+   "low": 68.9,
+   "likely": 140.9,
+   "high": 241.0,
+   "actual": 174.0,
+   "naive": 138.0,
+   "inside": true
+  },
+  {
+   "product": "Plasters In Tin Vintage Paisley",
+   "low": 80.7,
+   "likely": 200.3,
+   "high": 416.7,
+   "actual": 228.0,
+   "naive": 335.0,
+   "inside": true
+  },
+  {
+   "product": "Vintage Doily Deluxe Sewing Kit",
+   "low": 92.4,
+   "likely": 184.9,
+   "high": 331.1,
+   "actual": 183.0,
+   "naive": 216.0,
+   "inside": true
+  },
+  {
+   "product": "3 Hearts Hanging Decoration Rustic",
+   "low": 233.3,
+   "likely": 595.8,
+   "high": 1332.4,
+   "actual": 222.0,
+   "naive": 868.0,
+   "inside": false
+  },
+  {
+   "product": "Silver Bells Table Decoration",
+   "low": 127.6,
+   "likely": 248.7,
+   "high": 449.0,
+   "actual": 203.0,
+   "naive": 345.0,
+   "inside": true
+  },
+  {
+   "product": "Wicker Star",
+   "low": 67.5,
+   "likely": 157.0,
+   "high": 298.6,
+   "actual": 133.0,
+   "naive": 168.0,
+   "inside": true
+  },
+  {
+   "product": "Fawn Blue Hot Water Bottle",
+   "low": 89.5,
+   "likely": 194.4,
+   "high": 395.5,
+   "actual": 263.0,
+   "naive": 290.0,
+   "inside": true
+  },
+  {
+   "product": "Advent Calendar Gingham Sack",
+   "low": 124.7,
+   "likely": 243.9,
+   "high": 522.4,
+   "actual": 171.0,
+   "naive": 293.0,
+   "inside": true
+  },
+  {
+   "product": "Baking Set Spaceboy Design",
+   "low": 77.8,
+   "likely": 190.7,
+   "high": 485.0,
+   "actual": 131.0,
+   "naive": 230.0,
+   "inside": true
+  },
+  {
+   "product": "4 Traditional Spinning Tops",
+   "low": 89.5,
+   "likely": 217.2,
+   "high": 441.0,
+   "actual": 256.0,
+   "naive": 323.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 60 I Love London Cake Cases",
+   "low": 191.5,
+   "likely": 468.8,
+   "high": 989.1,
+   "actual": 1247.0,
+   "naive": 498.0,
+   "inside": false
+  },
+  {
+   "product": "Pack Of 60 Pink Paisley Cake Cases",
+   "low": 223.0,
+   "likely": 490.1,
+   "high": 945.0,
+   "actual": 457.0,
+   "naive": 858.0,
+   "inside": true
+  },
+  {
+   "product": "Hot Baths Metal Sign",
+   "low": 170.2,
+   "likely": 347.6,
+   "high": 688.2,
+   "actual": 406.0,
+   "naive": 524.0,
+   "inside": true
+  },
+  {
+   "product": "Strawberry Ceramic Trinket Box",
+   "low": 234.4,
+   "likely": 502.6,
+   "high": 1000.8,
+   "actual": 728.0,
+   "naive": 1023.0,
+   "inside": true
+  },
+  {
+   "product": "Charlotte Bag Pink Polkadot",
+   "low": 246.9,
+   "likely": 504.8,
+   "high": 948.0,
+   "actual": 446.0,
+   "naive": 687.0,
+   "inside": true
+  },
+  {
+   "product": "Chick Grey Hot Water Bottle",
+   "low": 80.7,
+   "likely": 173.9,
+   "high": 318.0,
+   "actual": 136.0,
+   "naive": 263.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Bag Pears",
+   "low": 121.8,
+   "likely": 237.7,
+   "high": 443.9,
+   "actual": 239.0,
+   "naive": 369.0,
+   "inside": true
+  },
+  {
+   "product": "Playing Cards Jubilee Union Jack",
+   "low": 130.6,
+   "likely": 281.0,
+   "high": 540.0,
+   "actual": 207.0,
+   "naive": 400.0,
+   "inside": true
+  },
+  {
+   "product": "Wall Art Classic Puddings",
+   "low": 64.5,
+   "likely": 153.3,
+   "high": 354.2,
+   "actual": 26.0,
+   "naive": 101.0,
+   "inside": false
+  },
+  {
+   "product": "Zinc Metal Heart Decoration",
+   "low": 115.9,
+   "likely": 269.6,
+   "high": 541.5,
+   "actual": 116.0,
+   "naive": 307.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 6 Tea Time Baking Cases",
+   "low": 151.9,
+   "likely": 301.6,
+   "high": 556.1,
+   "actual": 127.0,
+   "naive": 622.0,
+   "inside": false
+  },
+  {
+   "product": "Christmas Star Wish List Chalkboard",
+   "low": 129.1,
+   "likely": 308.3,
+   "high": 638.3,
+   "actual": 903.0,
+   "naive": 331.0,
+   "inside": false
+  },
+  {
+   "product": "Card Motorbike Santa",
+   "low": 215.0,
+   "likely": 472.5,
+   "high": 854.0,
+   "actual": 456.0,
+   "naive": 710.0,
+   "inside": true
+  },
+  {
+   "product": "Set 12 Colouring Pencils Doily",
+   "low": 104.2,
+   "likely": 286.7,
+   "high": 651.5,
+   "actual": 319.0,
+   "naive": 482.0,
+   "inside": true
+  },
+  {
+   "product": "Feltcraft Princess Lola Doll",
+   "low": 41.1,
+   "likely": 115.9,
+   "high": 223.8,
+   "actual": 122.0,
+   "naive": 162.0,
+   "inside": true
+  },
+  {
+   "product": "Plasters In Tin Circus Parade",
+   "low": 133.5,
+   "likely": 281.9,
+   "high": 542.9,
+   "actual": 326.0,
+   "naive": 430.0,
+   "inside": true
+  },
+  {
+   "product": "Ribbon Reel Christmas Present",
+   "low": 64.5,
+   "likely": 157.0,
+   "high": 301.5,
+   "actual": 86.0,
+   "naive": 217.0,
+   "inside": true
+  },
+  {
+   "product": "Feltcraft Princess Charlotte Doll",
+   "low": 48.4,
+   "likely": 143.1,
+   "high": 302.1,
+   "actual": 180.0,
+   "naive": 227.0,
+   "inside": true
+  },
+  {
+   "product": "3 Raffia Ribbons 50's Christmas",
+   "low": 164.3,
+   "likely": 319.2,
+   "high": 579.6,
+   "actual": 219.0,
+   "naive": 539.0,
+   "inside": true
+  },
+  {
+   "product": "Spaceboy Mini Backpack",
+   "low": 101.2,
+   "likely": 192.2,
+   "high": 333.4,
+   "actual": 72.0,
+   "naive": 217.0,
+   "inside": false
+  },
+  {
+   "product": "Please One Person Metal Sign",
+   "low": 148.2,
+   "likely": 422.6,
+   "high": 1150.5,
+   "actual": 1471.0,
+   "naive": 219.0,
+   "inside": false
+  },
+  {
+   "product": "Vintage 2 Meter Folding Ruler",
+   "low": 181.2,
+   "likely": 348.5,
+   "high": 648.6,
+   "actual": 387.0,
+   "naive": 535.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 6 Snack Loaf Baking Cases",
+   "low": 104.2,
+   "likely": 234.4,
+   "high": 508.5,
+   "actual": 135.0,
+   "naive": 351.0,
+   "inside": true
+  },
+  {
+   "product": "Christmas Pudding Trinket Pot",
+   "low": 314.0,
+   "likely": 695.6,
+   "high": 1279.6,
+   "actual": 646.0,
+   "naive": 964.0,
+   "inside": true
+  },
+  {
+   "product": "Charlotte Bag Apples Design",
+   "low": 209.1,
+   "likely": 403.9,
+   "high": 760.1,
+   "actual": 488.0,
+   "naive": 418.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Bag Scandinavian Paisley",
+   "low": 105.6,
+   "likely": 226.7,
+   "high": 468.1,
+   "actual": 391.0,
+   "naive": 191.0,
+   "inside": true
+  },
+  {
+   "product": "3 Stripey Mice Feltcraft",
+   "low": 46.9,
+   "likely": 132.0,
+   "high": 263.0,
+   "actual": 273.0,
+   "naive": 229.0,
+   "inside": false
+  },
+  {
+   "product": "60 Teatime Fairy Cake Cases",
+   "low": 260.1,
+   "likely": 554.7,
+   "high": 1080.0,
+   "actual": 235.0,
+   "naive": 933.0,
+   "inside": false
+  },
+  {
+   "product": "World War 2 Gliders Asstd Designs",
+   "low": 965.6,
+   "likely": 1860.7,
+   "high": 3304.7,
+   "actual": 1858.0,
+   "naive": 2133.0,
+   "inside": true
+  },
+  {
+   "product": "Ribbon Reel Snowy Village",
+   "low": 77.8,
+   "likely": 181.9,
+   "high": 355.1,
+   "actual": 140.0,
+   "naive": 224.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Bag Pink Vintage Paisley",
+   "low": 91.0,
+   "likely": 228.2,
+   "high": 515.1,
+   "actual": 288.0,
+   "naive": 169.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 3 Heart Cookie Cutters",
+   "low": 141.6,
+   "likely": 277.9,
+   "high": 509.2,
+   "actual": 1022.0,
+   "naive": 389.0,
+   "inside": false
+  },
+  {
+   "product": "Home Sweet Home Cushion Cover",
+   "low": 44.0,
+   "likely": 96.8,
+   "high": 179.7,
+   "actual": 58.0,
+   "naive": 119.0,
+   "inside": true
+  },
+  {
+   "product": "Pink Regency Teacup And Saucer",
+   "low": 73.3,
+   "likely": 178.3,
+   "high": 377.9,
+   "actual": 325.0,
+   "naive": 216.0,
+   "inside": true
+  },
+  {
+   "product": "Hanging Heart With Bell",
+   "low": 374.2,
+   "likely": 798.3,
+   "high": 1473.3,
+   "actual": 0.0,
+   "naive": 576.0,
+   "inside": false
+  },
+  {
+   "product": "Pack Of 72 Skull Cake Cases",
+   "low": 194.4,
+   "likely": 417.5,
+   "high": 786.5,
+   "actual": 320.0,
+   "naive": 237.0,
+   "inside": true
+  },
+  {
+   "product": "Foot Stool Home Sweet Home",
+   "low": 23.5,
+   "likely": 82.2,
+   "high": 156.3,
+   "actual": 15.0,
+   "naive": 111.0,
+   "inside": false
+  },
+  {
+   "product": "Traditional Wooden Skipping Rope",
+   "low": 124.7,
+   "likely": 290.5,
+   "high": 698.5,
+   "actual": 648.0,
+   "naive": 421.0,
+   "inside": true
+  },
+  {
+   "product": "Tradtional Alphabet Stamp Set",
+   "low": 67.5,
+   "likely": 162.9,
+   "high": 349.1,
+   "actual": 390.0,
+   "naive": 240.0,
+   "inside": false
+  },
+  {
+   "product": "Pink Fairy Cake Childrens Apron",
+   "low": 95.4,
+   "likely": 196.6,
+   "high": 395.8,
+   "actual": 185.0,
+   "naive": 455.0,
+   "inside": true
+  },
+  {
+   "product": "Alarm Clock Bakelike Ivory",
+   "low": 55.7,
+   "likely": 154.1,
+   "high": 325.4,
+   "actual": 223.0,
+   "naive": 159.0,
+   "inside": true
+  },
+  {
+   "product": "Silver Stars Table Decoration",
+   "low": 102.7,
+   "likely": 218.6,
+   "high": 420.4,
+   "actual": 101.0,
+   "naive": 255.0,
+   "inside": false
+  },
+  {
+   "product": "Strawberry Charlotte Bag",
+   "low": 165.8,
+   "likely": 374.5,
+   "high": 768.9,
+   "actual": 538.0,
+   "naive": 496.0,
+   "inside": true
+  },
+  {
+   "product": "Ivory Wicker Heart Medium",
+   "low": 146.0,
+   "likely": 277.3,
+   "high": 473.2,
+   "actual": 225.0,
+   "naive": 352.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Bag Spaceboy Design",
+   "low": 89.5,
+   "likely": 223.0,
+   "high": 507.7,
+   "actual": 416.0,
+   "naive": 252.0,
+   "inside": true
+  },
+  {
+   "product": "Card Christmas Village",
+   "low": 186.3,
+   "likely": 435.8,
+   "high": 813.0,
+   "actual": 555.0,
+   "naive": 650.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 20 Kids Cookie Cutters",
+   "low": 110.0,
+   "likely": 219.4,
+   "high": 377.9,
+   "actual": 243.0,
+   "naive": 300.0,
+   "inside": true
+  },
+  {
+   "product": "Clothes Pegs Retrospot Pack 24",
+   "low": 107.1,
+   "likely": 220.8,
+   "high": 400.6,
+   "actual": 440.0,
+   "naive": 205.0,
+   "inside": false
+  },
+  {
+   "product": "Set Of 3 Butterfly Cookie Cutters",
+   "low": 138.7,
+   "likely": 284.7,
+   "high": 554.7,
+   "actual": 213.0,
+   "naive": 299.0,
+   "inside": true
+  },
+  {
+   "product": "Roll Wrap 50's Red Christmas",
+   "low": 107.1,
+   "likely": 218.6,
+   "high": 396.2,
+   "actual": 223.0,
+   "naive": 194.0,
+   "inside": true
+  },
+  {
+   "product": "Vintage Leaf Magnetic Notepad",
+   "low": 30.8,
+   "likely": 120.3,
+   "high": 271.8,
+   "actual": 129.0,
+   "naive": 95.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of Tea Coffee Sugar Tins Pantry",
+   "low": 58.7,
+   "likely": 126.2,
+   "high": 245.4,
+   "actual": 253.0,
+   "naive": 159.0,
+   "inside": false
+  },
+  {
+   "product": "Set 6 Paper Table Lantern Hearts",
+   "low": 102.7,
+   "likely": 206.9,
+   "high": 377.5,
+   "actual": 229.0,
+   "naive": 275.0,
+   "inside": true
+  },
+  {
+   "product": "Jingle Bell Heart Antique Silver",
+   "low": 179.7,
+   "likely": 333.5,
+   "high": 676.5,
+   "actual": 300.0,
+   "naive": 861.0,
+   "inside": true
+  },
+  {
+   "product": "Pack Of Six Led Tea Lights",
+   "low": 140.1,
+   "likely": 254.2,
+   "high": 471.8,
+   "actual": 312.0,
+   "naive": 333.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Storage Bag Skulls",
+   "low": 76.3,
+   "likely": 176.1,
+   "high": 329.3,
+   "actual": 384.0,
+   "naive": 187.0,
+   "inside": false
+  },
+  {
+   "product": "Set 36 Colour Pencils Spaceboy",
+   "low": 126.2,
+   "likely": 276.8,
+   "high": 591.4,
+   "actual": 159.0,
+   "naive": 522.0,
+   "inside": true
+  },
+  {
+   "product": "Traditional Wooden Catch Cup Game",
+   "low": 83.6,
+   "likely": 208.4,
+   "high": 410.9,
+   "actual": 250.0,
+   "naive": 404.0,
+   "inside": true
+  },
+  {
+   "product": "English Rose Hot Water Bottle",
+   "low": 55.7,
+   "likely": 133.5,
+   "high": 258.3,
+   "actual": 200.0,
+   "naive": 114.0,
+   "inside": true
+  },
+  {
+   "product": "Vintage Christmas Gift Sack",
+   "low": 92.4,
+   "likely": 179.7,
+   "high": 320.0,
+   "actual": 163.0,
+   "naive": 204.0,
+   "inside": true
+  },
+  {
+   "product": "Set 6 Paper Table Lantern Stars",
+   "low": 123.2,
+   "likely": 286.9,
+   "high": 968.5,
+   "actual": 325.0,
+   "naive": 207.0,
+   "inside": true
+  },
+  {
+   "product": "Jumbo Bag Strawberry",
+   "low": 146.0,
+   "likely": 379.3,
+   "high": 968.5,
+   "actual": 479.0,
+   "naive": 246.0,
+   "inside": true
+  },
+  {
+   "product": "15cm Christmas Glass Ball 20 Lights",
+   "low": 118.8,
+   "likely": 223.0,
+   "high": 544.4,
+   "actual": 214.0,
+   "naive": 195.0,
+   "inside": true
+  },
+  {
+   "product": "Set 12 Colour Pencils Love London",
+   "low": 133.5,
+   "likely": 298.2,
+   "high": 654.5,
+   "actual": 161.0,
+   "naive": 643.0,
+   "inside": true
+  },
+  {
+   "product": "Wooden School Colouring Set",
+   "low": 151.1,
+   "likely": 303.0,
+   "high": 569.4,
+   "actual": 343.0,
+   "naive": 540.0,
+   "inside": true
+  },
+  {
+   "product": "Travel Card Wallet Keep Calm",
+   "low": 224.5,
+   "likely": 526.8,
+   "high": 1080.0,
+   "actual": 439.0,
+   "naive": 877.0,
+   "inside": true
+  },
+  {
+   "product": "Wood 2 Drawer Cabinet White Finish",
+   "low": 48.4,
+   "likely": 143.1,
+   "high": 315.2,
+   "actual": 145.0,
+   "naive": 137.0,
+   "inside": true
+  },
+  {
+   "product": "Rocking Horse Red Christmas",
+   "low": 92.4,
+   "likely": 232.6,
+   "high": 483.5,
+   "actual": 320.0,
+   "naive": 397.0,
+   "inside": true
+  },
+  {
+   "product": "Decorative Wicker Heart Medium",
+   "low": 124.7,
+   "likely": 228.9,
+   "high": 391.1,
+   "actual": 131.0,
+   "naive": 392.0,
+   "inside": true
+  },
+  {
+   "product": "Revolver Wooden Ruler",
+   "low": 180.5,
+   "likely": 333.5,
+   "high": 672.1,
+   "actual": 269.0,
+   "naive": 468.0,
+   "inside": true
+  },
+  {
+   "product": "Treasure Tin Gymkhana Design",
+   "low": 51.3,
+   "likely": 114.4,
+   "high": 207.6,
+   "actual": 201.0,
+   "naive": 112.0,
+   "inside": true
+  },
+  {
+   "product": "12 Pencils Small Tube Red Retrospot",
+   "low": 238.1,
+   "likely": 507.7,
+   "high": 953.8,
+   "actual": 364.0,
+   "naive": 570.0,
+   "inside": true
+  },
+  {
+   "product": "Decorative Wicker Heart Large",
+   "low": 107.1,
+   "likely": 196.6,
+   "high": 337.4,
+   "actual": 186.0,
+   "naive": 240.0,
+   "inside": true
+  },
+  {
+   "product": "Wall Art Dog Licence",
+   "low": 60.1,
+   "likely": 151.1,
+   "high": 387.4,
+   "actual": 189.0,
+   "naive": 101.0,
+   "inside": true
+  },
+  {
+   "product": "Paper Chain Kit Retrospot",
+   "low": 113.0,
+   "likely": 226.7,
+   "high": 433.6,
+   "actual": 233.0,
+   "naive": 374.0,
+   "inside": true
+  },
+  {
+   "product": "Wood S/3 Cabinet Ant White Finish",
+   "low": 70.4,
+   "likely": 144.5,
+   "high": 313.5,
+   "actual": 139.0,
+   "naive": 135.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 3 Notebooks In Parcel",
+   "low": 132.0,
+   "likely": 301.5,
+   "high": 713.2,
+   "actual": 148.0,
+   "naive": 302.0,
+   "inside": true
+  },
+  {
+   "product": "Knitted Union Flag Hot Water Bottle",
+   "low": 85.1,
+   "likely": 201.0,
+   "high": 520.9,
+   "actual": 354.0,
+   "naive": 227.0,
+   "inside": true
+  },
+  {
+   "product": "Bingo Set",
+   "low": 39.6,
+   "likely": 99.8,
+   "high": 199.6,
+   "actual": 54.0,
+   "naive": 111.0,
+   "inside": true
+  },
+  {
+   "product": "Ribbon Reel Making Snowmen",
+   "low": 49.9,
+   "likely": 133.5,
+   "high": 253.8,
+   "actual": 99.0,
+   "naive": 151.0,
+   "inside": true
+  },
+  {
+   "product": "Le Jardin Botanique Cushion Cover",
+   "low": 46.9,
+   "likely": 96.8,
+   "high": 181.9,
+   "actual": 54.0,
+   "naive": 107.0,
+   "inside": true
+  },
+  {
+   "product": "Vintage Bells Garland",
+   "low": 107.1,
+   "likely": 198.1,
+   "high": 366.3,
+   "actual": 240.0,
+   "naive": 260.0,
+   "inside": true
+  },
+  {
+   "product": "Fairy Cake Flannel Assorted Colour",
+   "low": 331.2,
+   "likely": 768.9,
+   "high": 1508.5,
+   "actual": 380.0,
+   "naive": 1116.0,
+   "inside": true
+  },
+  {
+   "product": "Recycling Bag Retrospot",
+   "low": 79.2,
+   "likely": 172.4,
+   "high": 363.5,
+   "actual": 208.0,
+   "naive": 210.0,
+   "inside": true
+  },
+  {
+   "product": "Charlotte Bag Vintage Alphabet",
+   "low": 162.9,
+   "likely": 316.4,
+   "high": 603.1,
+   "actual": 246.0,
+   "naive": 573.0,
+   "inside": true
+  },
+  {
+   "product": "Belle Jardiniere Cushion Cover",
+   "low": 61.6,
+   "likely": 135.0,
+   "high": 232.6,
+   "actual": 87.0,
+   "naive": 123.0,
+   "inside": true
+  },
+  {
+   "product": "Home Sweet Home Hanging Heart",
+   "low": 111.5,
+   "likely": 216.4,
+   "high": 374.5,
+   "actual": 126.0,
+   "naive": 226.0,
+   "inside": true
+  },
+  {
+   "product": "Box Of 24 Cocktail Parasols",
+   "low": 152.6,
+   "likely": 344.5,
+   "high": 663.3,
+   "actual": 267.0,
+   "naive": 280.0,
+   "inside": true
+  },
+  {
+   "product": "Alarm Clock Bakelike Chocolate",
+   "low": 45.5,
+   "likely": 126.2,
+   "high": 265.2,
+   "actual": 154.0,
+   "naive": 93.0,
+   "inside": true
+  },
+  {
+   "product": "Pack Of 12 50's Christmas Tissues",
+   "low": 224.5,
+   "likely": 479.1,
+   "high": 880.5,
+   "actual": 264.0,
+   "naive": 887.0,
+   "inside": true
+  },
+  {
+   "product": "Doughnut Lip Gloss",
+   "low": 540.0,
+   "likely": 1179.8,
+   "high": 2353.8,
+   "actual": 751.0,
+   "naive": 1323.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 10 Led Dolly Lights",
+   "low": 64.5,
+   "likely": 137.9,
+   "high": 248.3,
+   "actual": 141.0,
+   "naive": 167.0,
+   "inside": true
+  },
+  {
+   "product": "Home Building Block Word",
+   "low": 39.6,
+   "likely": 101.2,
+   "high": 206.9,
+   "actual": 85.0,
+   "naive": 129.0,
+   "inside": true
+  },
+  {
+   "product": "Star Decoration Painted Zinc",
+   "low": 382.6,
+   "likely": 848.2,
+   "high": 1608.3,
+   "actual": 812.0,
+   "naive": 1021.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 60 Vintage Leaf Cake Cases",
+   "low": 85.1,
+   "likely": 197.4,
+   "high": 446.8,
+   "actual": 526.0,
+   "naive": 147.0,
+   "inside": false
+  },
+  {
+   "product": "Pack Of 60 Dinosaur Cake Cases",
+   "low": 121.8,
+   "likely": 303.3,
+   "high": 594.3,
+   "actual": 181.0,
+   "naive": 422.0,
+   "inside": true
+  },
+  {
+   "product": "Green Christmas Tree Card Holder",
+   "low": 107.1,
+   "likely": 217.2,
+   "high": 415.3,
+   "actual": 116.0,
+   "naive": 278.0,
+   "inside": true
+  },
+  {
+   "product": "Metal Sign Drop Your Pants",
+   "low": 74.8,
+   "likely": 149.7,
+   "high": 259.4,
+   "actual": 132.0,
+   "naive": 128.0,
+   "inside": true
+  },
+  {
+   "product": "Lunch Bag Dolly Girl Design",
+   "low": 86.6,
+   "likely": 190.7,
+   "high": 344.6,
+   "actual": 134.0,
+   "naive": 378.0,
+   "inside": true
+  },
+  {
+   "product": "72 Sweetheart Fairy Cake Cases",
+   "low": 126.2,
+   "likely": 306.4,
+   "high": 688.2,
+   "actual": 393.0,
+   "naive": 606.0,
+   "inside": true
+  },
+  {
+   "product": "Floral Folk Stationery Set",
+   "low": 67.5,
+   "likely": 143.8,
+   "high": 266.3,
+   "actual": 210.0,
+   "naive": 227.0,
+   "inside": true
+  },
+  {
+   "product": "Suki Shoulder Bag",
+   "low": 73.3,
+   "likely": 175.3,
+   "high": 342.6,
+   "actual": 288.0,
+   "naive": 295.0,
+   "inside": true
+  },
+  {
+   "product": "Star Wooden Christmas Decoration",
+   "low": 118.8,
+   "likely": 256.0,
+   "high": 501.1,
+   "actual": 438.0,
+   "naive": 366.0,
+   "inside": true
+  },
+  {
+   "product": "Pink 3 Piece Mini Dots Cutlery Set",
+   "low": 130.6,
+   "likely": 268.5,
+   "high": 644.2,
+   "actual": 170.0,
+   "naive": 609.0,
+   "inside": true
+  },
+  {
+   "product": "Childrens Toy Cooking Utensil Set",
+   "low": 41.1,
+   "likely": 104.2,
+   "high": 193.7,
+   "actual": 0.0,
+   "naive": 83.0,
+   "inside": false
+  },
+  {
+   "product": "Doormat Red Retrospot",
+   "low": 77.8,
+   "likely": 149.7,
+   "high": 324.7,
+   "actual": 160.0,
+   "naive": 150.0,
+   "inside": true
+  },
+  {
+   "product": "Heart Wooden Christmas Decoration",
+   "low": 137.2,
+   "likely": 280.3,
+   "high": 526.8,
+   "actual": 513.0,
+   "naive": 454.0,
+   "inside": true
+  },
+  {
+   "product": "Bundle Of 3 Alphabet Exercise Books",
+   "low": 99.8,
+   "likely": 220.8,
+   "high": 493.0,
+   "actual": 252.0,
+   "naive": 367.0,
+   "inside": true
+  },
+  {
+   "product": "Cook With Wine Metal Sign",
+   "low": 39.6,
+   "likely": 222.3,
+   "high": 704.4,
+   "actual": 1595.0,
+   "naive": 192.0,
+   "inside": false
+  },
+  {
+   "product": "Ribbon Reel Stripes Design",
+   "low": 54.3,
+   "likely": 146.0,
+   "high": 286.9,
+   "actual": 159.0,
+   "naive": 190.0,
+   "inside": true
+  },
+  {
+   "product": "Rotating Leaves T-light Holder",
+   "low": 98.3,
+   "likely": 222.3,
+   "high": 447.6,
+   "actual": 173.0,
+   "naive": 242.0,
+   "inside": true
+  },
+  {
+   "product": "Classic Glass Cookie Jar",
+   "low": 74.8,
+   "likely": 146.0,
+   "high": 268.5,
+   "actual": 111.0,
+   "naive": 131.0,
+   "inside": true
+  },
+  {
+   "product": "Set 36 Colour Pencils Dolly Girl",
+   "low": 120.3,
+   "likely": 229.6,
+   "high": 444.6,
+   "actual": 105.0,
+   "naive": 429.0,
+   "inside": false
+  },
+  {
+   "product": "Lunch Box I Love London",
+   "low": 85.1,
+   "likely": 209.8,
+   "high": 535.6,
+   "actual": 326.0,
+   "naive": 241.0,
+   "inside": true
+  },
+  {
+   "product": "Small Dolly Mix Design Orange Bowl",
+   "low": 83.6,
+   "likely": 192.9,
+   "high": 418.9,
+   "actual": 264.0,
+   "naive": 323.0,
+   "inside": true
+  },
+  {
+   "product": "Mini Playing Cards Spaceboy",
+   "low": 133.5,
+   "likely": 341.6,
+   "high": 865.8,
+   "actual": 241.0,
+   "naive": 200.0,
+   "inside": true
+  },
+  {
+   "product": "You're Confusing Me Metal Sign",
+   "low": 66.0,
+   "likely": 176.1,
+   "high": 346.0,
+   "actual": 344.0,
+   "naive": 252.0,
+   "inside": true
+  },
+  {
+   "product": "Mistletoe Heart Wreath Green",
+   "low": 54.3,
+   "likely": 120.3,
+   "high": 232.2,
+   "actual": 63.0,
+   "naive": 135.0,
+   "inside": true
+  },
+  {
+   "product": "Wood Black Board Ant White Finish",
+   "low": 74.8,
+   "likely": 165.8,
+   "high": 418.9,
+   "actual": 434.0,
+   "naive": 129.0,
+   "inside": false
+  },
+  {
+   "product": "Round Snack Boxes Set Of 4 Fruits",
+   "low": 108.6,
+   "likely": 208.4,
+   "high": 421.1,
+   "actual": 184.0,
+   "naive": 324.0,
+   "inside": true
+  },
+  {
+   "product": "Bathroom Metal Sign",
+   "low": 64.5,
+   "likely": 159.9,
+   "high": 343.7,
+   "actual": 248.0,
+   "naive": 234.0,
+   "inside": true
+  },
+  {
+   "product": "Bird House Hot Water Bottle",
+   "low": 24.9,
+   "likely": 83.6,
+   "high": 169.5,
+   "actual": 193.0,
+   "naive": 113.0,
+   "inside": false
+  },
+  {
+   "product": "Set Of 6 Nativity Magnets",
+   "low": 157.7,
+   "likely": 322.1,
+   "high": 679.4,
+   "actual": 142.0,
+   "naive": 218.0,
+   "inside": false
+  },
+  {
+   "product": "Red Retrospot Shopper Bag",
+   "low": 77.8,
+   "likely": 175.3,
+   "high": 333.3,
+   "actual": 389.0,
+   "naive": 197.0,
+   "inside": false
+  },
+  {
+   "product": "Pack Of 6 Birdy Gift Tags",
+   "low": 215.7,
+   "likely": 452.7,
+   "high": 921.6,
+   "actual": 197.0,
+   "naive": 520.0,
+   "inside": false
+  },
+  {
+   "product": "Modern Floral Stationery Set",
+   "low": 45.5,
+   "likely": 132.0,
+   "high": 252.7,
+   "actual": 154.0,
+   "naive": 172.0,
+   "inside": true
+  },
+  {
+   "product": "Hand Over The Chocolate Sign",
+   "low": 54.3,
+   "likely": 204.7,
+   "high": 582.6,
+   "actual": 1251.0,
+   "naive": 7.0,
+   "inside": false
+  },
+  {
+   "product": "Pack Of 12 Traditional Crayons",
+   "low": 179.0,
+   "likely": 402.4,
+   "high": 833.5,
+   "actual": 556.0,
+   "naive": 759.0,
+   "inside": true
+  },
+  {
+   "product": "Set Of 6 T-lights Santa",
+   "low": 64.5,
+   "likely": 156.3,
+   "high": 299.0,
+   "actual": 231.0,
+   "naive": 169.0,
+   "inside": true
+  },
+  {
+   "product": "Vintage Paisley Stationery Set",
+   "low": 0.0,
+   "likely": 52.8,
+   "high": 161.4,
+   "actual": 0.0,
+   "naive": 16.0,
+   "inside": true
+  },
+  {
+   "product": "Glass Apothecary Bottle Perfume",
+   "low": 45.5,
+   "likely": 105.6,
+   "high": 201.0,
+   "actual": 80.0,
+   "naive": 118.0,
+   "inside": true
+  },
+  {
+   "product": "Sketchbook Magnetic Shopping List",
+   "low": 57.2,
+   "likely": 133.5,
+   "high": 241.0,
+   "actual": 224.0,
+   "naive": 135.0,
+   "inside": true
+  },
+  {
+   "product": "Feltcraft Princess Olivia Doll",
+   "low": 10.2,
+   "likely": 67.5,
+   "high": 162.1,
+   "actual": 68.0,
+   "naive": 72.0,
+   "inside": true
+  },
+  {
+   "product": "Christmas Gingham Star",
+   "low": 101.2,
+   "likely": 252.7,
+   "high": 495.2,
+   "actual": 246.0,
+   "naive": 348.0,
+   "inside": true
+  },
+  {
+   "product": "Classic Chrome Bicycle Bell",
+   "low": 124.7,
+   "likely": 308.4,
+   "high": 792.4,
+   "actual": 1379.0,
+   "naive": 552.0,
+   "inside": false
+  },
+  {
+   "product": "Balloons Writing Set",
+   "low": 22.0,
+   "likely": 77.8,
+   "high": 162.1,
+   "actual": 70.0,
+   "naive": 109.0,
+   "inside": true
+  },
+  {
+   "product": "Home Sweet Home Blackboard",
+   "low": 77.8,
+   "likely": 149.7,
+   "high": 307.0,
+   "actual": 206.0,
+   "naive": 118.0,
+   "inside": true
+  },
+  {
+   "product": "Traditional Modelling Clay",
+   "low": 154.1,
+   "likely": 384.5,
+   "high": 795.3,
+   "actual": 1373.0,
+   "naive": 339.0,
+   "inside": false
+  },
+  {
+   "product": "Cream Heart Card Holder",
+   "low": 51.3,
+   "likely": 140.1,
+   "high": 342.9,
+   "actual": 424.0,
+   "naive": 67.0,
+   "inside": false
+  },
+  {
+   "product": "Rocking Horse Green Christmas",
+   "low": 79.2,
+   "likely": 189.3,
+   "high": 376.0,
+   "actual": 13.0,
+   "naive": 271.0,
+   "inside": false
+  },
+  {
+   "product": "White Rocking Horse Hand Painted",
+   "low": 188.5,
+   "likely": 375.3,
+   "high": 736.6,
+   "actual": 230.0,
+   "naive": 441.0,
+   "inside": true
+  },
+  {
+   "product": "Black Record Cover Frame",
+   "low": 314.7,
+   "likely": 930.4,
+   "high": 2177.7,
+   "actual": 1696.0,
+   "naive": 840.0,
+   "inside": true
+  },
+  {
+   "product": "Christmas Gingham Tree",
+   "low": 82.2,
+   "likely": 217.2,
+   "high": 450.5,
+   "actual": 282.0,
+   "naive": 321.0,
+   "inside": true
+  },
+  {
+   "product": "Vintage Donkey Tail Game",
+   "low": 93.9,
+   "likely": 190.0,
+   "high": 377.1,
+   "actual": 197.0,
+   "naive": 153.0,
+   "inside": true
+  },
+  {
+   "product": "Red Kitchen Scales",
+   "low": 22.0,
+   "likely": 76.3,
+   "high": 170.2,
+   "actual": 78.0,
+   "naive": 88.0,
+   "inside": true
+  },
+  {
+   "product": "Set 36 Colouring Pencils Doily",
+   "low": 99.8,
+   "likely": 216.4,
+   "high": 444.6,
+   "actual": 223.0,
+   "naive": 212.0,
+   "inside": true
+  }
+ ]
+}
