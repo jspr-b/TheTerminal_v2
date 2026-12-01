@@ -107,6 +107,12 @@ canvas{position:absolute;left:0;top:42px;right:290px;bottom:0;width:calc(100% - 
 .mbox .mb b{display:block;font-size:15px;margin-bottom:4px}
 .mbox .mb span{font-size:12.5px;color:#666}
 .mbox footer{padding:12px 16px;display:flex;gap:8px;justify-content:flex-end;background:#fafafa;border-top:1px solid #eee}
+.popup-scene{background:rgba(5,5,12,.55);z-index:5}
+.pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:500px;background:#f6f6f7;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+.popbar{height:34px;background:#e3e3e6;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:11.5px;color:#555}
+.popbar .dots{display:flex;gap:6px}.popbar .dots i{width:10px;height:10px;border-radius:50%;background:#c9c9ce;display:block}
+.popurl{flex:1;background:#fff;border-radius:6px;padding:3px 8px;color:#444}
+.pop .perm{margin:0;max-width:none;border-radius:0;box-shadow:none}
 </style></head>
 <body>
 <div class="stage">
@@ -124,16 +130,18 @@ canvas{position:absolute;left:0;top:42px;right:290px;bottom:0;width:calc(100% - 
   </div>
  </div>
 </section>
-<section class="scene" data-s="1">
- <div class="topbar"><span class="logo"><i></i>Shopify · test-z23ov9ar</span><div class="search" style="visibility:hidden"></div></div>
- <div class="perm">
-   <header><div class="appicon"><i></i></div><div><h2>Install The Terminal</h2><span style="color:#616161;font-size:12.5px">Shopify's own screen · the app can only read</span></div></header>
+<section class="scene popup-scene" data-s="1">
+ <div class="pop">
+  <div class="popbar"><span class="dots"><i></i><i></i><i></i></span><span class="popurl">🔒 test-z23ov9ar.myshopify.com/admin/oauth</span></div>
+  <div class="perm">
+   <header><div class="appicon"><i></i></div><div><h2>Allow The Terminal to read your store?</h2><span style="color:#616161;font-size:12.5px">Shopify asks this once · read-only</span></div></header>
    <div class="body">
-    <div class="grp"><b>View products and inventory</b><span>Stock per location, variants</span></div>
-    <div class="grp"><b>View orders and fulfillments</b><span>Sales and where they ship</span></div>
-    <div class="grp"><b>View customers</b><span>Only the city is used</span></div>
+    <div class="grp"><b>Products and inventory</b><span>Stock per location, variants</span></div>
+    <div class="grp"><b>Orders and fulfillments</b><span>Sales and where they ship</span></div>
+    <div class="grp"><b>Customers</b><span>Only the city is used</span></div>
    </div>
-   <footer><button class="sbtn light">Cancel</button><button class="sbtn pulse" data-next="2">Install</button></footer>
+   <footer><button class="sbtn light">Cancel</button><button class="sbtn pulse" data-next="2">Allow</button></footer>
+  </div>
  </div>
 </section>
 <section class="scene" data-s="2">
@@ -160,14 +168,14 @@ canvas{position:absolute;left:0;top:42px;right:290px;bottom:0;width:calc(100% - 
 </section>
 </div>
 <div class="modal" id="modal"><div class="mbox"><header><span>Secure connection · Nango</span><span id="mx" style="cursor:pointer">✕</span></header><div class="mb"><div class="lg" id="mlg"></div><b id="mtitle"></b><span id="msub">Log in and allow read-only access. Your login stays with them and Nango.</span></div><footer><button class="sbtn light" id="mcancel">Cancel</button><button class="sbtn" id="mallow">Allow</button></footer></div></div>
-<div class="counter"><span class="lbl">Merchant clicks</span> <b id="clicks">0</b><div class="steps"><div id="c1">1 · Connect Shopify (our site)</div><div id="c2">2 · Install (Shopify's screen)</div><div id="c3">optional · Turn on predictions</div><div id="c4">optional · each extra app: 2 clicks</div></div></div>
+<div class="counter"><span class="lbl">Merchant clicks</span> <b id="clicks">0</b><div class="steps"><div id="c1">1 · Connect Shopify (our site)</div><div id="c2">2 · Allow (Shopify pop-up)</div><div id="c3">optional · Turn on predictions</div><div id="c4">optional · each extra app: 2 clicks</div></div></div>
 <div class="annot"><b>Mockup</b> · real data from your test store. Starts on our own site. No sign-up form: their Shopify login is their account. Only typed thing: the store name.</div>
 <button class="restart" id="restart">↺ Restart</button>
 <script>
 const scenes=[...document.querySelectorAll('.scene')];let clicks=0;
 const setClicks=()=>{document.getElementById('clicks').textContent=clicks};
 const shopName=()=>(document.getElementById('shop').value.trim()||'your-store');
-function show(i){document.querySelector('.annot').style.display=i===2?'none':'';document.getElementById('restart').style.bottom=i===2?'14px':'';document.querySelectorAll('.topbar .logo').forEach(l=>{if(l.textContent.startsWith('Shopify ·'))l.lastChild.textContent='Shopify · '+shopName()});const w=document.getElementById('who');if(w)w.textContent=shopName();scenes.forEach(s=>s.classList.toggle('show',+s.dataset.s===i));if(i===2)build()}
+function show(i){if(i===1){scenes.forEach(x=>x.classList.toggle('show',+x.dataset.s<=1));document.getElementById('c4')&&0;return}document.querySelector('.annot').style.display=i===2?'none':'';document.getElementById('restart').style.bottom=i===2?'14px':'';document.querySelectorAll('.topbar .logo').forEach(l=>{if(l.textContent.startsWith('Shopify ·'))l.lastChild.textContent='Shopify · '+shopName()});const w=document.getElementById('who');if(w)w.textContent=shopName();scenes.forEach(s=>s.classList.toggle('show',+s.dataset.s===i));if(i===2)build()}
 document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{clicks++;setClicks();document.getElementById('c'+clicks).className='done';show(+b.dataset.next)});
 document.getElementById('restart').onclick=()=>{clicks=0;setClicks();['c1','c2','c3','c4'].forEach(c=>document.getElementById(c).className='');show(0)};
 const cv=document.getElementById('globe'),ctx=cv.getContext('2d');let rot=1.75,pins=[],raf;
