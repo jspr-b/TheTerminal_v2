@@ -62,7 +62,7 @@ canvas{position:absolute;left:0;top:42px;right:290px;bottom:0;width:calc(100% - 
 @keyframes sk{50%{opacity:.5}}
 .plist{display:grid;gap:6px;font-size:12.5px}
 .plist div{display:flex;justify-content:space-between;border-bottom:1px solid #1d1d30;padding:4px 0;animation:in .4s ease}
-.kumo{position:absolute;left:18px;bottom:18px;right:308px;max-width:560px;z-index:4;border:1px solid #2a2a3e;background:#0f0f1a;border-radius:12px;padding:11px 13px;display:none;align-items:center;gap:12px;font-size:12.5px;animation:in .4s ease}
+.kumo{position:absolute;left:210px;bottom:18px;right:308px;max-width:560px;z-index:4;border:1px solid #2a2a3e;background:#0f0f1a;border-radius:12px;padding:11px 13px;display:none;align-items:center;gap:12px;font-size:12.5px;animation:in .4s ease}
 .kumo.show{display:flex}
 .kumo p{margin:0;flex:1;color:#c9c9d8}.kumo p b{color:#e7e7f0}
 .kumo small{display:block;color:#7a7a93;font-size:11.5px;margin-top:1px}
@@ -71,23 +71,46 @@ canvas{position:absolute;left:0;top:42px;right:290px;bottom:0;width:calc(100% - 
 .annot{position:fixed;right:14px;bottom:14px;z-index:20;max-width:280px;font-size:11.5px;color:#9a9ab3;background:#0c0c16;border-radius:10px;padding:9px 11px}
 .annot b{color:#e7e7f0}
 .restart{position:fixed;right:14px;bottom:86px;z-index:20;font-size:11.5px;background:#0c0c16;color:#9a9ab3;border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
+.site{height:100%;background:#080812;color:#e7e7f0;position:relative;overflow:hidden}
+.site:after{content:"";position:absolute;left:50%;bottom:-420px;width:900px;height:900px;transform:translateX(-50%);border-radius:50%;border:1px solid #2a2a3e;background:radial-gradient(circle at 50% 30%,#12122a,#0a0a16 60%);z-index:0}
+.sitebar{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:18px 28px}
+.sitebar .brand{display:flex;align-items:center;gap:9px;font-weight:600}
+.sitebar .appicon,.embed .titlebar .appicon{width:22px;height:22px;border-radius:6px}.sitebar .appicon i{width:12px;height:12px;border-width:1.5px}.sitebar .appicon i:after{display:none}
+.login{color:#9a9ab3;font-size:13px;cursor:pointer}
+.hero{position:relative;z-index:1;max-width:620px;margin:90px auto 0;text-align:center;padding:0 20px}
+.hero h1{font-size:38px;line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
+.hero p{color:#9a9ab3;font-size:15.5px;margin:0 0 28px}
+.connect{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.shopfield{display:flex;align-items:center;gap:8px;border:1px solid #2a2a3e;border-radius:11px;background:#0f0f1a;padding:0 12px;min-width:300px}
+.shopfield input{flex:1;background:transparent;border:0;color:#e7e7f0;font:inherit;font-size:14.5px;padding:12px 0;outline:none;min-width:0}
+.shopfield em{font-style:normal;color:#7a7a93}
+.shopify{display:inline-block;width:16px;height:16px;border-radius:4px;background:#95bf47;flex:none}
+.cbtn{border:0;border-radius:11px;padding:12px 18px;font:inherit;font-weight:600;font-size:14.5px;cursor:pointer;background:#818cf8;color:#0b0b16}
+.cbtn:hover{background:#9aa3fb}
+.fine{margin-top:14px;font-size:12px;color:#7a7a93}
+.full{height:100%}
+.embed .titlebar .url{margin-left:14px;color:#55556d;font-weight:400;font-size:12px}
+.embed .titlebar .who{margin-left:auto;color:#9a9ab3;font-weight:500;font-size:12px}
 </style></head>
 <body>
 <div class="stage">
 <section class="scene" data-s="0">
- <div class="topbar"><span class="logo"><i></i>Shopify App Store</span><div class="search"></div></div>
- <div class="listing">
-  <div class="appicon"><i></i></div>
-  <div><h1>The Terminal</h1><p>Your whole store on a 3D globe: stock, deliveries and tested 14-day predictions by NVIDIA Kumo.</p><div class="stars">Free during pilot · Uses your Shopify login, no new account</div></div>
-  <button class="sbtn pulse" data-next="1">Install</button>
+ <div class="site">
+  <div class="sitebar"><span class="brand"><span class="appicon"><i></i></span>The Terminal</span><a class="login">Log in with Shopify</a></div>
+  <div class="hero">
+   <h1>Your whole store, live on a globe</h1>
+   <p>Stock, deliveries and tested 14-day predictions by NVIDIA Kumo. Connect your Shopify store, no new account needed.</p>
+   <form class="connect" onsubmit="return false">
+    <div class="shopfield"><span class="shopify"></span><input id="shop" placeholder="your-store" value="test-z23ov9ar" spellcheck="false"><em>.myshopify.com</em></div>
+    <button class="cbtn pulse" data-next="1">Connect Shopify →</button>
+   </form>
+   <div class="fine">Read-only: we can never change your store · Free during pilot</div>
+  </div>
  </div>
- <div class="shots"><div></div><div></div><div></div></div>
 </section>
 <section class="scene" data-s="1">
- <div class="topbar"><span class="logo"><i></i>test-z23ov9ar</span><div class="search"></div></div>
- <div class="admin">
-  <div class="nav"><div>Home</div><div>Orders</div><div>Products</div><div>Customers</div><div class="sep"></div><div class="on">Apps</div></div>
-  <div><div class="perm">
+ <div class="topbar"><span class="logo"><i></i>Shopify · test-z23ov9ar</span><div class="search" style="visibility:hidden"></div></div>
+ <div class="perm">
    <header><div class="appicon"><i></i></div><div><h2>Install The Terminal</h2><span style="color:#616161;font-size:12.5px">Shopify's own screen · the app can only read</span></div></header>
    <div class="body">
     <div class="grp"><b>View products and inventory</b><span>Stock per location, variants</span></div>
@@ -95,15 +118,12 @@ canvas{position:absolute;left:0;top:42px;right:290px;bottom:0;width:calc(100% - 
     <div class="grp"><b>View customers</b><span>Only the city is used</span></div>
    </div>
    <footer><button class="sbtn light">Cancel</button><button class="sbtn pulse" data-next="2">Install</button></footer>
-  </div></div>
  </div>
 </section>
 <section class="scene" data-s="2">
- <div class="topbar"><span class="logo"><i></i>test-z23ov9ar</span><div class="search"></div></div>
- <div class="admin">
-  <div class="nav"><div>Home</div><div>Orders</div><div>Products</div><div>Customers</div><div class="sep"></div><div>Apps</div><div class="on" style="padding-left:18px">The Terminal</div></div>
+ <div class="full">
   <div class="embed">
-   <div class="titlebar"><span class="appicon"><i></i></span>The Terminal</div>
+   <div class="titlebar"><span class="appicon"><i></i></span>The Terminal<span class="url">theterminal.app/command</span><span class="who" id="who">test-z23ov9ar</span></div>
    <div class="load"><span id="bar"></span></div>
    <div class="status" id="status"><b>Bringing in your store…</b></div>
    <canvas id="globe"></canvas>
@@ -121,13 +141,14 @@ canvas{position:absolute;left:0;top:42px;right:290px;bottom:0;width:calc(100% - 
  </div>
 </section>
 </div>
-<div class="counter"><span class="lbl">Merchant clicks</span> <b id="clicks">0</b><div class="steps"><div id="c1">1 · Install (App Store)</div><div id="c2">2 · Install (Shopify's screen)</div><div id="c3">optional · Turn on predictions</div></div></div>
-<div class="annot"><b>Mockup</b> · real data from your test store. No sign-up, no forms, no store name to type: Shopify already knows the store and the login.</div>
+<div class="counter"><span class="lbl">Merchant clicks</span> <b id="clicks">0</b><div class="steps"><div id="c1">1 · Connect Shopify (our site)</div><div id="c2">2 · Install (Shopify's screen)</div><div id="c3">optional · Turn on predictions</div></div></div>
+<div class="annot"><b>Mockup</b> · real data from your test store. Starts on our own site. No sign-up form: their Shopify login is their account. Only typed thing: the store name.</div>
 <button class="restart" id="restart">↺ Restart</button>
 <script>
 const scenes=[...document.querySelectorAll('.scene')];let clicks=0;
 const setClicks=()=>{document.getElementById('clicks').textContent=clicks};
-function show(i){scenes.forEach(s=>s.classList.toggle('show',+s.dataset.s===i));if(i===2)build()}
+const shopName=()=>(document.getElementById('shop').value.trim()||'your-store');
+function show(i){document.querySelectorAll('.topbar .logo').forEach(l=>{if(l.textContent.startsWith('Shopify ·'))l.lastChild.textContent='Shopify · '+shopName()});const w=document.getElementById('who');if(w)w.textContent=shopName();scenes.forEach(s=>s.classList.toggle('show',+s.dataset.s===i));if(i===2)build()}
 document.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{clicks++;setClicks();document.getElementById('c'+clicks).className='done';show(+b.dataset.next)});
 document.getElementById('restart').onclick=()=>{clicks=0;setClicks();['c1','c2','c3'].forEach(c=>document.getElementById(c).className='');show(0)};
 const cv=document.getElementById('globe'),ctx=cv.getContext('2d');let rot=1.75,pins=[],raf;
@@ -159,7 +180,7 @@ function build(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(raf
  T(1900,()=>{st.innerHTML='<b>Bringing in your store…</b> products';pl.innerHTML=''});
  PRODUCTS.forEach((n,i)=>T(2000+i*300,()=>{pl.insertAdjacentHTML('beforeend',`<div>${n}</div>`);document.getElementById('k-prod').textContent=Math.round((i+1)*17/5);bar.style.width=(40+i*6)+'%'}));
  T(3700,()=>{st.innerHTML='<b>Bringing in your store…</b> stock';let v=0;const iv=setInterval(()=>{v=Math.min(28,v+4);document.getElementById('k-stock').textContent=v;if(v>=28)clearInterval(iv)},80);bar.style.width='85%'});
- T(4500,()=>{document.getElementById('k-ord').textContent='0';bar.style.width='100%';st.innerHTML='<span class="live"></span><b>Live</b> · test-z23ov9ar.myshopify.com · updates by itself'});
+ T(4500,()=>{document.getElementById('k-ord').textContent='0';bar.style.width='100%';st.innerHTML='<span class="live"></span><b>Live</b> · '+shopName()+'.myshopify.com · updates by itself'});
  T(5200,()=>{k.innerHTML='<p><b>Turn on 14-day predictions?</b> NVIDIA Kumo gets sales numbers per product. Never names, emails or addresses.<small>Starts once your store has a few weeks of sales. Change any time.</small></p><button class="klater" id="klater">Not now</button><button class="kbtn" id="kon">Turn on</button>';k.className='kumo show';
    document.getElementById('kon').onclick=()=>{clicks++;setClicks();document.getElementById('c3').className='done';k.innerHTML='<p><b>Predictions on.</b> They appear on your products once there are a few weeks of sales.</p>'};
    document.getElementById('klater').onclick=()=>{k.innerHTML='<p>Predictions off. Turn them on any time in Settings.</p>'}});
