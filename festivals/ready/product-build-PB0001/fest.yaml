@@ -10,8 +10,11 @@ metadata:
   status_history:
     - status: planning
       timestamp: 2026-12-01T13:48:36.749426Z
-      path: /Users/jasperbutter/TheTerminal_v2/festivals/planning/product-build-PB0001
+      path: festivals/planning/product-build-PB0001
       notes: Festival created
+    - status: ready
+      timestamp: 2026-12-01T14:50:23.090116+01:00
+      path: festivals/ready/product-build-PB0001
 type_config:
   auto_phases:
     - IMPLEMENT

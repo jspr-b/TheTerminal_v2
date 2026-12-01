@@ -138,3 +138,4 @@
 {"ts":"2026-11-16T23:47:36.88899Z","event":"move","id":"KF0001","from":"ready","to":"active"}
 {"ts":"2026-11-27T22:19:04.669252Z","event":"create","id":"PP0001","name":"product-production-ready","status":"planning"}
 {"ts":"2026-12-01T13:48:36.768414Z","event":"create","id":"PB0001","name":"product-build","status":"planning"}
+{"ts":"2026-12-01T13:50:23.087014Z","event":"move","id":"PB0001","from":"planning","to":"ready"}
