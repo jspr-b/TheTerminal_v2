@@ -1,18 +1,20 @@
 ---
+fest_type: gate
+fest_id: 07_fest_commit.md
+fest_name: Fest Commit Changes
+fest_parent: 02_kumo_resilience
+fest_order: 7
+fest_status: completed
 fest_autonomy: high
-fest_created: 2026-12-01T14:49:13.925031+01:00
 fest_gate_id: fest-commit
 fest_gate_type: commit
-fest_id: 07_fest_commit.md
 fest_managed: true
-fest_name: Fest Commit Changes
-fest_order: 7
-fest_parent: 02_kumo_resilience
-fest_status: pending
+fest_created: 2026-12-01T14:49:13.925031+01:00
+fest_updated: 2026-12-02T20:29:25.473025+01:00
 fest_tracking: true
-fest_type: gate
 fest_version: "1.0"
 ---
+
 
 # Gate: Commit Sequence Changes
 
@@ -20,10 +22,10 @@ Commit all changes from this sequence using the `fest commit` command.
 
 ## Pre-Commit Checklist
 
-- [ ] All tests pass
-- [ ] Linting is clean
-- [ ] No debug code or temporary files
-- [ ] No secrets or credentials in staged changes
+- [x] All tests pass
+- [ ] Linting is clean (open: no lint config yet; 09/01 CI)
+- [x] No debug code or temporary files
+- [x] No secrets or credentials in staged changes
 
 ## Commit Command
 
@@ -62,7 +64,15 @@ The following practices are **prohibited** in commit messages:
 
 ## Definition of Done
 
-- [ ] Pre-commit checklist verified
-- [ ] Commit created with `fest commit` (not `git commit`)
-- [ ] Message describes what changed and why
-- [ ] No prohibited content in commit message
+- [x] Pre-commit checklist verified
+- [x] Commit created with `fest commit` (not `git commit`)
+- [x] Message describes what changed and why
+- [x] No prohibited content in commit message
+## Findings (2026-12-02)
+
+- 494 passed, 2 skipped. Secret scan of the sequence's added lines: no key patterns; `.env` git-ignored.
+- Real hosted run after the review fixes: done, 2,686 products, 17 calls, 50,990,605 bytes, 27.7 s; Products page
+  shows ranges on all 30 best-seller cards (browser, 1440 px).
+- Demo note: docs/demos/m2-kumo-resilience.md.
+- Sequence commits: a64a822 (retries), 325c29b, 2e74394 (first hosted run), 45a4a14 (testing), a924560 (review),
+  e3e1c69 (fixes), and this gate's fest commit.
