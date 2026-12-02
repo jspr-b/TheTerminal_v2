@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>The Terminal: where we stand</title>
+<style>
+body{font-size:14px}h2{font-size:15px;margin:18px 0 8px}
+.floors{display:grid;gap:6px}
+.f{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;border:1px solid var(--border);border-radius:10px;padding:9px 12px;background:var(--card)}
+.f b{font-weight:600}.f small{display:block;color:var(--muted-foreground);font-size:12px}
+.n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;border:1px solid var(--border)}
+.done .n{background:#34d399;color:#06281c;border:0}.half .n{background:#fbbf24;color:#2b1d00;border:0}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--border);white-space:nowrap}
+.done .tag{color:#34d399}.half .tag{color:#fbbf24}.todo .tag{color:var(--muted-foreground)}
+.bar{height:8px;border-radius:5px;background:var(--border);overflow:hidden;margin:6px 0 2px}.bar i{display:block;height:100%;background:#34d399}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.card{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--card)}
+.card ul{margin:6px 0 0;padding-left:18px}.card li{margin:3px 0}
+.owner li::marker{content:"👤  "}
+</style>
+<h2>The house: 6 floors to production</h2>
+<div class="floors">
+<div class="f done"><span class="n">1</span><span><b>Real shop data in the app</b><small>UCI shop: 4,707 products, 39,516 orders, every page works</small></span><span class="tag">done</span></div>
+<div class="f half"><span class="n">2</span><span><b>Real Kumo forecasts in the app</b><small>Test passed (85% inside the range). 2,686 products predicted and saved. Left: final checks</small></span><span class="tag">almost</span></div>
+<div class="f todo"><span class="n">3</span><span><b>Runs by itself</b><small>Nothing runs on its own yet: no nightly Kumo, no hourly import</small></span><span class="tag">not started</span></div>
+<div class="f todo"><span class="n">4</span><span><b>Backtests decide what shows</b><small>One test done by hand; the automatic check and claims list are missing</small></span><span class="tag">not started</span></div>
+<div class="f todo"><span class="n">5</span><span><b>Online at a real address</b><small>Only on your Mac. No hosting, no automatic tests, no monitoring</small></span><span class="tag">not started</span></div>
+<div class="f half"><span class="n">6</span><span><b>Sign in with Shopify + subscription</b><small>Connect-Shopify onboarding built. Missing: real login, payment, account page</small></span><span class="tag">started</span></div>
+</div>
+<div class="bar"><i style="width:30%"></i></div><small style="color:var(--muted-foreground)">Roughly 30% of the way (festival ticks say 19 of 97 tasks; the code is a bit ahead of the ticks)</small>
+<h2>What we have vs. what is missing</h2>
+<div class="cols">
+<div class="card"><b>✅ Works</b><ul><li>Command globe, Products galaxy + cards, product page, Customers</li><li>Kumo 14-day ranges on real data</li><li>Connect Shopify page (2 clicks to first forecast)</li><li>Shopify via Nango: products, stock, locations, orders, customers (hourly)</li><li>482 tests, privacy guard for Kumo</li></ul></div>
+<div class="card"><b>🟡 Built, not proven</b><ul><li>Shopify “Allow” step (needs your login)</li><li>Forecasts on your test store (0 orders)</li><li>Sell-out risk (needs a backtest)</li><li>Ads, Money, Support pages (no data source yet)</li></ul></div>
+<div class="card"><b>⬜ Missing</b><ul><li>Nightly Kumo + automatic import</li><li>Backtest tool that decides what shows</li><li>Full order history, deliveries, refunds from Shopify</li><li>Live updates, hosting, monitoring</li><li>Real login, subscription, privacy pages</li></ul></div>
+</div>
+<h2>Only you can do</h2>
+<div class="card owner"><ul><li>Click “Allow” on your test store (5 min)</li><li>Find a pilot store with real sales</li><li>NVIDIA terms in writing, Shopify customer-data approval, “read all orders” request</li><li>Choose billing (Shopify Billing advised) and hosting</li></ul></div>

@@ -86,3 +86,5 @@ Test #30, #31 and #34 directly, because totals were Kumo's weak spot.
 - The sales threshold for "too few sales to predict". Set it in step 4.
   Early sign: products with 0-2 orders in a window had 181% error.
 - Are the right panel and bottom drawer on the map page only? Assumed yes.
+
+- 2026-12-02 status review: `planning/status-review-SR0001` (what exists, what is missing, ordered plan, owner decisions).

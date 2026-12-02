@@ -1,0 +1,50 @@
+version: "1.0"
+metadata:
+  id: SR0001
+  uuid: 86ace291-3c33-4b39-bb52-65e20313f4ff
+  name: status-review
+  goal: Where The Terminal stands on 2026-12-02 and what is still needed for production v1
+  festival_type: research
+  created_at: 2026-12-02T19:13:53.535776Z
+  initial_size_bytes: 61889
+  status_history:
+    - status: planning
+      timestamp: 2026-12-02T19:13:53.535776Z
+      path: /Users/jasperbutter/TheTerminal_v2/festivals/planning/status-review-SR0001
+      notes: Festival created
+type_config:
+  auto_phases:
+    - INGEST
+    - RESEARCH
+    - SYNTHESIZE
+quality_gates:
+  enabled: true
+  auto_append: true
+  implementation:
+    - id: testing
+      template: gates/implementation/QUALITY_GATE_TESTING
+      name: Testing and Verification
+      enabled: true
+    - id: review
+      template: gates/implementation/QUALITY_GATE_REVIEW
+      name: Code Review
+      enabled: true
+    - id: iterate
+      template: gates/implementation/QUALITY_GATE_ITERATE
+      name: Review Results and Iterate
+      enabled: true
+    - id: fest-commit
+      template: gates/implementation/QUALITY_GATE_FEST_COMMIT
+      name: Fest Commit Changes
+      enabled: true
+excluded_patterns:
+  - '*_planning'
+  - '*_research'
+  - '*_requirements'
+  - '*_docs'
+templates:
+  task_default: tasks/SIMPLE
+  prefer_simple: true
+tracking:
+  enabled: true
+  checksum_file: .festival-checksums.json
