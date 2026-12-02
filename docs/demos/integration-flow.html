@@ -1,0 +1,134 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Terminal: integrations and data flow (2026-12-02)</title>
+<style>
+:root{--ok:#34d399;--part:#fbbf24;--no:#6b7280;--bad:#f87171}
+body{font-size:13.5px;line-height:1.4}
+h2{font-size:15px;margin:20px 0 8px;font-weight:600}
+.sub{color:var(--muted-foreground);font-size:12.5px;margin:-4px 0 10px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted-foreground);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* journey */
+.journey{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.step{flex:1 0 118px;border:1px solid var(--border);border-radius:10px;padding:9px 10px;background:var(--card);position:relative;cursor:pointer}
+.step b{display:block;font-weight:600;font-size:12.5px;margin:3px 0 2px}
+.step small{color:var(--muted-foreground);font-size:11.5px}
+.step .n{font-size:11px;color:var(--muted-foreground)}
+.step::after{content:"→";position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--muted-foreground);font-size:12px}
+.step:last-child::after{content:""}
+.bar{height:3px;border-radius:2px;position:absolute;left:0;right:0;top:0}
+/* matrix */
+.wrap{overflow-x:auto}
+table{border-collapse:separate;border-spacing:4px;min-width:860px;width:100%}
+th{font-weight:600;font-size:11.5px;color:var(--muted-foreground);text-align:left;padding:2px 4px;vertical-align:bottom}
+th small{display:block;font-weight:400;font-size:10.5px}
+td.src{font-weight:600;white-space:nowrap;padding-right:6px}
+td.src small{display:block;font-weight:400;color:var(--muted-foreground);font-size:11px}
+td.c{border-radius:8px;padding:6px 8px;font-size:11.5px;cursor:pointer;border:1px solid var(--border);background:var(--card);vertical-align:top;min-width:86px}
+td.c::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+td.ok::before{background:var(--ok)} td.part::before{background:var(--part)} td.no::before{background:var(--no)} td.bad::before{background:var(--bad)}
+td.c:hover,td.c.sel,.step.sel{outline:2px solid var(--accent);outline-offset:-1px}
+.pct{font-family:ui-monospace,monospace;font-size:11.5px;color:var(--muted-foreground)}
+.meter{height:6px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:3px;width:90px}.meter i{display:block;height:100%;background:var(--ok)}
+/* detail */
+.detail{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--card);margin-top:8px;min-height:44px}
+.detail b{font-weight:600}
+.detail .muted{color:var(--muted-foreground)}
+/* security */
+.sec{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px}
+.s{border:1px solid var(--border);border-radius:9px;padding:7px 10px;background:var(--card);font-size:12.5px}
+.s small{display:block;color:var(--muted-foreground);font-size:11.5px}
+.s::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.s.ok::before{background:var(--ok)} .s.part::before{background:var(--part)} .s.no::before{background:var(--no)}
+.next{counter-reset:n;display:grid;gap:5px}
+.next div{border:1px solid var(--border);border-radius:9px;padding:7px 10px;background:var(--card);font-size:12.5px}
+.next div::before{counter-increment:n;content:counter(n);display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#0b0b16;font-size:11px;font-weight:700;margin-right:8px}
+.you{color:var(--part);font-size:11.5px}
+</style></head><body>
+
+<div class="legend"><span><i style="background:var(--ok)"></i>works</span><span><i style="background:var(--part)"></i>partly / built but not proven</span><span><i style="background:var(--no)"></i>not built</span><span><i style="background:var(--bad)"></i>missing and needed for real shops</span></div>
+
+<h2>1. A client's journey (onboarding)</h2>
+<p class="sub">Click a step for details. Time from start to the first forecast: 2 clicks.</p>
+<div class="journey" id="journey"></div>
+
+<h2>2. Every data source, from the client's app to the screen</h2>
+<p class="sub">Read left to right: how far each app's data gets. Click any box.</p>
+<div class="wrap"><table id="m"></table></div>
+<div class="detail" id="d"><span class="muted">Click a box above or below to see what is there, what is missing and how it was checked.</span></div>
+
+<h2>3. Security</h2>
+<div class="sec" id="sec"></div>
+
+<h2>4. Proposed next steps (integrations, endpoints, security first)</h2>
+<div class="next">
+ <div><b>Finish onboarding + real login.</b> Your "Allow" click, a real sign-in instead of the test token, Nango's connection message to our server. <span class="you">You: 5-min Allow click</span></div>
+ <div><b>Shopify privacy webhooks + the two missing Shopify syncs</b> (refunds, deliveries), so real stores can be connected safely and deliveries reach the globe.</div>
+ <div><b>Stripe</b>: Nango setup, sync, import, endpoint, Money page filled with real numbers (no predictions until a real store has history). <span class="you">You: a Stripe test account</span></div>
+ <div><b>Gorgias</b>, same route. <span class="you">You: a Gorgias trial</span></div>
+ <div><b>Ads</b> (Google, Meta, TikTok), same route; last because access takes weeks. <span class="you">You: request Google Ads developer token + Meta app review now</span></div>
+</div>
+
+<script>
+const J=[
+ {n:"1",t:"Our website",s:"store name + Connect",st:"ok",d:"<b>/start</b> page on our site (not inside Shopify). Store name, ticked Kumo box (numbers only, never names). Built and checked in the browser at phone, tablet and desktop size."},
+ {n:"2",t:"Shopify pop-up",s:"log in + Allow",st:"part",d:"Opens through Nango with read-only permissions (products, stock, locations, orders, customers, deliveries). Checked up to Shopify's real login page. <b>Not yet clicked through with a real login</b>: needs you."},
+ {n:"3",t:"We check it",s:"is it really yours?",st:"ok",d:"Our server asks Nango whether this connection belongs to the person who started it, and that it is Shopify. Tested; breaking the check on purpose makes the test fail. <span class='muted'>Missing: Nango's own message to our server (webhook), needed once we are online.</span>"},
+ {n:"4",t:"Store copied in",s:"automatic",st:"ok",d:"Locations, products, stock, customers and orders are copied into our database; the globe fills itself. Your test store came in this way (3 locations, 17 products, 0 orders)."},
+ {n:"5",t:"Kumo predicts",s:"automatic, only with OK",st:"ok",d:"If the box was ticked, Kumo runs right after the copy. Real run on the UCI shop: 2,686 products, 17 calls, 28 s. Without the OK nothing goes to NVIDIA (tested). A store without sales says <i>Waiting for your sales</i>."},
+ {n:"6",t:"Command opens",s:"first forecast",st:"ok",d:"Welcome panel: counts coming in, then the first 14-day ranges. Optional cards for Ads, Payments, Support say <b>Soon</b> (not connected to anything yet)."},
+ {n:"7",t:"Extra apps",s:"+2 clicks each",st:"no",d:"Ads, Stripe/PayPal and Gorgias are not set up in Nango yet. See the table below."},
+];
+const cols=[["Onboarding","client clicks"],["Nango","connection"],["Sync scripts","copy from app"],["Import","into our DB"],["Our tables","stored"],["Kumo","predictions"],["Endpoints","our API"],["Pages","on screen"]];
+const R=[
+ {k:"Shopify",sub:"store, orders, stock",cells:[
+  ["ok","Connect Shopify","Built: /start → Shopify Allow → back on Command. Allow step waits on your login."],
+  ["ok","connected","Nango integration 'shopify' with read-only permissions; your test store test-z23ov9ar connected, synced hourly, all runs SUCCESS."],
+  ["part","5 of 8","Works: products, stock levels, locations, orders, customers. <b>Missing:</b> refunds, deliveries (fulfillments), abandoned checkouts. Festival 07/02-03."],
+  ["part","5 models","Imports locations, products, stock, customers, orders (with order lines). Refunds/deliveries can't be imported until their syncs exist."],
+  ["ok","ready","orders, order_lines, products, variants, stock, locations, customers; refunds and fulfillments tables exist but get no Shopify data yet (refunds has 80 rows from the UCI file)."],
+  ["ok","demand live","Kumo Relational: 14-day range per product, tested (85% inside the range). Sell-out risk, returns, per location, delays: planned (sequences 08-12)."],
+  ["ok","~20 routes","command, products, product, customers (dots, city, regions, card), pairs, track record, onboarding, consent, forecasts. Every one checks the login and the shop."],
+  ["ok","4 pages","Command globe, Products galaxy + cards, product page, Customers."]]},
+ {k:"Stripe",sub:"payments",cells:[
+  ["no","Soon","Card in the welcome panel says Soon."],["no","—","Not set up in Nango. Needs a Stripe (test) account."],["no","—","No sync scripts."],["no","—","No importer."],
+  ["part","empty","Tables payments, disputes, refunds, subscriptions exist in our database but nothing fills them."],
+  ["no","#27-#34","Planned only (sequence 19). Needs a real store's payment history to test."],
+  ["part","page state","The page endpoint answers 'connect Stripe to see this'; no data endpoints."],["part","empty Money page","Page exists, shows what it would show once connected."]]},
+ {k:"PayPal",sub:"payments",cells:[
+  ["no","—","Not offered yet."],["no","—","Not set up."],["no","—",""],["no","—",""],["part","shared","Would use the same payment tables as Stripe."],["no","—","Same ideas as Stripe."],["no","—",""],["part","Money page","Same page as Stripe."]]},
+ {k:"Gorgias",sub:"support tickets",cells:[
+  ["no","Soon","Card says Soon."],["no","—","Not set up in Nango. Needs a Gorgias account."],["no","—",""],["no","—",""],
+  ["part","empty","support_tickets table exists, empty."],["no","#23-#26","Planned (sequence 21). Ticket text never goes to NVIDIA."],
+  ["part","page state","Page endpoint only."],["part","empty Support page",""]]},
+ {k:"Google Ads",sub:"campaigns",cells:[
+  ["no","Soon",""],["no","—","Not set up. Needs a Google Ads developer token (Google approval, can take weeks)."],["no","—",""],["no","—",""],
+  ["part","empty","ad_campaigns, ads, ad_daily_metrics exist, empty."],["no","#13-#22","Planned (sequence 20)."],["part","page state",""],["part","empty Ads page",""]]},
+ {k:"Meta / TikTok",sub:"ads",cells:[
+  ["no","Soon",""],["no","—","Not set up. Meta needs an app review."],["no","—",""],["no","—",""],["part","empty","Same ad tables."],["no","#13-#22",""],["part","page state",""],["part","empty Ads page",""]]},
+];
+const S=[
+ ["ok","Each shop sees only its own data","Every endpoint checks you belong to the shop; tests try another shop's data and must get 'no access'."],
+ ["ok","Read-only on Shopify","We can never change a client's store."],
+ ["ok","Nothing to NVIDIA without the OK","Box on the website; also enforced on the manual run button (409)."],
+ ["ok","No names, emails or addresses to NVIDIA","Only sales numbers per product per day; tested."],
+ ["ok","Keys stay on the server","NVIDIA and Nango keys only in a hidden .env file; never in the website code."],
+ ["ok","Connection really belongs to you","Checked with Nango before a shop is created."],
+ ["part","Login","The server checks real logins, but the website still uses a test login. Sequence 16."],
+ ["no","Nango message to our server","Webhook with signature check, needed when online. Sequence 04/16."],
+ ["no","Shopify privacy webhooks","Required by Shopify before real shops: data request, delete customer, delete shop. Sequence 15."],
+ ["no","Online safety","Hosting, automatic tests on every change, monitoring. Sequence 14."],
+];
+const dEl=document.getElementById('d');
+function show(el,html){document.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));el.classList.add('sel');dEl.innerHTML=html}
+const j=document.getElementById('journey');
+J.forEach(x=>{const e=document.createElement('div');e.className='step';e.innerHTML=`<span class="bar" style="background:var(--${x.st})"></span><span class="n">step ${x.n}</span><b>${x.t}</b><small>${x.s}</small>`;e.onclick=()=>show(e,`<b>${x.t}</b> · ${x.d}`);j.appendChild(e)});
+const m=document.getElementById('m');
+m.innerHTML='<tr><th></th>'+cols.map(c=>`<th>${c[0]}<small>${c[1]}</small></th>`).join('')+'<th>how far</th></tr>';
+R.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML=`<td class="src">${r.k}<small>${r.sub}</small></td>`;
+ let score=0;r.cells.forEach((c,i)=>{score+=c[0]==='ok'?1:c[0]==='part'?0.5:0;const td=document.createElement('td');td.className='c '+c[0];td.textContent=c[1];td.onclick=()=>show(td,`<b>${r.k} · ${cols[i][0]}</b> · ${c[2]||'Not built yet.'}`);tr.appendChild(td)});
+ const p=Math.round(score/r.cells.length*100);const t=document.createElement('td');t.innerHTML=`<span class="pct">${p}%</span><div class="meter"><i style="width:${p}%"></i></div>`;tr.appendChild(t);m.appendChild(tr)});
+const sec=document.getElementById('sec');
+S.forEach(s=>{const e=document.createElement('div');e.className='s '+s[0];e.innerHTML=`${s[1]}<small>${s[2]}</small>`;sec.appendChild(e)});
+</script>
+</body></html>
