@@ -10,22 +10,22 @@ fest_created: 2026-12-02T16:16:29.542203+01:00
 fest_tracking: true
 ---
 
-# Task: [REPLACE: Task Name]
+# Task: Extra apps: Ads, Payments, Support
 
 ## Objective
 
-[REPLACE: One sentence describing what this task accomplishes]
+The "More data, more predictions" cards connect Ads, Payments and Support in 2 clicks each through Nango.
 
 ## Requirements
 
-- [ ] [REPLACE: Requirement 1]
-- [ ] [REPLACE: Requirement 2]
+- [x] Cards with brand icons and what each unlocks; "Soon" until the integration exists in Nango
+- [ ] Stripe in Nango + sync + import
+- [ ] Google Ads / Meta (need developer token / app review by the owner)
 
-## Implementation
+## Findings
 
-[REPLACE: How to implement - steps, code locations, patterns to follow, actual code for each location, assume this document will be followed like a tutorial]
+- Not set up in Nango yet, so the cards say "Soon" instead of a button that fails.
 
 ## Done When
 
-- [ ] All requirements met
-- [ ] [REPLACE: Specific verification criterion]
+- [ ] At least one extra app connects for real
