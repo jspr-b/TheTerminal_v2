@@ -29,6 +29,13 @@ Owner-approved onboarding (docs/mockups/onboarding.html): store name + Connect S
 - Browser: Connect opened Shopify's real login (accounts.shopify.com). Nango's closed-window check fired while Shopify was still open: removed, Cancel link instead.
 - Local only: Nango tells the backend through the browser (complete call), checked server-side; the auth webhook comes with hosting.
 
+### Owner click-through 2026-12-02 (first try)
+- Our side worked: POST /onboarding/session -> Nango connect session 201; Shopify's pop-up opened.
+- Shopify refused: "Oauth error invalid_request: The redirect_uri and application url must have matching hosts".
+  Cause: the Shopify app (client id ending cdbb, Nango integration "shopify") has an App URL on another host than
+  Nango's callback (https://api.nango.dev/oauth/callback). Fix is in the owner's Shopify Dev Dashboard: App URL
+  https://api.nango.dev, redirect URL https://api.nango.dev/oauth/callback, not embedded; release a new version.
+
 ## Done When
 
 - [ ] Owner connects test-z23ov9ar through /start and lands on Command with his store
