@@ -26,6 +26,7 @@ import { attention, type AttentionItem } from "./attention";
 import GlobeMap, { type PlacedCustomer, type FocusProduct, type OrderCity, type PlacedLocation } from "./GlobeMap";
 import Sidebar from "./Sidebar";
 import StorePanel, { STORE_W } from "./StorePanel";
+import WelcomePanel from "./WelcomePanel";
 
 function addressOf(l: CommandLocation): string | null {
   return l.city ? [l.city, l.province, l.country].filter(Boolean).join(", ") : null;
@@ -60,6 +61,8 @@ export default function Command() {
   const [track, setTrack] = useState<TrackRecord | null>(() => cached<TrackRecord>(`track-record:${DEV_MERCHANT}`));
   const [cities, setCities] = useState<OrderCity[]>([]);
   const [storeOpen, setStoreOpen] = useState(true);
+  // Right after onboarding (/start): the store builds itself and Kumo's first ranges appear (owner-approved design)
+  const [welcome, setWelcome] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("welcome") === "1");
   const [attnOpen, setAttnOpen] = useState(true);
   const [focus, setFocus] = useState<FocusProduct | null>(null);
   // A green dot is one customer: their card replaces "Your store" in the right panel.
@@ -180,7 +183,16 @@ export default function Command() {
             insets={insets}
           />
           {error && <div className="glass absolute left-14 top-3 z-10 rounded-lg px-3 py-2 text-red-300">{error}</div>}
-          {data && att && (
+          {welcome && (
+            <WelcomePanel
+              bottom={insets.bottom}
+              onDone={() => {
+                setWelcome(false);
+                window.history.replaceState(null, "", "/command");
+              }}
+            />
+          )}
+          {data && att && !welcome && (
             <StorePanel
               open={storeOpen}
               onClose={() => setStoreOpen(false)}

@@ -51,8 +51,9 @@ async def main() -> None:
                               params={"provider_config_key": INTEGRATION})).json()
     shop = (detail.get("connection_config") or {}).get("subdomain") or "your store"
     with psycopg.connect(DB, autocommit=True) as db:
-        db.execute("insert into merchants (id, name, status, currency) values (%s, %s, 'active', 'EUR') on conflict (id) do nothing",
-                   (MERCHANT, f"Your Shopify test store ({shop}.myshopify.com, via Nango)"))
+        db.execute("insert into merchants (id, name, status, currency, shop_domain) values (%s, %s, 'active', 'EUR', %s) "
+                   "on conflict (id) do update set shop_domain = excluded.shop_domain",
+                   (MERCHANT, f"Your Shopify test store ({shop}.myshopify.com, via Nango)", shop))
         db.execute("insert into merchant_users (merchant_id, user_id) values (%s, %s) on conflict do nothing", (MERCHANT, DEMO_USER))
         row = db.execute(
             """insert into merchant_integrations (merchant_id, provider, nango_connection_id, nango_integration_id, status, account_label, connected_at)

@@ -259,7 +259,10 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "";
 // Local development only, until the login screen exists.
 const DEV_TOKEN = process.env.NEXT_PUBLIC_DEV_TOKEN ?? "";
-export const DEV_MERCHANT = process.env.NEXT_PUBLIC_DEV_MERCHANT ?? "";
+/** The shop being viewed: the one just connected in onboarding (saved in this browser), else the demo shop. */
+export const MERCHANT_KEY = "terminal.merchant";
+export const DEV_MERCHANT =
+  (typeof window !== "undefined" && window.localStorage.getItem(MERCHANT_KEY)) || (process.env.NEXT_PUBLIC_DEV_MERCHANT ?? "");
 
 /** Thrown for any failed read. The message is plain words; the status is for the developer console. */
 export class ApiError extends Error {
@@ -290,7 +293,75 @@ async function get<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+async function post<T>(path: string, body: unknown, method = "POST"): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      method,
+      headers: { Authorization: `Bearer ${DEV_TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError("Could not reach The Terminal.", 0);
+  }
+  if (!res.ok) {
+    let message = "Something went wrong.";
+    try {
+      const d = (await res.json()) as { detail?: unknown };
+      if (typeof d.detail === "string") message = d.detail;
+    } catch {
+      /* keep the plain message */
+    }
+    throw new ApiError(message, res.status);
+  }
+  return (await res.json()) as T;
+}
+
 const enc = encodeURIComponent;
+
+// ---- Onboarding (owner-approved docs/mockups/onboarding.html) ----
+
+export interface OnboardingSession {
+  token: string;
+  shop: string;
+}
+
+export interface OnboardingStatus {
+  shop: string | null;
+  import_status: "none" | "connecting" | "connected" | "importing" | "synced" | "error" | "revoked";
+  import_error: string | null;
+  kumo_consent: boolean;
+  kumo_status: "off" | "waiting" | "running" | "done" | "skipped" | "failed";
+  locations: number;
+  products: number;
+  orders: number;
+  predictions: number;
+}
+
+export function startOnboarding(shop: string): Promise<OnboardingSession> {
+  return post<OnboardingSession>("/onboarding/session", { shop });
+}
+
+export function completeOnboarding(connectionId: string, kumoConsent: boolean): Promise<{ merchant_id: string }> {
+  return post("/onboarding/complete", { connection_id: connectionId, kumo_consent: kumoConsent });
+}
+
+export function getOnboardingStatus(merchantId: string): Promise<OnboardingStatus> {
+  return get<OnboardingStatus>(`/merchants/${enc(merchantId)}/onboarding-status`);
+}
+
+export function setKumoConsent(merchantId: string, on: boolean): Promise<{ kumo_consent: boolean }> {
+  return post(`/merchants/${enc(merchantId)}/kumo-consent`, { kumo_consent: on }, "PUT");
+}
+
+/** Runs Kumo now for this shop (the owner just turned predictions on). Kumo only runs with the owner's OK. */
+export function startForecast(merchantId: string): Promise<{ status: string }> {
+  return post(`/merchants/${enc(merchantId)}/forecasts`, {});
+}
+
+export function getMyMerchants(): Promise<{ id: string; name: string; shop: string | null }[]> {
+  return get(`/me/merchants`);
+}
 
 export function getCommand(merchantId: string): Promise<CommandView> {
   return get<CommandView>(`/merchants/${enc(merchantId)}/command`);

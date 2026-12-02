@@ -525,6 +525,61 @@ class OntologyService:
             """select distinct on (model, query_name) model, query_name, status, finished_at
                from kumo_runs where merchant_id = %s order by model, query_name, created_at desc""", (merchant_id,))
 
+    # --- onboarding (app/onboarding.py) ---
+    async def onboard_shop(self, user_id: UUID, shop: str, connection_id: str, integration_key: str, consent: bool) -> tuple[UUID, dict]:
+        """Create the shop for a verified Shopify connection, or reuse it when the same owner connects again."""
+        async with self.pool.connection() as conn:
+            async with conn.transaction():
+                cur = await conn.execute(
+                    """select m.id from merchants m join merchant_users mu on mu.merchant_id = m.id
+                       where mu.user_id = %s and m.shop_domain = %s limit 1""", (user_id, shop))
+                row = await cur.fetchone()
+                if row:
+                    merchant = row["id"]
+                else:
+                    cur = await conn.execute("insert into merchants (name, status, shop_domain) values (%s, 'active', %s) returning id",
+                                             (f"{shop}.myshopify.com", shop))
+                    merchant = (await cur.fetchone())["id"]
+                    await conn.execute("insert into merchant_users (merchant_id, user_id) values (%s, %s)", (merchant, user_id))
+                await conn.execute("update merchants set kumo_consent = %s, kumo_consent_at = case when %s then now() else kumo_consent_at end where id = %s",
+                                   (consent, consent, merchant))
+                cur = await conn.execute(
+                    """insert into merchant_integrations (merchant_id, provider, nango_connection_id, nango_integration_id, status, account_label, connected_at)
+                       values (%s, 'shopify', %s, %s, 'connected', %s, now())
+                       on conflict (merchant_id, provider, nango_connection_id) do update set status = 'connected'
+                       returning id, provider, nango_connection_id, nango_integration_id""",
+                    (merchant, connection_id, integration_key, f"{shop}.myshopify.com"))
+                integration = await cur.fetchone()
+        return merchant, dict(integration)
+
+    async def kumo_consent(self, merchant_id: UUID) -> bool:
+        row = await self._one("select kumo_consent from merchants where id = %s", (merchant_id,))
+        return bool(row and row["kumo_consent"])
+
+    async def set_kumo_consent(self, merchant_id: UUID, consent: bool) -> None:
+        async with self.pool.connection() as conn:
+            await conn.execute("update merchants set kumo_consent = %s, kumo_consent_at = case when %s then now() else kumo_consent_at end where id = %s",
+                               (consent, consent, merchant_id))
+
+    async def my_merchants(self, user_id: UUID) -> list[dict]:
+        return await self._all(
+            """select m.id, m.name, m.shop_domain from merchants m join merchant_users mu on mu.merchant_id = m.id
+               where mu.user_id = %s order by m.created_at""", (user_id,))
+
+    async def onboarding_status(self, merchant_id: UUID) -> dict:
+        m = await self._one("select shop_domain, kumo_consent from merchants where id = %s", (merchant_id,))
+        integ = await self._one("select status, last_error from merchant_integrations where merchant_id = %s and provider = 'shopify' order by connected_at desc nulls last limit 1", (merchant_id,))
+        run = await self._one("select status from kumo_runs where merchant_id = %s order by created_at desc limit 1", (merchant_id,))
+        counts = await self._one(
+            """select (select count(*) from locations where merchant_id = %(m)s) as locations,
+                      (select count(*) from products where merchant_id = %(m)s) as products,
+                      (select count(*) from orders where merchant_id = %(m)s) as orders,
+                      (select count(*) from predictions where merchant_id = %(m)s) as predictions""", {"m": merchant_id})
+        consent = bool(m and m["kumo_consent"])
+        return {"shop": (m or {}).get("shop_domain"), "import_status": (integ or {}).get("status", "none"),
+                "import_error": (integ or {}).get("last_error"), "kumo_consent": consent,
+                "kumo_status": (run or {}).get("status", "waiting") if consent else "off", **counts}
+
     async def list_integrations(self, merchant_id: UUID) -> list[dict]:
         return await self._all(
             "select id, provider, status, last_sync_at, account_label from merchant_integrations where merchant_id = %s order by provider, connected_at",

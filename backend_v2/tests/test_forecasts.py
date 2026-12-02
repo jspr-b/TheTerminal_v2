@@ -45,6 +45,8 @@ def add_recent_orders(db, shop, n):  # noqa: F811
 
 
 def forecast(client, shop):  # noqa: F811
+    # the owner said yes to Kumo (onboarding); without it the run is refused (test_onboarding)
+    client.put(f"/merchants/{shop.merchant}/kumo-consent", json={"kumo_consent": True}, headers=auth(shop.user))
     return client.post(f"/merchants/{shop.merchant}/forecasts", headers=auth(shop.user))
 
 

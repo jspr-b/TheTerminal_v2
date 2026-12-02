@@ -32,3 +32,5 @@
 {"ts":"2026-12-01T20:11:37.821968Z","event":"completed","task":"001_IMPLEMENT/03_realistic_demo_shop/05_attention_bar_quiet.md"}
 {"ts":"2026-12-01T20:11:48.085206Z","event":"reset","task":"001_IMPLEMENT/02_kumo_resilience/03_first_hosted_run.md"}
 {"ts":"2026-12-01T20:17:41.048604Z","event":"completed","task":"001_IMPLEMENT/02_kumo_resilience/03_first_hosted_run.md"}
+{"ts":"2026-12-02T15:32:22.628062Z","event":"completed","task":"001_IMPLEMENT/04_onboarding/02_live_import.md"}
+{"ts":"2026-12-02T15:32:22.665894Z","event":"completed","task":"001_IMPLEMENT/04_onboarding/03_first_forecast_auto.md"}
