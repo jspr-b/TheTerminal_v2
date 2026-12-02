@@ -1,5 +1,7 @@
 # Festival TODO - Product build (PB0001)
 
+> Old numbering from the first plan; the current order is the "Build order by milestone" table.
+
 **Goal**: Close PP0001's gaps.
 **Status**: Planning
 
@@ -16,17 +18,18 @@
 
 - NVIDIA key (01/03), pilot store (04/03), NVIDIA and Shopify terms (06/02)
 
-## Build order by milestone (CLAUDE.md "How we build"; sequence number = build order)
+## Build order by milestone (CLAUDE.md "How we build"; sequence number = build order; updated 2026-12-02)
 
-| Milestone (visible result) | Sequences | Waits on owner |
+| Milestone | Sequences | Waits on owner |
 |---|---|---|
 | 1. App on real shop data (UCI) | 01 real_data_demo ✅ | |
-| 1b. Every page judgeable: real extras + simulated homes, stock, order details | 02 realistic_demo_shop | |
-| 2. Real Kumo forecasts on the product page | 03 kumo_resilience (retries ✅, budget ✅, first hosted run), 04 proof (backtest tool) | NVIDIA key |
-| 3. Data and forecasts refresh by themselves | 05 auto_refresh (stale 48 h ✅), 06 complete_data, 07 live_updates | read_all_orders request |
-| 4. Backtests decide what is shown | 04 proof (claims register, pilot backtests) | pilot store |
-| 5. App online at a real address | 08 operations, 09 compliance | hosting choice, Shopify level 2, NVIDIA terms |
-| 6. Sign in with Shopify + subscription | 10 sign_in, 11 billing_and_account | Shopify app setup, billing decision |
+| 2. Real Kumo forecasts in the app | 02 kumo_resilience ✅, 03 realistic_demo_shop, 04 onboarding | Allow click on the test store |
+| 3. Backtests decide what is shown | 05 proof | pilot store (pilot backtests) |
+| 4. Runs by itself, all Shopify data | 06 auto_refresh, 07 complete_data | read_all_orders request |
+| 4b. More Shopify predictions (ideas #2-#6) | 08 daily_demand, 09 sellout_risk, 10 location_demand, 11 returns, 12 delivery_delay | pilot store for real-merchant backtests |
+| 5. Live and online at a real address | 13 live_updates, 14 operations, 15 compliance | hosting choice, Shopify level 2, NVIDIA terms |
+| 6. Sign in with Shopify + subscription (= production v1) | 16 sign_in, 17 billing_and_account | billing decision |
+| After v1: more predictions and data sources | 18 customer_predictions (#7, #9-#12), 19 stripe_payments (#27-#34), 20 ads (#13-#22), 21 gorgias_support (#23-#26), 22 combined_predictions (#35-#42) | Google Ads token, Meta app review |
 
 Rules: `fest next` only; every task build → test first → sabotage check → browser check → fest tick → commit;
 every sequence ends with gates and a demo for the owner. Owner-blocked tasks wait; the rest of their sequence goes on.

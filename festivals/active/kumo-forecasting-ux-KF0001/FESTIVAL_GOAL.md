@@ -8,6 +8,9 @@ fest_updated: 2026-11-17T00:47:36.893036+01:00
 fest_tracking: true
 ---
 
+> **Merged into PB0001 (owner, 2026-12-02).** Open prediction work continues there: 05_proof (threshold, model choice), 08 daily_demand, 09 sellout_risk, 10 location_demand, 11 returns, 12 delivery_delay, 18 customer_predictions. This festival is history; do not follow `fest next` here.
+
+
 
 
 # Festival Goal: Kumo forecasting and the Command UX
