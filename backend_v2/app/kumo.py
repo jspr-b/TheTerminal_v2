@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import math
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
@@ -351,6 +352,7 @@ class KumoClient:
         self.attempts = attempts
         self.base_wait = base_wait
         self._sleep = sleep or asyncio.sleep
+        self.attempts_made = 0  # HTTP requests sent, retries included (the cost log counts these)
 
     async def predict(self, payload: Mapping[str, Any]) -> Mapping[str, Any]:
         headers = {
@@ -358,11 +360,13 @@ class KumoClient:
             "Content-Type": "application/json",
             "Authorization": f"Bearer {self.api_key}",
         }
+        body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode()
         async with httpx.AsyncClient(timeout=self.timeout, transport=self.transport) as client:
             for attempt in range(1, self.attempts + 1):
                 last = attempt == self.attempts
+                self.attempts_made += 1
                 try:
-                    response = await client.post(self.endpoint, headers=headers, json=payload)
+                    response = await client.post(self.endpoint, headers=headers, content=body)
                 except httpx.TimeoutException:
                     if last:
                         raise

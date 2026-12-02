@@ -127,7 +127,8 @@ async def onboarding_session(body: ShopIn, user: User, nango: Annotated[NangoAut
 async def onboarding_complete(body: ConnectIn, user: User, svc: Service, tasks: BackgroundTasks,
                               nango: Annotated[NangoAuth, Depends(get_nango_auth)],
                               source: Annotated[RecordSource, Depends(get_record_source)],
-                              kumo: Annotated[Forecaster | None, Depends(get_kumo_optional)]) -> dict:
+                              kumo: Annotated[Forecaster | None, Depends(get_kumo_optional)],
+                              settings: Annotated[Settings, Depends(get_settings)]) -> dict:
     """After "Allow": check with Nango that this connection is this user's Shopify store, then create and import it."""
     conn = await nango.connection(body.connection_id)
     if conn is None:
@@ -140,7 +141,7 @@ async def onboarding_complete(body: ConnectIn, user: User, svc: Service, tasks: 
         merchant, integration = await connect_shop(svc, user, body.connection_id, conn, body.kumo_consent)
     except ValueError:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "No valid store name on this connection") from None
-    tasks.add_task(import_then_forecast, svc, source, kumo, merchant, integration)
+    tasks.add_task(import_then_forecast, svc, source, kumo, merchant, integration, max_calls=settings.kumo_max_calls_per_run)
     return {"merchant_id": str(merchant)}
 
 

@@ -197,7 +197,7 @@ def test_run_records_calls_and_payload_size(client, shops, kumo, budget, db):  #
     forecast(client, a)
     calls, size, status = db.execute("select calls, payload_bytes, status from kumo_runs where merchant_id = %s", (a.merchant,)).fetchone()
     assert status == "done" and calls == len(kumo["now"].payloads) == 2
-    assert size == sum(len(json.dumps(p)) for p in kumo["now"].payloads)
+    assert size == sum(len(json.dumps(p, separators=(",", ":"), ensure_ascii=False).encode()) for p in kumo["now"].payloads)
 
 
 
@@ -217,3 +217,140 @@ def test_forecast_goes_stale_after_48_hours(client, shops, kumo, db, hours, stat
     forecast(client, a)
     age_last_run(db, a, hours)
     assert product_view(client, a)["forecast_state"] == state
+
+
+
+# Review fixes (PB0001 02/07, review 02/05 R1-R6)
+
+def command_state(client, shop, product):  # noqa: F811
+    rows = client.get(f"/merchants/{shop.merchant}/command", headers=auth(shop.user)).json()["products"]
+    return next(p for p in rows if p["id"] == str(product))
+
+
+def test_products_past_the_budget_keep_their_last_range_marked_stale(client, shops, kumo, budget, db):  # noqa: F811
+    """R1: a product the call budget leaves out keeps its last range, shown as stale, not "too few sales"."""
+    a, _ = shops
+    do_import(client, a, "a")
+    slow = add_product_with_orders(db, a, "slow", 3)
+    fast = add_product_with_orders(db, a, "fast", 9)
+    budget["calls"] = 2
+    forecast(client, a)
+    budget["calls"] = 1
+    forecast(client, a)
+    assert command_state(client, a, fast)["forecast_state"] == "forecast"
+    cut = command_state(client, a, slow)
+    assert cut["forecast_state"] == "stale" and cut["forecast"]["value"] == 5.0
+
+
+class SlowKumo:
+    def __init__(self, seconds):
+        self.seconds = seconds
+
+    async def predict(self, payload):
+        import asyncio
+        await asyncio.sleep(self.seconds)
+        return {"predictions": []}
+
+
+class CancelledKumo:
+    async def predict(self, payload):
+        import asyncio
+        raise asyncio.CancelledError
+
+
+def run_directly(client, shop, kumo, **kw):  # noqa: F811
+    from app.forecast import run_demand_forecast
+    svc = client.app.state.service
+    return client.portal.call(lambda: run_demand_forecast(svc, kumo, shop.merchant, **kw))
+
+
+def last_run(db, shop):  # noqa: F811
+    return db.execute("select status, error from kumo_runs where merchant_id = %s order by created_at desc limit 1", (shop.merchant,)).fetchone()
+
+
+def test_a_cancelled_run_is_marked_failed_not_left_running(client, shops, db):  # noqa: F811
+    """R2: a worker shutdown mid-run must not leave the run 'running' forever."""
+    import asyncio
+    import concurrent.futures
+    a, _ = shops
+    do_import(client, a, "a")
+    add_recent_orders(db, a, 3)
+    # the cancel is re-raised; through the test portal it arrives as concurrent.futures.CancelledError
+    with pytest.raises((asyncio.CancelledError, concurrent.futures.CancelledError)):
+        run_directly(client, a, CancelledKumo())
+    assert last_run(db, a)[0] == "failed"
+
+
+def test_a_run_that_cannot_save_is_marked_failed(client, shops, kumo, db, monkeypatch):  # noqa: F811
+    """R2: a database error while saving must fail the run (so old forecasts go stale), not leave it running."""
+    a, _ = shops
+    do_import(client, a, "a")
+    add_recent_orders(db, a, 3)
+    svc = client.app.state.service
+
+    async def broken(*args, **kw):
+        raise RuntimeError("disk full")
+    monkeypatch.setattr(svc, "save_predictions", broken)
+    run_directly(client, a, kumo["now"])
+    assert last_run(db, a) == ("failed", "RuntimeError")
+
+
+def test_a_run_stops_at_its_deadline(client, shops, db):  # noqa: F811
+    """R3: one run has an overall time limit; past it the run fails and forecasts go stale."""
+    import time
+    a, _ = shops
+    do_import(client, a, "a")
+    add_recent_orders(db, a, 3)
+    t = time.monotonic()
+    run_directly(client, a, SlowKumo(30), deadline_s=0.3)
+    assert time.monotonic() - t < 5
+    assert last_run(db, a) == ("failed", "TimeoutError")
+
+
+class RetryingKumo(FakeKumo):
+    """Like KumoClient: reports how many HTTP requests (tries) it really made."""
+    def __init__(self):
+        super().__init__()
+        self.attempts_made = 0
+
+    async def predict(self, payload):
+        self.attempts_made += 3  # two busy answers, then success
+        return await super().predict(payload)
+
+
+def test_cost_log_counts_every_http_try_and_the_bytes_really_sent(client, shops, budget, db):  # noqa: F811
+    """R5: calls = HTTP requests incl. retries; bytes = the compact UTF-8 JSON that goes over the wire."""
+    a, _ = shops
+    do_import(client, a, "a")
+    add_product_with_orders(db, a, "one", 3)
+    k = RetryingKumo()
+    client.app.dependency_overrides[get_kumo] = lambda: k
+    forecast(client, a)
+    calls, size = db.execute("select calls, payload_bytes from kumo_runs where merchant_id = %s", (a.merchant,)).fetchone()
+    assert calls == 3
+    assert size == sum(len(json.dumps(p, separators=(",", ":"), ensure_ascii=False).encode()) for p in k.payloads)
+
+
+@pytest.mark.parametrize("bad", [0, -1, 10_000])
+def test_call_budget_setting_must_be_sensible(bad):
+    """R6: 0 or a negative budget would silently hide every forecast."""
+    from pydantic import ValidationError
+    from app.config import Settings
+    with pytest.raises(ValidationError):
+        Settings(database_url="x", supabase_jwt_secret="x", kumo_max_calls_per_run=bad)
+
+
+def test_track_record_does_not_count_a_carried_range_twice(client, shops, kumo, budget, db):  # noqa: F811
+    """R1 side effect: the copy of a range carried into a later run is not a second prediction in the track record."""
+    a, _ = shops
+    do_import(client, a, "a")
+    slow = add_product_with_orders(db, a, "slow", 3)
+    add_product_with_orders(db, a, "fast", 9)
+    budget["calls"] = 2
+    forecast(client, a)
+    budget["calls"] = 1
+    forecast(client, a)
+    over = datetime.now(timezone.utc) - timedelta(days=20)  # both 14-day windows are over
+    db.execute("update predictions set generated_at = %s where merchant_id = %s", (over, a.merchant))
+    detail = client.get(f"/merchants/{a.merchant}/products/{slow}", headers=auth(a.user)).json()
+    assert len(detail["track_record"]) == 1

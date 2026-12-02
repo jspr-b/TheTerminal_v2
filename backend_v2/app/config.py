@@ -1,6 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,7 +15,7 @@ class Settings(BaseSettings):
     # Hosted Kumo. Unset means forecasts are off; setting it is the owner's switch (D016).
     nvidia_api_key: str | None = None
     # Most hosted Kumo calls one demand run may make (160 products per call): 20 calls = 3,200 products.
-    kumo_max_calls_per_run: int = 20
+    kumo_max_calls_per_run: int = Field(20, ge=1, le=500)  # 0 would silently hide every forecast
     # Where Kumo runs. "local" uses open weights on this server and sends nothing out (kumo_local.py).
     kumo_runtime: Literal["hosted", "local"] = "hosted"
     # The GPU worker (gpu_worker/) for Kumo Forecast and Kumo Anomaly. Unset: those sections say "needs GPU".

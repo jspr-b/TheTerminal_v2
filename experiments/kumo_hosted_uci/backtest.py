@@ -63,7 +63,8 @@ async def main() -> None:
         ids, payload = build_forecast_request(flat, [str(p) for p in products[i:i + BATCH]], cut, families)
         body = json.dumps(payload)
         sent += len(body)
-        assert "customer" not in body and "ship_" not in body and "email" not in body   # privacy: no customer fields
+        if "customer" in body or "ship_" in body or "email" in body:  # privacy: no customer fields (not an assert: -O skips those)
+            raise SystemExit("request holds customer fields; nothing sent")
         t0 = time.monotonic()
         answer = await client.predict(payload)
         took.append(round(time.monotonic() - t0, 1))

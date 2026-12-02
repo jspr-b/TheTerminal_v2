@@ -172,3 +172,25 @@ def test_daily_sales_rows_have_a_simple_row_key_not_a_date():
         assert table["columns"][:2] == ["instance_id", "sale_id"]
         keys = [(r[0], r[1]) for r in table["rows"]]
         assert len(keys) == len(set(keys)) and keys
+
+
+def test_kumo_client_reports_its_tries_and_sends_compact_json():
+    """R5: the cost log needs real HTTP tries (retries included) and the bytes on the wire."""
+    import json
+    handler, calls = _flaky([503, 200])
+    seen = []
+
+    def spy(request):
+        seen.append(request.content)
+        return handler(request)
+    client = _client(spy, [])
+    payload = {"a": [1, 2], "naïve": "x"}
+    asyncio.run(client.predict(payload))
+    assert client.attempts_made == 2
+    assert seen[0] == json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode()
+
+
+def test_context_labels_never_reach_the_prediction_date():
+    """R-S6: every context label window ends on or before the prediction date (no peeking at the answer)."""
+    from app.kumo import CONTEXT_OFFSETS, FORECAST_DAYS
+    assert min(CONTEXT_OFFSETS) >= FORECAST_DAYS

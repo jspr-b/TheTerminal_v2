@@ -7,7 +7,7 @@ from uuid import UUID
 
 import httpx
 
-from .forecast import Forecaster, run_demand_forecast
+from .forecast import MAX_CALLS_PER_RUN, Forecaster, run_demand_forecast
 from .importer import run_import
 from .nango import RecordSource
 from .ontology import OntologyService
@@ -75,8 +75,9 @@ async def connect_shop(svc: OntologyService, user: UUID, connection_id: str, con
     return await svc.onboard_shop(user, shop, connection_id, SHOPIFY_INTEGRATION, consent)
 
 
-async def import_then_forecast(svc: OntologyService, source: RecordSource, kumo: Forecaster | None, merchant: UUID, integration: dict) -> None:
+async def import_then_forecast(svc: OntologyService, source: RecordSource, kumo: Forecaster | None, merchant: UUID, integration: dict,
+                               max_calls: int = MAX_CALLS_PER_RUN) -> None:
     """Background job after "Allow": copy the store in, then Kumo only if the owner said yes."""
     await run_import(svc, source, merchant, integration)
     if kumo is not None and await svc.kumo_consent(merchant):
-        await run_demand_forecast(svc, kumo, merchant, trigger="sync_done")
+        await run_demand_forecast(svc, kumo, merchant, trigger="sync_done", max_calls=max_calls)

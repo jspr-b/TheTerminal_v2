@@ -142,3 +142,17 @@ def test_kumo_cannot_be_started_by_hand_without_the_owners_ok(onboard, user, db)
     assert onboard.kumo.calls == calls
     onboard.put(f"/merchants/{m}/kumo-consent", json={"kumo_consent": True}, headers=auth(user))
     assert onboard.post(f"/merchants/{m}/forecasts", headers=auth(user)).status_code == 202
+
+
+def test_onboarding_run_uses_the_configured_call_budget(onboard, user, monkeypatch):
+    """R4: the run after Allow obeys kumo_max_calls_per_run like the manual run, not a hard-coded 20."""
+    from app import onboarding
+    from app.config import Settings, get_settings
+    seen = {}
+
+    async def spy(svc, kumo, merchant, **kw):
+        seen.update(kw)
+    monkeypatch.setattr(onboarding, "run_demand_forecast", spy)
+    app.dependency_overrides[get_settings] = lambda: Settings(nvidia_api_key="x", kumo_max_calls_per_run=7)
+    assert connect(onboard, user).status_code == 200
+    assert seen.get("max_calls") == 7

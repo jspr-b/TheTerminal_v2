@@ -93,7 +93,7 @@ class OntologyService:
         for pid, item in products.items():
             if pid in forecasts:
                 item["forecast"] = forecasts[pid]
-                item["forecast_state"] = "stale" if stale else "forecast"
+                item["forecast_state"] = "stale" if forecasts[pid]["stale"] else "forecast"
         return {"locations": locations, "products": list(products.values())}
 
     async def latest_demand_forecasts(self, merchant_id: UUID) -> tuple[dict[UUID, dict], bool]:
@@ -107,11 +107,14 @@ class OntologyService:
             "select 1 as x from kumo_runs where merchant_id = %s and query_name = %s and status = 'failed' and created_at > %s limit 1",
             (merchant_id, DEMAND_QUERY, current["created_at"]))
         rows = await self._all(
-            "select entity_id, lower, value, upper, generated_at from predictions where merchant_id = %s and run_id = %s and target = %s",
+            "select entity_id, lower, value, upper, generated_at, is_stale from predictions where merchant_id = %s and run_id = %s and target = %s",
             (merchant_id, current["id"], DEMAND_QUERY))
-        ranges = {r["entity_id"]: {"lower": float(r["lower"]), "value": float(r["value"]), "upper": float(r["upper"]), "generated_at": r["generated_at"]} for r in rows}
         too_old = datetime.now(timezone.utc) - current["created_at"] > STALE_AFTER
-        return ranges, failed_after is not None or too_old
+        stale = failed_after is not None or too_old
+        # "stale" per range: the whole run is stale, or the range was carried over from an earlier run (call budget)
+        ranges = {r["entity_id"]: {"lower": float(r["lower"]), "value": float(r["value"]), "upper": float(r["upper"]), "generated_at": r["generated_at"],
+                                   "stale": stale or r["is_stale"]} for r in rows}
+        return ranges, stale
 
     async def sales_history(self, merchant_id: UUID, start: datetime, end: datetime) -> list[dict]:
         """Order lines for forecasting. Only these columns leave the database: no customer or address fields."""
@@ -175,6 +178,19 @@ class OntologyService:
                        values (%s, %s, 'relational', 'kumo-relational', 'product', %s, %s, %s, %s, %s, %s, now())""",
                     (merchant_id, run_id, entity_id, target, horizon_days, r["value"], r["lower"], r["upper"]))
 
+    async def carry_forward_predictions(self, merchant_id: UUID, run_id: UUID, target: str, entity_ids: list[UUID]) -> None:
+        """Products the call budget left out keep their latest range, copied into this run as stale (never as new)."""
+        if not entity_ids:
+            return
+        async with self.pool.connection() as conn:
+            await conn.execute(
+                """insert into predictions (merchant_id, run_id, model, model_version, entity_type, entity_id, target, horizon_days, value, lower, upper, generated_at, is_stale)
+                   select distinct on (pr.entity_id) pr.merchant_id, %s, pr.model, pr.model_version, pr.entity_type, pr.entity_id, pr.target,
+                          pr.horizon_days, pr.value, pr.lower, pr.upper, pr.generated_at, true
+                   from predictions pr join kumo_runs r on r.merchant_id = pr.merchant_id and r.id = pr.run_id and r.status = 'done'
+                   where pr.merchant_id = %s and pr.target = %s and pr.entity_id = any(%s) and pr.run_id <> %s
+                   order by pr.entity_id, pr.generated_at desc""", (run_id, merchant_id, target, list(entity_ids), run_id))
+
     async def product_detail(self, merchant_id: UUID, product_id: UUID, days: int = 28) -> dict | None:
         """One product: exact stock per location, the latest Kumo range, exact daily sales. None if not this merchant's."""
         product = await self._one("select id, title, product_type from products where merchant_id = %s and id = %s", (merchant_id, product_id))
@@ -216,11 +232,11 @@ class OntologyService:
                        where l.merchant_id = pr.merchant_id and l.product_id = pr.entity_id and o.cancelled_at is null
                          and l.ordered_at >= pr.generated_at and l.ordered_at < pr.generated_at + make_interval(days => pr.horizon_days))::int as actual
                from predictions pr join kumo_runs r on r.merchant_id = pr.merchant_id and r.id = pr.run_id and r.status = 'done'
-               where pr.merchant_id = %s and pr.entity_id = %s and pr.target = %s
+               where pr.merchant_id = %s and pr.entity_id = %s and pr.target = %s and not pr.is_stale
                  and pr.generated_at + make_interval(days => pr.horizon_days) <= now()
                order by pr.generated_at desc limit 6""", (merchant_id, product_id, DEMAND_QUERY))
         return {**product, "units": units, "by_location": stock, "sales": sales, "forecast": forecast,
-                "forecast_state": ("stale" if stale else "forecast") if forecast else "too_few_sales",
+                "forecast_state": ("stale" if forecast["stale"] else "forecast") if forecast else "too_few_sales",
                 "sold_14d": sum(s["units"] for s in sales[-14:]), "sellout": sellout(units, forecast) if forecast and known else None,
                 "by_variant": variants if known else [{**v, "units": None} for v in variants], "bought_together": together, "track_record": record}
 
@@ -439,7 +455,7 @@ class OntologyService:
         run = await self._one(
             """select r.id, min(pr.generated_at) as start, min(pr.generated_at + make_interval(days => coalesce(pr.horizon_days, 14))) as "end"
                from kumo_runs r join predictions pr on pr.merchant_id = r.merchant_id and pr.run_id = r.id and pr.target = %s
-               where r.merchant_id = %s and r.status = 'done'
+               where r.merchant_id = %s and r.status = 'done' and not pr.is_stale
                group by r.id having max(pr.generated_at + make_interval(days => coalesce(pr.horizon_days, 14))) <= now()
                order by start desc limit 1""", (DEMAND_QUERY, merchant_id))
         empty = {"window_start": None, "window_end": None, "checked": 0, "inside": 0, "above": 0, "below": 0, "products": []}
@@ -496,7 +512,7 @@ class OntologyService:
         for p in products:
             units, daily, forecast = stock.get(p["id"], 0) if known else None, sales.get(p["id"], [0] * days), forecasts.get(p["id"])
             out.append({**p, "units": units, "sold_14d": sum(daily[-14:]), "sales_28d": daily, "forecast": forecast,
-                        "forecast_state": ("stale" if stale else "forecast") if forecast else "too_few_sales",
+                        "forecast_state": ("stale" if forecast["stale"] else "forecast") if forecast else "too_few_sales",
                         "sellout": sellout(units, forecast) if forecast and known else None})
         return out
 
