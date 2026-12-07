@@ -13,6 +13,7 @@ export function rangeText(r: { lower: number; upper: number }): string {
 
 /** Kumo's 14-day range, rounded outward so it never claims more precision than Kumo gave. */
 export function WillSell({ p }: { p: { forecast_state: ForecastState; forecast: ForecastRange | null } }) {
+  if (p.forecast_state === "not_run") return <span className="italic text-muted">Kumo has not run yet</span>;
   if (p.forecast_state === "too_few_sales" || !p.forecast) {
     return <span className="italic text-muted">too few sales to predict</span>;
   }

@@ -147,6 +147,7 @@ export default function CustomerPanel({
   error,
   onBack,
   onOpen,
+  backLabel = "← Your store",
 }: {
   card: CustomerCard | null;
   loading: boolean;
@@ -154,11 +155,13 @@ export default function CustomerPanel({
   onBack: () => void;
   /** Open another customer (an account at the same address). */
   onOpen: (id: string) => void;
+  /** The back link's text: where the card was opened from. */
+  backLabel?: string;
 }) {
   return (
     <>
       <button type="button" onClick={onBack} className="mb-2 block text-xs text-[#86efac] hover:text-[#bbf7d0]">
-        ← Your store
+        {backLabel}
       </button>
       {error && <p className="text-xs text-[#f87171]">{error}</p>}
       {loading && !card && <p className="text-xs text-muted">Loading…</p>}

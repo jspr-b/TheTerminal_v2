@@ -112,7 +112,7 @@ export default function ProductCards({
                       <b className="font-mono text-[15px] font-medium text-[#c3c9ff]">{rangeText(o.forecast)}</b>likely, 14 days
                     </>
                   ) : (
-                    <span className="italic">too few sales to predict</span>
+                    <span className="italic">{o.forecast_state === "not_run" ? "Kumo has not run yet" : "too few sales to predict"}</span>
                   )}
                 </div>
               </div>

@@ -21,8 +21,8 @@ export interface ForecastRange {
   generated_at: string;
 }
 
-/** forecast: fresh Kumo range. stale: last range, Kumo's latest run failed. too_few_sales: no number. */
-export type ForecastState = "forecast" | "stale" | "too_few_sales";
+/** forecast: fresh Kumo range. stale: last range, Kumo's latest run failed. too_few_sales: no number. not_run: Kumo never ran for this shop. */
+export type ForecastState = "forecast" | "stale" | "too_few_sales" | "not_run";
 
 export interface CommandProduct {
   id: string;
@@ -565,3 +565,114 @@ export async function geocodeCity(query: string): Promise<[number, number] | nul
 }
 
 export { MAPBOX_TOKEN };
+
+// ---- People page (docs/people-panels.md) ----
+// Kumo parts are null with kumo_state "not_run" until Kumo runs the customer questions; local dev may fill a marked sample.
+
+export type PeopleWindow = "all" | "12m" | "6m";
+export type PeopleTheme = "repeat" | "spend" | "range" | "first90";
+export type PeopleTab = "overview" | "return" | "products" | "customers" | "why";
+
+interface PeopleMeta {
+  sample_kumo: boolean;
+  kumo_state: "sample" | "not_run";
+  today: string;
+  min_count: number;
+}
+
+/** Headline numbers of one group (a funnel step's customers, or a country). Kumo fields are null when Kumo has not run. */
+export interface PeopleSummary {
+  customers: number;
+  came_back: number;
+  one_order: number;
+  regulars: number;
+  /** Customers likely to order within 1..14 days (index 0 = within 1 day). */
+  likely_by_day: number[] | null;
+  bands: { high: number; medium: number; low: number } | null;
+  quiet_regulars: number | null;
+}
+
+export interface PeopleStep extends PeopleSummary {
+  label: string;
+  /** K7: likely to reach the next step within 14 days (null: Kumo has not run, or the last step). */
+  likely_next_step: number | null;
+  reached: number;
+  went: number;
+  stuck: number;
+  days: number | null;
+  days_range: [number, number] | null;
+}
+
+export interface PeopleFunnel extends PeopleMeta {
+  theme: PeopleTheme;
+  window: PeopleWindow;
+  name: string;
+  hero: string;
+  steps: PeopleStep[];
+  themes: { id: PeopleTheme; name: string; q: string; hero: string; first: number; second: number }[];
+}
+
+export interface PeopleCountry extends PeopleSummary {
+  iso: string;
+  name: string;
+}
+
+export interface PeopleGlobe extends PeopleMeta {
+  window: PeopleWindow;
+  hidden: number;
+  countries: PeopleCountry[];
+}
+
+export type PeopleSource = "shopify" | "shopify_kumo" | "our_math" | "kumo_relational" | "kumo_forecast" | "kumo_anomaly" | "kumo_explain";
+
+export interface PeopleSection {
+  key: string;
+  source: PeopleSource;
+  /** ready | not_run (Kumo has not run it) | no_data (the shop's data lacks it) | empty */
+  state: "ready" | "not_run" | "no_data" | "empty";
+  needs: "gpu" | "explain_check" | "refund_sync" | "saved_runs" | null;
+  sample: boolean;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  data: any;
+}
+
+export interface PeopleTabOut extends PeopleMeta {
+  state: "ready" | "too_few";
+  group: PeopleSummary & { name?: string };
+  sections: PeopleSection[];
+}
+
+const peopleQs = (w: PeopleWindow, days?: number) => `?from=${w}${days ? `&days=${days}` : ""}`;
+
+export function getPeopleFunnel(m: string, theme: PeopleTheme, w: PeopleWindow): Promise<PeopleFunnel> {
+  return get(`/merchants/${enc(m)}/people/funnel?theme=${theme}&from=${w}`);
+}
+
+export function getPeopleGlobe(m: string, w: PeopleWindow): Promise<PeopleGlobe> {
+  return get(`/merchants/${enc(m)}/people/globe${peopleQs(w)}`);
+}
+
+export function getPeopleStepTab(m: string, theme: PeopleTheme, step: number, tab: PeopleTab, w: PeopleWindow, days: number): Promise<PeopleTabOut> {
+  return get(`/merchants/${enc(m)}/people/steps/${theme}/${step}/${tab}${peopleQs(w, days)}`);
+}
+
+export function getPeopleCountryTab(m: string, iso: string, tab: PeopleTab, w: PeopleWindow, days: number): Promise<PeopleTabOut> {
+  return get(`/merchants/${enc(m)}/people/countries/${enc(iso)}/${tab}${peopleQs(w, days)}`);
+}
+
+/** One customer at their shipping address (the merchant's own map, never sent to NVIDIA). likely: Kumo, within the slider's days. */
+export interface PeopleDot {
+  id: string;
+  code: string;
+  lat: number;
+  lng: number;
+  city: string | null;
+  orders: number;
+  last_order: string;
+  likely: boolean;
+  next_day: number | null;
+}
+
+export function getPeopleCountryDots(m: string, iso: string, w: PeopleWindow, days: number): Promise<PeopleMeta & { dots: PeopleDot[] }> {
+  return get(`/merchants/${enc(m)}/people/countries/${enc(iso)}/dots${peopleQs(w, days)}`);
+}

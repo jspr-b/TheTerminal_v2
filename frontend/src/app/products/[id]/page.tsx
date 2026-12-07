@@ -99,7 +99,7 @@ function Answer({ p, sellout, untested }: { p: ProductDetail; sellout: boolean; 
         </>
       ) : (
         <>
-          Too few sales to predict. Sold {p.sold_14d.toLocaleString()} in the last 14 days; {p.units === null ? "no stock data" : `${p.units.toLocaleString()} in stock`}.{" "}
+          {p.forecast_state === "not_run" ? "Kumo has not run yet." : "Too few sales to predict."} Sold {p.sold_14d.toLocaleString()} in the last 14 days; {p.units === null ? "no stock data" : `${p.units.toLocaleString()} in stock`}.{" "}
         </>
       )}
       {sellout && s && (
@@ -216,7 +216,7 @@ export default function ProductPage() {
               label="Likely sells, 14 days"
               chips={<SourceChip source="kumo" />}
               value={f ? rangeText(f) : "–"}
-              sub={f ? `middle ${Math.round(f.value)}` : "too few sales"}
+              sub={f ? `middle ${Math.round(f.value)}` : p?.forecast_state === "not_run" ? "Kumo has not run yet" : "too few sales"}
             />
             {vis.shown && p.sellout && (
               <Cell

@@ -83,7 +83,7 @@ export default function ProductList({
                           likely <span className="font-mono text-[#e7e7f0]">{rangeText(p.forecast)}</span>
                         </>
                       ) : (
-                        <span className="italic">too few sales to predict</span>
+                        <span className="italic">{p.forecast_state === "not_run" ? "Kumo has not run yet" : "too few sales to predict"}</span>
                       )}
                     </div>
                   </button>
