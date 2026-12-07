@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Known 3D charts · mockup</title>
+<!-- Mockup: established chart types, in 3D with ECharts GL. RFM cube (People), cohort landscape (People), forecast fan (Cash), survival curves (People).
+     RFM cube has a "Demo shop (real)" switch: 150 real demo customers (orders, last order, spend). Everything else: SAMPLE shop, numbers made up for the layout.
+     Kumo chance bands are sample. No percentages, no red/amber/green, nothing beyond 14 days ahead. -->
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts-gl@2.0.9/dist/echarts-gl.min.js"></script>
+<style>
+:root{--edge:#262844;--muted:#8d8da6;--dim:#6c6c86;--green:#4ade80}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#06060d;color:#e7e7f0;font:14px/1.45 Inter,system-ui,-apple-system,sans-serif}
+body{display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+header{flex:none;display:flex;gap:16px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--edge);flex-wrap:wrap}
+header .t{font-weight:600}header .t small{display:block;font-weight:400;font-size:11.5px;color:var(--muted)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{padding:6px 12px;border:1px solid var(--edge);border-radius:9px;font-size:13px;color:var(--muted)}.tabs button.on{border-color:var(--green);color:#fff;background:rgba(74,222,128,.08)}
+.tabs button small{display:block;font-size:10.5px;color:var(--dim)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:330px minmax(0,1fr)}
+.side{border-right:1px solid var(--edge);padding:18px;overflow:auto}
+.side .eb{font-size:11.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.side h1{font-size:21px;line-height:1.3;margin:6px 0 10px}.side h1 b{color:#7cc4ff}
+.side p{font-size:13px;color:#c9c9d8;margin:0 0 12px}
+.side h3{font-size:11px;color:var(--dim);font-weight:500;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.read{border:1px solid var(--edge);border-radius:10px;padding:9px 11px;background:#0d0e1d;font-size:12.5px;color:#c9c9d8}
+.read div{padding:3px 0}.read b{color:#fff}
+.who{font-size:12px;color:var(--muted)}
+.sw{display:flex;gap:6px;margin:8px 0}.sw button{font-size:12px;border:1px solid var(--edge);border-radius:8px;padding:3px 9px;color:var(--muted)}.sw button.on{border-color:#7cc4ff;color:#fff}
+.tag{display:inline-block;font-size:10.5px;padding:0 6px;border-radius:5px;border:1px dashed rgba(255,255,255,.35);color:#c9c9d8}
+#chart{width:100%;height:100%}
+@media (max-width:900px){main{grid-template-columns:1fr;grid-template-rows:auto 70vh}.side{border-right:0;border-bottom:1px solid var(--edge)}}
+</style></head><body>
+<header><div class="t">Known charts, in 3D<small>Mockup · ECharts GL · drag to turn, scroll to zoom</small></div>
+<div class="tabs" id="tabs">
+  <button data-v="rfm" class="on">RFM cube<small>People</small></button>
+  <button data-v="cohort">Cohort landscape<small>People</small></button>
+  <button data-v="fan">Forecast fan<small>Cash</small></button>
+  <button data-v="surv">Survival curves<small>People</small></button>
+</div></header>
+<main><aside class="side" id="side"></aside><div id="chart"></div></main>
+<script>
+const REAL = [{"code": "ED294D", "orders": 13, "since": 8, "spent": 720, "band": "low"}, {"code": "040672", "orders": 9, "since": 12, "spent": 480, "band": "low"}, {"code": "2571FB", "orders": 17, "since": 0, "spent": 760, "band": "high"}, {"code": "D145E3", "orders": 19, "since": 13, "spent": 920, "band": "medium"}, {"code": "B8481D", "orders": 13, "since": 1, "spent": 560, "band": "high"}, {"code": "DD23B6", "orders": 16, "since": 1, "spent": 840, "band": "high"}, {"code": "6B9573", "orders": 12, "since": 5, "spent": 640, "band": "medium"}, {"code": "2F6CB2", "orders": 14, "since": 4, "spent": 760, "band": "medium"}, {"code": "FE60AC", "orders": 10, "since": 1, "spent": 440, "band": "high"}, {"code": "9ADC96", "orders": 13, "since": 11, "spent": 680, "band": "medium"}, {"code": "A5772F", "orders": 12, "since": 2, "spent": 600, "band": "medium"}, {"code": "D44EF1", "orders": 16, "since": 1, "spent": 680, "band": "high"}, {"code": "54CF41", "orders": 12, "since": 1, "spent": 600, "band": "high"}, {"code": "954C8B", "orders": 15, "since": 1, "spent": 760, "band": "high"}, {"code": "0FB492", "orders": 11, "since": 0, "spent": 480, "band": "high"}, {"code": "05746C", "orders": 15, "since": 10, "spent": 760, "band": "low"}, {"code": "B5C722", "orders": 12, "since": 2, "spent": 640, "band": "high"}, {"code": "6C741C", "orders": 14, "since": 1, "spent": 720, "band": "high"}, {"code": "93DF67", "orders": 15, "since": 0, "spent": 640, "band": "high"}, {"code": "6C3A38", "orders": 9, "since": 1, "spent": 440, "band": "high"}, {"code": "ABA4A8", "orders": 9, "since": 8, "spent": 360, "band": "low"}, {"code": "934FCD", "orders": 17, "since": 2, "spent": 920, "band": "medium"}, {"code": "995563", "orders": 8, "since": 1, "spent": 360, "band": "high"}, {"code": "09BC5F", "orders": 17, "since": 3, "spent": 840, "band": "medium"}, {"code": "9BC505", "orders": 15, "since": 6, "spent": 800, "band": "low"}, {"code": "1116C8", "orders": 17, "since": 7, "spent": 1000, "band": "low"}, {"code": "7C8704", "orders": 13, "since": 2, "spent": 680, "band": "medium"}, {"code": "3466ED", "orders": 13, "since": 9, "spent": 560, "band": "low"}, {"code": "1DFEE3", "orders": 15, "since": 0, "spent": 760, "band": "high"}, {"code": "687762", "orders": 12, "since": 4, "spent": 560, "band": "high"}, {"code": "5FC691", "orders": 12, "since": 5, "spent": 520, "band": "medium"}, {"code": "40B7FC", "orders": 11, "since": 1, "spent": 640, "band": "high"}, {"code": "3628C6", "orders": 10, "since": 3, "spent": 600, "band": "high"}, {"code": "7DE52F", "orders": 11, "since": 8, "spent": 440, "band": "medium"}, {"code": "E85045", "orders": 9, "since": 7, "spent": 480, "band": "low"}, {"code": "7E7D39", "orders": 9, "since": 3, "spent": 480, "band": "medium"}, {"code": "0654CD", "orders": 9, "since": 3, "spent": 400, "band": "high"}, {"code": "F0528D", "orders": 15, "since": 0, "spent": 760, "band": "high"}, {"code": "978CEC", "orders": 7, "since": 1, "spent": 360, "band": "high"}, {"code": "415ACC", "orders": 10, "since": 0, "spent": 600, "band": "high"}, {"code": "64AFA1", "orders": 16, "since": 3, "spent": 800, "band": "medium"}, {"code": "47F69C", "orders": 9, "since": 2, "spent": 360, "band": "medium"}, {"code": "538A64", "orders": 12, "since": 5, "spent": 560, "band": "medium"}, {"code": "952D11", "orders": 13, "since": 2, "spent": 840, "band": "medium"}, {"code": "9723C7", "orders": 11, "since": 5, "spent": 600, "band": "medium"}, {"code": "469FA6", "orders": 19, "since": 1, "spent": 800, "band": "high"}, {"code": "5F87A8", "orders": 12, "since": 4, "spent": 640, "band": "high"}, {"code": "74A55B", "orders": 14, "since": 1, "spent": 680, "band": "high"}, {"code": "A41D58", "orders": 11, "since": 0, "spent": 560, "band": "high"}, {"code": "CDCC16", "orders": 6, "since": 21, "spent": 240, "band": "low"}, {"code": "D6394B", "orders": 18, "since": 1, "spent": 920, "band": "high"}, {"code": "D36168", "orders": 9, "since": 14, "spent": 440, "band": "low"}, {"code": "E781F5", "orders": 11, "since": 13, "spent": 640, "band": "medium"}, {"code": "CF5AE7", "orders": 13, "since": 2, "spent": 760, "band": "high"}, {"code": "9CA4A5", "orders": 13, "since": 0, "spent": 640, "band": "high"}, {"code": "ED581D", "orders": 14, "since": 5, "spent": 760, "band": "medium"}, {"code": "E88520", "orders": 12, "since": 5, "spent": 680, "band": "low"}, {"code": "DC8D19", "orders": 12, "since": 9, "spent": 520, "band": "low"}, {"code": "CCD663", "orders": 17, "since": 7, "spent": 800, "band": "medium"}, {"code": "7B8685", "orders": 15, "since": 4, "spent": 640, "band": "medium"}, {"code": "DB3E44", "orders": 12, "since": 4, "spent": 520, "band": "medium"}, {"code": "4405F5", "orders": 11, "since": 1, "spent": 560, "band": "high"}, {"code": "9DBA9D", "orders": 19, "since": 9, "spent": 1040, "band": "medium"}, {"code": "DED78E", "orders": 4, "since": 6, "spent": 200, "band": "medium"}, {"code": "F2A7E2", "orders": 11, "since": 3, "spent": 520, "band": "medium"}, {"code": "52F718", "orders": 10, "since": 2, "spent": 680, "band": "medium"}, {"code": "454F49", "orders": 11, "since": 2, "spent": 520, "band": "medium"}, {"code": "2858EB", "orders": 9, "since": 11, "spent": 480, "band": "low"}, {"code": "B2860F", "orders": 22, "since": 6, "spent": 1160, "band": "medium"}, {"code": "659F48", "orders": 6, "since": 1, "spent": 280, "band": "medium"}, {"code": "D14999", "orders": 15, "since": 5, "spent": 760, "band": "medium"}, {"code": "5B1DDC", "orders": 11, "since": 0, "spent": 720, "band": "high"}, {"code": "C55352", "orders": 8, "since": 8, "spent": 400, "band": "low"}, {"code": "328F42", "orders": 11, "since": 9, "spent": 720, "band": "low"}, {"code": "CE3C9D", "orders": 11, "since": 6, "spent": 560, "band": "low"}, {"code": "6F8BF9", "orders": 11, "since": 1, "spent": 520, "band": "high"}, {"code": "089D35", "orders": 7, "since": 1, "spent": 360, "band": "medium"}, {"code": "3B58E7", "orders": 12, "since": 6, "spent": 640, "band": "medium"}, {"code": "177622", "orders": 16, "since": 0, "spent": 880, "band": "high"}, {"code": "A873B1", "orders": 12, "since": 1, "spent": 680, "band": "high"}, {"code": "D5E63A", "orders": 9, "since": 2, "spent": 440, "band": "high"}, {"code": "901575", "orders": 12, "since": 1, "spent": 640, "band": "high"}, {"code": "3D125B", "orders": 15, "since": 7, "spent": 640, "band": "low"}, {"code": "F83165", "orders": 15, "since": 10, "spent": 960, "band": "medium"}, {"code": "28AA3E", "orders": 14, "since": 5, "spent": 960, "band": "medium"}, {"code": "BAF0C9", "orders": 10, "since": 4, "spent": 520, "band": "medium"}, {"code": "D9EB04", "orders": 11, "since": 13, "spent": 480, "band": "medium"}, {"code": "DBA79A", "orders": 14, "since": 0, "spent": 720, "band": "high"}, {"code": "B78A98", "orders": 11, "since": 5, "spent": 600, "band": "low"}, {"code": "2DED06", "orders": 15, "since": 2, "spent": 680, "band": "high"}, {"code": "335FAF", "orders": 15, "since": 2, "spent": 720, "band": "high"}, {"code": "CBCC45", "orders": 20, "since": 1, "spent": 1080, "band": "high"}, {"code": "92AB51", "orders": 14, "since": 1, "spent": 680, "band": "high"}, {"code": "2EE222", "orders": 15, "since": 1, "spent": 800, "band": "high"}, {"code": "556FB8", "orders": 11, "since": 2, "spent": 440, "band": "high"}, {"code": "CAA70A", "orders": 17, "since": 1, "spent": 720, "band": "high"}, {"code": "A5F7FE", "orders": 15, "since": 1, "spent": 800, "band": "high"}, {"code": "2C0EE8", "orders": 14, "since": 0, "spent": 720, "band": "high"}, {"code": "9D5E3B", "orders": 14, "since": 12, "spent": 680, "band": "low"}, {"code": "4D05FA", "orders": 20, "since": 1, "spent": 920, "band": "high"}, {"code": "804426", "orders": 13, "since": 8, "spent": 640, "band": "low"}, {"code": "582BA9", "orders": 18, "since": 1, "spent": 1000, "band": "high"}, {"code": "1DE4C6", "orders": 14, "since": 9, "spent": 800, "band": "medium"}, {"code": "F266BE", "orders": 15, "since": 11, "spent": 680, "band": "low"}, {"code": "95F90C", "orders": 15, "since": 7, "spent": 760, "band": "medium"}, {"code": "5A371F", "orders": 17, "since": 2, "spent": 880, "band": "high"}, {"code": "5D4989", "orders": 10, "since": 14, "spent": 520, "band": "low"}, {"code": "C7B227", "orders": 12, "since": 1, "spent": 520, "band": "high"}, {"code": "521C25", "orders": 8, "since": 0, "spent": 400, "band": "high"}, {"code": "C62EB6", "orders": 18, "since": 6, "spent": 920, "band": "medium"}, {"code": "104506", "orders": 6, "since": 23, "spent": 280, "band": "low"}, {"code": "6D161B", "orders": 8, "since": 3, "spent": 360, "band": "medium"}, {"code": "3EE080", "orders": 6, "since": 5, "spent": 360, "band": "high"}, {"code": "D5F02B", "orders": 13, "since": 3, "spent": 640, "band": "high"}, {"code": "40E0E0", "orders": 10, "since": 1, "spent": 560, "band": "medium"}, {"code": "8F3D91", "orders": 12, "since": 2, "spent": 680, "band": "high"}, {"code": "81151B", "orders": 14, "since": 0, "spent": 680, "band": "high"}, {"code": "6298C2", "orders": 16, "since": 3, "spent": 760, "band": "high"}, {"code": "4A65B7", "orders": 18, "since": 8, "spent": 800, "band": "medium"}, {"code": "37DCF2", "orders": 27, "since": 1, "spent": 1200, "band": "high"}, {"code": "7206B0", "orders": 16, "since": 5, "spent": 760, "band": "low"}, {"code": "539FF1", "orders": 9, "since": 2, "spent": 400, "band": "high"}, {"code": "6BEB9D", "orders": 15, "since": 5, "spent": 680, "band": "medium"}, {"code": "D173FD", "orders": 10, "since": 0, "spent": 520, "band": "high"}, {"code": "89C5BC", "orders": 10, "since": 2, "spent": 560, "band": "medium"}, {"code": "F258CF", "orders": 11, "since": 6, "spent": 600, "band": "medium"}, {"code": "7566F9", "orders": 17, "since": 1, "spent": 880, "band": "high"}, {"code": "64B2DF", "orders": 11, "since": 2, "spent": 480, "band": "high"}, {"code": "CF2814", "orders": 17, "since": 0, "spent": 840, "band": "high"}, {"code": "58369D", "orders": 11, "since": 9, "spent": 560, "band": "low"}, {"code": "834AB4", "orders": 17, "since": 1, "spent": 800, "band": "high"}, {"code": "CEC065", "orders": 12, "since": 21, "spent": 600, "band": "low"}, {"code": "0194FD", "orders": 12, "since": 1, "spent": 520, "band": "high"}, {"code": "76F7E2", "orders": 14, "since": 1, "spent": 680, "band": "high"}, {"code": "11A0ED", "orders": 11, "since": 2, "spent": 560, "band": "high"}, {"code": "7D9B22", "orders": 15, "since": 13, "spent": 760, "band": "low"}, {"code": "2CA86B", "orders": 7, "since": 3, "spent": 320, "band": "high"}, {"code": "F9931B", "orders": 13, "since": 2, "spent": 640, "band": "medium"}, {"code": "4195C0", "orders": 13, "since": 15, "spent": 760, "band": "low"}, {"code": "02D318", "orders": 13, "since": 14, "spent": 560, "band": "low"}, {"code": "BB7EB3", "orders": 8, "since": 0, "spent": 400, "band": "high"}, {"code": "4BEC9C", "orders": 8, "since": 0, "spent": 440, "band": "medium"}, {"code": "99E2C7", "orders": 14, "since": 2, "spent": 760, "band": "medium"}, {"code": "053E2B", "orders": 14, "since": 2, "spent": 640, "band": "high"}, {"code": "17F1C5", "orders": 18, "since": 2, "spent": 840, "band": "high"}, {"code": "D30F06", "orders": 14, "since": 10, "spent": 800, "band": "low"}, {"code": "005F29", "orders": 13, "since": 5, "spent": 520, "band": "medium"}, {"code": "67C1DA", "orders": 11, "since": 18, "spent": 600, "band": "medium"}, {"code": "DD7E91", "orders": 6, "since": 14, "spent": 240, "band": "medium"}, {"code": "EC9A4E", "orders": 17, "since": 10, "spent": 720, "band": "medium"}];
+let seed = 3; const rnd = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const fmt = (n) => Math.round(n).toLocaleString("en-GB"), eur = (n) => "€" + fmt(n);
+const COL = { high: "#7cc4ff", medium: "#4f8fdc", low: "#5d6890" }, KUMO = "#8e9bff";
+const AX = { nameTextStyle: { color: "#a9a9c2", fontSize: 12 }, axisLabel: { color: "#8d8da6", fontSize: 11 }, axisLine: { lineStyle: { color: "#3a3d66" } }, splitLine: { lineStyle: { color: "#1c1e38" } }, axisPointer: { lineStyle: { color: "#fff" } } };
+const BOX = (extra = {}) => ({ boxWidth: 110, boxDepth: 110, boxHeight: 80, viewControl: { distance: 230, alpha: 22, beta: 38, autoRotate: false, damping: 0.85 }, light: { main: { intensity: 1.1, shadow: false, alpha: 40, beta: 40 }, ambient: { intensity: 0.45 } }, environment: "#06060d", ...extra });
+const chart = echarts.init(document.getElementById("chart"), null, { renderer: "canvas" });
+addEventListener("resize", () => chart.resize());
+const tooltip = { backgroundColor: "rgba(15,15,28,.97)", borderColor: "#262844", textStyle: { color: "#e7e7f0", fontSize: 12 } };
+
+// ---------------- sample shop data
+function sampleCustomers(n) {
+  seed = 3; const out = [];
+  for (let i = 0; i < n; i++) {
+    const kind = rnd();
+    let orders, since;
+    if (kind < 0.30) { orders = 1; since = Math.round(rnd() * 170) + 1; }
+    else if (kind < 0.62) { orders = 2 + Math.round(rnd() ** 1.6 * 10); since = Math.round(rnd() ** 1.4 * 60); }
+    else if (kind < 0.82) { orders = 4 + Math.round(rnd() ** 1.3 * 22); since = 25 + Math.round(rnd() * 80); }
+    else { orders = 2 + Math.round(rnd() * 6); since = 90 + Math.round(rnd() * 90); }
+    const spent = Math.round(orders * (35 + rnd() * 55) * (0.8 + rnd() * 0.5));
+    const gap = orders > 1 ? 10 + rnd() * 25 : 60;
+    const s = (orders > 1 ? Math.min(orders, 20) / 20 * 0.4 : 0.15) + Math.max(0, 1 - since / (gap * 1.8)) * 0.5 + (rnd() - 0.5) * 0.3;
+    out.push({ code: Math.floor(rnd() * 0xffffff).toString(16).toUpperCase().padStart(6, "0"), orders, since, spent, band: s > 0.55 ? "high" : s > 0.32 ? "medium" : "low" });
+  }
+  return out;
+}
+const BIG = sampleCustomers(20000);
+const realCust = REAL.map((c) => ({ ...c }));
+
+// ---------------- views
+const VIEWS = {
+  rfm: { side: (st) => {
+      const L = st.real ? realCust : BIG, hi = L.filter((c) => c.band === "high").length, risk = L.filter((c) => c.orders >= 5 && c.since > 30 && c.band === "low").length;
+      return `<div class="eb">People · RFM cube</div><h1><b>${fmt(hi)}</b> of ${fmt(L.length)} customers are likely to order in the next 14 days.</h1>
+      <div class="sw"><button data-s="big" class="${st.real ? "" : "on"}">Sample shop · 20,000</button><button data-s="real" class="${st.real ? "on" : ""}">Demo shop · ${realCust.length} real</button></div>
+      <p>Every point is one customer, placed by three plain facts from Shopify. Colour is Kumo's chance they order in the next 14 days <span class="tag">sample</span>.</p>
+      <div class="read"><div><b>Left, high and bright:</b> ordered recently, often, spent a lot. Your best customers.</div><div><b>Right, high and dark:</b> ordered often, but not lately. Regulars Kumo expects to stop${risk ? `: <b>${fmt(risk)}</b>` : ""}.</div><div><b>Low rows at the front:</b> one or two orders.</div></div>
+      <h3>Used by</h3><div class="who">RFM is the standard marketing segmentation (Klaviyo, Shopify segments, most CRMs). Kumo adds the colour: what happens next.</div>`; },
+    option: (st) => { const L = st.real ? realCust : BIG, maxS = Math.max(...L.map((c) => c.spent));
+      return { tooltip: { ...tooltip, formatter: (p) => { const c = p.data.c; return `<b>Customer ${c.code}</b><br>${c.orders} orders · last ${c.since} days ago · ${eur(c.spent)}<br>Kumo: ${c.band} chance <span style="color:#8d8da6">(sample)</span>`; } },
+        legend: { data: ["High chance", "Medium chance", "Low chance"], textStyle: { color: "#c9c9d8" }, top: 10, right: 16 },
+        xAxis3D: { ...AX, type: "value", name: "Days since last order", inverse: true, max: st.real ? null : 180 }, yAxis3D: { ...AX, type: "log", name: "Orders", min: 1 }, zAxis3D: { ...AX, type: "value", name: "Spent (€)" },
+        grid3D: BOX({ viewControl: { distance: 235, alpha: 18, beta: 32, damping: 0.85 } }),
+        series: ["high", "medium", "low"].map((b) => ({ type: "scatter3D", name: b[0].toUpperCase() + b.slice(1) + " chance", symbolSize: st.real ? 7 : 3.2, itemStyle: { color: COL[b], opacity: b === "low" ? 0.55 : 0.85 },
+          emphasis: { itemStyle: { color: "#fff" } }, data: L.filter((c) => c.band === b).map((c) => ({ value: [c.since, Math.max(1, c.orders), c.spent], c })) })) }; } },
+
+  cohort: { side: () => `<div class="eb">People · cohort landscape</div><h1>Of the <b>1,840</b> customers who first bought in June, <b>310</b> still ordered in November.</h1>
+      <p>Each row is the customers who placed their first order in that month. Columns going back show how many of them ordered again 1, 2, 3… months later. The landscape slopes down as customers drop off; it is a triangle because newer months have less history.</p>
+      <div class="read"><div><b>White back row ("next 14 d"):</b> what Kumo expects in the next 14 days for each group <span class="tag">sample</span>.</div><div><b>Taller back rows</b> = months that brought loyal customers.</div></div>
+      <h3>Used by</h3><div class="who">Cohort retention is the standard repeat-purchase chart (Peel, Lifetimely, Shopify cohort report).</div>`,
+    option: () => { seed = 9; const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"], data = [], kumo = [];
+      months.forEach((m, i) => { const start = Math.round(1200 + rnd() * 900 + (i === 5 ? 300 : 0)); let v = start; const left = months.length - i;
+        v = start * (0.26 + rnd() * 0.08); for (let k = 1; k < left; k++) { data.push({ value: [i, k - 1, Math.round(v)], m, k, c: start }); v = v * (0.82 + rnd() * 0.1); }
+        kumo.push({ value: [i, left - 1, Math.round(v * 0.5)], m, k: left, c: start, kumo: true }); });
+      data.filter((d) => d.m === "Jun").forEach((d) => (d.c = 1840)); { const jun = data.filter((d) => d.m === "Jun"); jun[jun.length - 1].value[2] = 310; }
+      const fmtTip = (p) => p.data.kumo ? `<b>${p.data.m} first-time buyers</b><br>Next 14 days: about ${fmt(p.data.value[2])} likely to order · Kumo <span style="color:#8d8da6">(sample)</span>` : `<b>${p.data.m} first-time buyers</b> (${fmt(p.data.c)})<br>${p.data.k} month${p.data.k > 1 ? "s" : ""} later: ${fmt(p.data.value[2])} ordered`;
+      return { tooltip: { ...tooltip, formatter: fmtTip },
+        xAxis3D: { ...AX, type: "category", name: "First order in", data: months }, yAxis3D: { ...AX, type: "category", name: "Months later", data: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "next 14 d"] }, zAxis3D: { ...AX, type: "value", name: "Customers ordering" },
+        grid3D: BOX({ viewControl: { distance: 230, alpha: 32, beta: -35, damping: 0.85 } }),
+        visualMap: { show: false, dimension: 2, min: 0, max: 900, inRange: { color: ["#1f2450", "#3b4aa0", "#6f8de0", "#b9d4ff"] }, seriesIndex: 0, max: 650 },
+        series: [{ type: "bar3D", data, shading: "lambert", barSize: 6.5, itemStyle: { opacity: 1 }, emphasis: { itemStyle: { color: "#fff" } } },
+          { type: "bar3D", data: kumo, shading: "lambert", barSize: 6.5, itemStyle: { color: "#f2f3ff", opacity: 1 }, emphasis: { itemStyle: { color: "#fff" } } }] }; } },
+
+  fan: { side: () => `<div class="eb">Cash · forecast fan</div><h1>Next 14 days: most likely <b>€19,600–24,300</b> comes in.</h1>
+      <p>The white line is money in per day so far (Shopify). At today it opens into a cone: Kumo Forecast's range for each coming day <span class="tag">sample</span>. The cone widens because the further ahead, the less sure.</p>
+      <div class="read"><div><b>Middle of the fan:</b> most likely amount.</div><div><b>Edges:</b> low and high end of Kumo's range.</div><div>Weekends show as dips in both the past and the fan.</div></div>
+      <h3>Used by</h3><div class="who">Fan charts are how central banks and weather services show forecasts. Shown here as a 3D ribbon you can turn.</div>`,
+    option: () => { seed = 21; const past = [], fan = []; const base = (d) => [1, 0.92, 0.95, 1.02, 1.1, 1.3, 1.22][d % 7] * 1550;
+      for (let d = 0; d < 28; d++) past.push([d, 0, Math.round(base(d) * (0.9 + rnd() * 0.2))]);
+      const Q = [-1.28, -0.67, 0, 0.67, 1.28];
+      for (let qi = 0; qi < Q.length; qi++) for (let d = 27; d < 42; d++) { const mid = d === 27 ? past[27][2] : base(d) * (1 + (d - 27) * 0.004), sd = d === 27 ? 0 : mid * (0.05 + (d - 28) * 0.009); fan.push([d, Q[qi] * (d - 27) * 0.24, Math.round(mid + Q[qi] * sd)]); }
+      return { tooltip: { ...tooltip, formatter: (p) => p.seriesIndex === 0 ? `<b>Day ${p.data[0] - 27 <= 0 ? p.data[0] - 27 : "+" + (p.data[0] - 27)}</b><br>Money in: ${eur(p.data[2])} · Shopify` : `<b>${p.data[0] - 27 > 0 ? "In " + (p.data[0] - 27) + " days" : "Today"}</b><br>${["Low end", "Lower", "Most likely", "Higher", "High end"][Math.round(p.dataIndex / 15)] ?? ""}: ${eur(p.data[2])} · Kumo Forecast <span style="color:#8d8da6">(sample)</span>` },
+        xAxis3D: { ...AX, type: "value", name: "Days (0 = 4 weeks ago, 27 = today)", min: 0, max: 41 }, yAxis3D: { ...AX, type: "value", name: "How sure (wider = less)", min: -4.5, max: 4.5, axisLabel: { show: false } }, zAxis3D: { ...AX, type: "value", name: "Money in per day (€)", min: 0 },
+        grid3D: BOX({ boxDepth: 70, viewControl: { distance: 210, alpha: 30, beta: 14, damping: 0.85 } }),
+        series: [{ type: "line3D", data: past, lineStyle: { color: "#e7e7f0", width: 4 } },
+          { type: "surface", data: fan, shading: "lambert", wireframe: { show: true, lineStyle: { color: "rgba(255,255,255,.25)" } }, itemStyle: { color: KUMO, opacity: 0.8 }, dataShape: [5, 15] }] }; } },
+
+  surv: { side: () => `<div class="eb">People · survival curves</div><h1>Most first-time buyers who come back do so within <b>30 days</b>.</h1>
+      <p>Each curve is one month's first-time buyers: how many are still buying as the days since their first order pass. Steep drop = customers lost quickly.</p>
+      <div class="read"><div><b>Bright white end:</b> where Kumo expects each curve to go in the next 14 days <span class="tag">sample</span>.</div><div><b>Higher curves</b> = months that brought customers who stay.</div></div>
+      <h3>Used by</h3><div class="who">Survival curves are the standard churn chart in analytics and medicine (Kaplan–Meier). Here one curve per month, side by side in 3D.</div>`,
+    option: () => { seed = 33; const months = ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"], series = [];
+      months.forEach((m, i) => { const n0 = 1200 + Math.round(rnd() * 700), k = 0.012 + rnd() * 0.01, floor = 0.18 + rnd() * 0.1, days = (months.length - i) * 30, pts = [];
+        for (let d = 0; d <= days; d += 3) pts.push([d, i, Math.round(n0 * (floor + (1 - floor) * Math.exp(-k * d)))]);
+        series.push({ type: "line3D", name: m, data: pts, lineStyle: { width: 4, color: ["#3b4aa0", "#4f62c0", "#5f7ad6", "#7090e4", "#86a8f0", "#a6c4ff"][i] } });
+        const last = pts[pts.length - 1], fut = []; for (let d = 0; d <= 14; d += 2) fut.push([last[0] + d, i, Math.round(last[2] * (1 - d * (0.004 + rnd() * 0.001)))]);
+        series.push({ type: "line3D", name: m + " · Kumo", data: fut, lineStyle: { width: 7, color: "#e3e6ff", opacity: 1 } }); });
+      return { tooltip: { ...tooltip, formatter: (p) => `<b>${p.seriesName.replace(" · Kumo", "")} first-time buyers</b><br>${p.data[0]} days after first order: ${fmt(p.data[2])} still buying${p.seriesName.includes("Kumo") ? ' · Kumo <span style="color:#8d8da6">(sample)</span>' : ""}` },
+        xAxis3D: { ...AX, type: "value", name: "Days since first order" }, yAxis3D: { ...AX, type: "category", name: "First order in", data: months }, zAxis3D: { ...AX, type: "value", name: "Still buying" },
+        grid3D: BOX({ viewControl: { distance: 220, alpha: 20, beta: 30, damping: 0.85 } }), series }; } },
+};
+let cur = "rfm", st = { real: false };
+function show(v) { cur = v; document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === v)); render(); history.replaceState(null, "", "#" + v); }
+function render() { const V = VIEWS[cur]; document.getElementById("side").innerHTML = V.side(st); chart.clear(); chart.setOption(V.option(st), true);
+  document.querySelectorAll(".sw button").forEach((b) => (b.onclick = () => { st.real = b.dataset.s === "real"; render(); })); }
+document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => show(b.dataset.v)));
+show((location.hash || "#rfm").slice(1));
+window.__kc = { show };
+</script></body></html>

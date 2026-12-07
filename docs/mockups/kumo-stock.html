@@ -1,0 +1,144 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock vs Kumo · mockup</title>
+<!-- Mockup: answer-first Kumo view. Real demo-shop numbers (Shopify stock + sales, Kumo Relational 14-day ranges, last track record). No percentages, no advice buttons, no red/amber/green. -->
+<style>
+:root{--bg:#07070f;--card:#0e0f1f;--edge:#23243d;--text:#e7e7f0;--muted:#8d8da6;--dim:#6c6c86;--kumo:#7c8cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,-apple-system,sans-serif}
+main{max-width:920px;margin:0 auto;padding:28px 20px 60px}
+.eyebrow{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+h1{font-size:28px;line-height:1.25;margin:6px 0 6px;font-weight:600} h1 b{color:#c3c9ff}
+.sub{color:var(--muted);margin:0 0 18px}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.fact{border:1px solid var(--edge);background:var(--card);border-radius:10px;padding:8px 12px;font-size:13px;color:#c9c9d8} .fact b{color:#fff}
+.explain{border:1px solid rgba(124,140,255,.35);background:rgba(124,140,255,.07);border-radius:12px;padding:12px 14px;margin-bottom:22px;font-size:13.5px;color:#cfd2ea}
+.explain h3{margin:0 0 6px;font-size:14px;color:#fff} .explain ol{margin:0;padding-left:18px} .explain li{margin:2px 0}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--muted);margin:0 0 10px}
+.key i{display:inline-block;vertical-align:middle;margin-right:6px}
+.k1{width:22px;height:8px;background:rgba(124,140,255,.55);border-radius:3px} .k2{width:2px;height:12px;background:#dfe3ff} .k3{width:3px;height:14px;background:#fff}
+h2{font-size:15px;margin:22px 0 8px} h2 span{color:var(--muted);font-weight:400}
+.it{border:1px solid var(--edge);background:var(--card);border-radius:12px;margin-bottom:8px}
+.it.short{border-color:rgba(124,140,255,.45)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 14px}
+summary::-webkit-details-marker{display:none}
+.nm b{display:block;font-size:14.5px} .nm span{font-size:12.5px;color:var(--muted)} .nm span b{display:inline;font-size:inherit;color:#fff}
+.nums{display:flex;flex-direction:column;align-items:flex-end;font-size:12px;color:var(--muted);white-space:nowrap} .nums b{color:#fff;font-weight:600}
+.bar{position:relative;height:12px;background:#17182f;border-radius:6px;margin-top:10px}
+.bar i{position:absolute;top:0;bottom:0}
+.bar .rg{background:rgba(124,140,255,.55);border-radius:6px}
+.bar .md{width:2px;margin-left:-1px;background:#dfe3ff}
+.bar .sk{width:3px;margin-left:-1.5px;top:-4px;bottom:-4px;background:#fff;border-radius:2px}
+.bar .sk b{position:absolute;bottom:17px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:500;font-style:normal;color:#fff;white-space:nowrap}
+.why{border-top:1px solid var(--edge);padding:12px 14px 14px} .why h4{margin:0 0 10px;font-size:12.5px;color:var(--muted);font-weight:500}
+.g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.g>div{display:flex;flex-direction:column;gap:2px} .g b{font-size:18px;font-weight:600} .g b.sm{font-size:13.5px}
+.lbl{font-size:11.5px;color:var(--muted)} .dim{font-size:11.5px;color:var(--dim)}
+.src{font-style:normal;font-size:10px;border:1px solid var(--edge);border-radius:4px;padding:0 4px;color:#a9a9c2;margin-left:3px} .src.k{border-color:rgba(124,140,255,.5);color:#c3c9ff}
+.okl .it summary{padding:9px 14px}
+footer{margin-top:22px;font-size:12px;color:var(--dim)}
+@media (max-width:700px){summary{grid-template-columns:1fr} .nums{flex-direction:row;gap:12px;align-items:flex-start} .g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><main>
+<div class="eyebrow">Stock · next 14 days · Kumo Relational</div>
+<h1><b>4 of 15 products</b> may sell more than you have in stock in the next 14 days.</h1>
+<p class="sub">For these, the top of Kumo's expected range is higher than the stock you hold across all locations.</p>
+<div class="facts"><span class="fact">Kumo's last check: <b>11 of 15</b> products sold inside its range</span><span class="fact">Forecast made for <b>14 days</b>, all locations together</span></div>
+<div class="explain"><h3>Why you see this</h3><ol>
+<li>Kumo looked at your past orders, customers and products.</li>
+<li>For each product it gives a <b>range</b>: how many units will likely sell in the next 14 days.</li>
+<li>We put that range next to your <b>stock</b>. If the top of the range is above your stock, the product is listed first.</li></ol></div>
+<div class="key"><span><i class="k1"></i>Kumo's range (likely sells)</span><span><i class="k2"></i>Most likely</span><span><i class="k3"></i>Your stock</span><span>Click a product to see why.</span></div>
+<h2>May sell more than your stock <span>· 4</span></h2>
+<details class="it short" open>
+<summary><div class="nm"><b>Canvas Tote</b><span>Top of Kumo's range is <b>150 above</b> your stock</span></div><div class="bar"><i class="rg" style="left:52.6%;width:38.3%"></i><i class="md" style="left:71.8%"></i><i class="sk" style="left:19.1%"><b>stock 40</b></i></div><div class="nums"><span>Stock <b>40</b></span><span>Kumo <b>110–190</b></span></div></summary>
+<div class="why"><h4>Why Kumo shows this</h4>
+<div class="g"><div><span class="lbl">Last 14 days you sold <i class="src">Shopify</i></span><b>172</b><svg width="120" height="26"><polyline fill="none" stroke="#c9cde8" stroke-width="1.4" points="0.0,10.0 9.2,14.0 18.5,12.0 27.7,12.0 36.9,2.0 46.2,7.0 55.4,16.0 64.6,18.0 73.8,8.0 83.1,15.0 92.3,16.0 101.5,13.0 110.8,8.0 120.0,13.0"/></svg></div>
+<div><span class="lbl">Next 14 days Kumo expects <i class="src k">Kumo</i></span><b>110–190</b><span class="dim">most likely about 150</span></div>
+<div><span class="lbl">You have in stock <i class="src">Shopify</i></span><b>40</b><span class="dim">all locations</span></div>
+<div><span class="lbl">Last time Kumo checked this product</span><b class="sm">sold inside Kumo's range</b><span class="dim">13–27 Nov</span></div></div></div></details><details class="it short">
+<summary><div class="nm"><b>Cotton Tee</b><span>Top of Kumo's range is <b>24 above</b> your stock</span></div><div class="bar"><i class="rg" style="left:53.2%;width:37.7%"></i><i class="md" style="left:70.1%"></i><i class="sk" style="left:80.3%"><b>stock 181</b></i></div><div class="nums"><span>Stock <b>181</b></span><span>Kumo <b>120–205</b></span></div></summary>
+<div class="why"><h4>Why Kumo shows this</h4>
+<div class="g"><div><span class="lbl">Last 14 days you sold <i class="src">Shopify</i></span><b>145</b><svg width="120" height="26"><polyline fill="none" stroke="#c9cde8" stroke-width="1.4" points="0.0,6.1 9.2,15.8 18.5,8.9 27.7,8.9 36.9,14.4 46.2,7.5 55.4,2.0 64.6,10.2 73.8,11.6 83.1,13.0 92.3,13.0 101.5,7.5 110.8,11.6 120.0,6.1"/></svg></div>
+<div><span class="lbl">Next 14 days Kumo expects <i class="src k">Kumo</i></span><b>120–205</b><span class="dim">most likely about 158</span></div>
+<div><span class="lbl">You have in stock <i class="src">Shopify</i></span><b>181</b><span class="dim">all locations</span></div>
+<div><span class="lbl">Last time Kumo checked this product</span><b class="sm">sold inside Kumo's range</b><span class="dim">13–27 Nov</span></div></div></div></details><details class="it short">
+<summary><div class="nm"><b>Knit Beanie</b><span>Top of Kumo's range is <b>13 above</b> your stock</span></div><div class="bar"><i class="rg" style="left:45.5%;width:45.5%"></i><i class="md" style="left:64.7%"></i><i class="sk" style="left:73.0%"><b>stock 53</b></i></div><div class="nums"><span>Stock <b>53</b></span><span>Kumo <b>33–66</b></span></div></summary>
+<div class="why"><h4>Why Kumo shows this</h4>
+<div class="g"><div><span class="lbl">Last 14 days you sold <i class="src">Shopify</i></span><b>44</b><svg width="120" height="26"><polyline fill="none" stroke="#c9cde8" stroke-width="1.4" points="0.0,17.7 9.2,11.4 18.5,2.0 27.7,14.6 36.9,11.4 46.2,20.9 55.4,14.6 64.6,17.7 73.8,24.0 83.1,8.3 92.3,8.3 101.5,14.6 110.8,24.0 120.0,8.3"/></svg></div>
+<div><span class="lbl">Next 14 days Kumo expects <i class="src k">Kumo</i></span><b>33–66</b><span class="dim">most likely about 47</span></div>
+<div><span class="lbl">You have in stock <i class="src">Shopify</i></span><b>53</b><span class="dim">all locations</span></div>
+<div><span class="lbl">Last time Kumo checked this product</span><b class="sm">sold inside Kumo's range</b><span class="dim">13–27 Nov</span></div></div></div></details><details class="it short">
+<summary><div class="nm"><b>Card Holder</b><span>Top of Kumo's range is <b>6 above</b> your stock</span></div><div class="bar"><i class="rg" style="left:44.9%;width:46.0%"></i><i class="md" style="left:64.9%"></i><i class="sk" style="left:83.8%"><b>stock 71</b></i></div><div class="nums"><span>Stock <b>71</b></span><span>Kumo <b>38–77</b></span></div></summary>
+<div class="why"><h4>Why Kumo shows this</h4>
+<div class="g"><div><span class="lbl">Last 14 days you sold <i class="src">Shopify</i></span><b>47</b><svg width="120" height="26"><polyline fill="none" stroke="#c9cde8" stroke-width="1.4" points="0.0,2.0 9.2,14.6 18.5,17.7 27.7,14.6 36.9,17.7 46.2,20.9 55.4,8.3 64.6,14.6 73.8,8.3 83.1,17.7 92.3,14.6 101.5,24.0 110.8,2.0 120.0,11.4"/></svg></div>
+<div><span class="lbl">Next 14 days Kumo expects <i class="src k">Kumo</i></span><b>38–77</b><span class="dim">most likely about 55</span></div>
+<div><span class="lbl">You have in stock <i class="src">Shopify</i></span><b>71</b><span class="dim">all locations</span></div>
+<div><span class="lbl">Last time Kumo checked this product</span><b class="sm">sold inside Kumo's range</b><span class="dim">13–27 Nov</span></div></div></div></details>
+<h2>Stock covers Kumo's range <span>· 11</span></h2>
+<div class="okl"><details class="it">
+<summary><div class="nm"><b>Wool Scarf</b><span>Stock covers even the top of Kumo's range (<b>10 spare</b>)</span></div><div class="bar"><i class="rg" style="left:38.4%;width:39.7%"></i><i class="md" style="left:56.3%"></i><i class="sk" style="left:90.9%"><b>stock 71</b></i></div><div class="nums"><span>Stock <b>71</b></span><span>Kumo <b>30–61</b></span></div></summary>
+<div class="why"><h4>Why Kumo shows this</h4>
+<div class="g"><div><span class="lbl">Last 14 days you sold <i class="src">Shopify</i></span><b>41</b><svg width="120" height="26"><polyline fill="none" stroke="#c9cde8" stroke-width="1.4" points="0.0,2.0 9.2,14.6 18.5,11.4 27.7,5.1 36.9,14.6 46.2,14.6 55.4,8.3 64.6,14.6 73.8,24.0 83.1,24.0 92.3,8.3 101.5,20.9 110.8,24.0 120.0,20.9"/></svg></div>
+<div><span class="lbl">Next 14 days Kumo expects <i class="src k">Kumo</i></span><b>30–61</b><span class="dim">most likely about 44</span></div>
+<div><span class="lbl">You have in stock <i class="src">Shopify</i></span><b>71</b><span class="dim">all locations</span></div>
+<div><span class="lbl">Last time Kumo checked this product</span><b class="sm">sold more than Kumo's range</b><span class="dim">13–27 Nov</span></div></div></div></details><details class="it">
+<summary><div class="nm"><b>Linen Shirt</b><span>Stock covers even the top of Kumo's range (<b>16 spare</b>)</span></div><div class="bar"><i class="rg" style="left:48.8%;width:34.0%"></i><i class="md" style="left:66.0%"></i><i class="sk" style="left:90.9%"><b>stock 179</b></i></div><div class="nums"><span>Stock <b>179</b></span><span>Kumo <b>96–163</b></span></div></summary>
+<div class="why"><h4>Why Kumo shows this</h4>
+<div class="g"><div><span class="lbl">Last 14 days you sold <i class="src">Shopify</i></span><b>114</b><svg width="120" height="26"><polyline fill="none" stroke="#c9cde8" stroke-width="1.4" points="0.0,5.5 9.2,15.9 18.5,2.0 27.7,20.5 36.9,20.5 46.2,17.1 55.4,8.9 64.6,19.4 73.8,18.2 83.1,15.9 92.3,21.7 101.5,15.9 110.8,15.9 120.0,6.6"/></svg></div>
+<div><span class="lbl">Next 14 days Kumo expects <i class="src k">Kumo</i></span><b>96–163</b><span class="dim">most likely about 130</span></div>
+<div><span class="lbl">You have in stock <i class="src">Shopify</i></span><b>179</b><span class="dim">all locations</span></div>
+<div><span class="lbl">Last time Kumo checked this product</span><b class="sm">sold inside Kumo's range</b><span class="dim">13–27 Nov</span></div></div></div></details><details class="it">
+<summary><div class="nm"><b>Market Bag</b><span>Stock covers even the top of Kumo's range (<b>28 spare</b>)</span></div><div class="bar"><i class="rg" style="left:31.7%;width:29.6%"></i><i class="md" style="left:43.3%"></i><i class="sk" style="left:90.9%"><b>stock 86</b></i></div><div class="nums"><span>Stock <b>86</b></span><span>Kumo <b>30–58</b></span></div></summary>
+<div class="why"><h4>Why Kumo shows this</h4>
+<div class="g"><div><span class="lbl">Last 14 days you sold <i class="src">Shopify</i></span><b>46</b><svg width="120" height="26"><polyline fill="none" stroke="#c9cde8" stroke-width="1.4" points="0.0,15.8 9.2,18.5 18.5,10.2 27.7,21.2 36.9,18.5 46.2,18.5 55.4,7.5 64.6,18.5 73.8,15.8 83.1,18.5 92.3,15.8 101.5,10.2 110.8,18.5 120.0,2.0"/></svg></div>
+<div><span class="lbl">Next 14 days Kumo expects <i class="src k">Kumo</i></span><b>30–58</b><span class="dim">most likely about 41</span></div>
+<div><span class="lbl">You have in stock <i class="src">Shopify</i></span><b>86</b><span class="dim">all locations</span></div>
+<div><span class="lbl">Last time Kumo checked this product</span><b class="sm">sold inside Kumo's range</b><span class="dim">13–27 Nov</span></div></div></div></details><details class="it">
+<summary><div class="nm"><b>Silk Tie</b><span>Stock covers even the top of Kumo's range (<b>44 spare</b>)</span></div><div class="bar"><i class="rg" style="left:15.4%;width:19.2%"></i><i class="md" style="left:23.0%"></i><i class="sk" style="left:90.9%"><b>stock 71</b></i></div><div class="nums"><span>Stock <b>71</b></span><span>Kumo <b>12–27</b></span></div></summary>
+<div class="why"><h4>Why Kumo shows this</h4>
+<div class="g"><div><span class="lbl">Last 14 days you sold <i class="src">Shopify</i></span><b>37</b><svg width="120" height="26"><polyline fill="none" stroke="#c9cde8" stroke-width="1.4" points="0.0,11.4 9.2,14.6 18.5,14.6 27.7,17.7 36.9,2.0 46.2,14.6 55.4,24.0 64.6,11.4 73.8,11.4 83.1,20.9 92.3,24.0 101.5,20.9 110.8,11.4 120.0,20.9"/></svg></div>
+<div><span class="lbl">Next 14 days Kumo expects <i class="src k">Kumo</i></span><b>12–27</b><span class="dim">most likely about 18</span></div>
+<div><span class="lbl">You have in stock <i class="src">Shopify</i></span><b>71</b><span class="dim">all locations</span></div>
+<div><span class="lbl">Last time Kumo checked this product</span><b class="sm">sold more than Kumo's range</b><span class="dim">13–27 Nov</span></div></div></div></details><details class="it">
+<summary><div class="nm"><b>Poster Set</b><span>Stock covers even the top of Kumo's range (<b>53 spare</b>)</span></div><div class="bar"><i class="rg" style="left:7.9%;width:13.2%"></i><i class="md" style="left:13.2%"></i><i class="sk" style="left:90.9%"><b>stock 69</b></i></div><div class="nums"><span>Stock <b>69</b></span><span>Kumo <b>6–16</b></span></div></summary>
+<div class="why"><h4>Why Kumo shows this</h4>
+<div class="g"><div><span class="lbl">Last 14 days you sold <i class="src">Shopify</i></span><b>3</b><svg width="120" height="26"><polyline fill="none" stroke="#c9cde8" stroke-width="1.4" points="0.0,24.0 9.2,24.0 18.5,2.0 27.7,24.0 36.9,24.0 46.2,24.0 55.4,2.0 64.6,24.0 73.8,24.0 83.1,24.0 92.3,24.0 101.5,2.0 110.8,24.0 120.0,24.0"/></svg></div>
+<div><span class="lbl">Next 14 days Kumo expects <i class="src k">Kumo</i></span><b>6–16</b><span class="dim">most likely about 10</span></div>
+<div><span class="lbl">You have in stock <i class="src">Shopify</i></span><b>69</b><span class="dim">all locations</span></div>
+<div><span class="lbl">Last time Kumo checked this product</span><b class="sm">sold less than Kumo's range</b><span class="dim">13–27 Nov</span></div></div></div></details><details class="it">
+<summary><div class="nm"><b>Bucket Hat</b><span>Stock covers even the top of Kumo's range (<b>106 spare</b>)</span></div><div class="bar"><i class="rg" style="left:11.8%;width:13.1%"></i><i class="md" style="left:17.4%"></i><i class="sk" style="left:90.9%"><b>stock 146</b></i></div><div class="nums"><span>Stock <b>146</b></span><span>Kumo <b>19–40</b></span></div></summary>
+<div class="why"><h4>Why Kumo shows this</h4>
+<div class="g"><div><span class="lbl">Last 14 days you sold <i class="src">Shopify</i></span><b>31</b><svg width="120" height="26"><polyline fill="none" stroke="#c9cde8" stroke-width="1.4" points="0.0,2.0 9.2,10.8 18.5,15.2 27.7,19.6 36.9,19.6 46.2,24.0 55.4,10.8 64.6,24.0 73.8,6.4 83.1,10.8 92.3,2.0 101.5,19.6 110.8,19.6 120.0,15.2"/></svg></div>
+<div><span class="lbl">Next 14 days Kumo expects <i class="src k">Kumo</i></span><b>19–40</b><span class="dim">most likely about 28</span></div>
+<div><span class="lbl">You have in stock <i class="src">Shopify</i></span><b>146</b><span class="dim">all locations</span></div>
+<div><span class="lbl">Last time Kumo checked this product</span><b class="sm">sold inside Kumo's range</b><span class="dim">13–27 Nov</span></div></div></div></details><details class="it">
+<summary><div class="nm"><b>Leather Belt</b><span>Stock covers even the top of Kumo's range (<b>127 spare</b>)</span></div><div class="bar"><i class="rg" style="left:10.0%;width:10.5%"></i><i class="md" style="left:13.9%"></i><i class="sk" style="left:90.9%"><b>stock 164</b></i></div><div class="nums"><span>Stock <b>164</b></span><span>Kumo <b>18–37</b></span></div></summary>
+<div class="why"><h4>Why Kumo shows this</h4>
+<div class="g"><div><span class="lbl">Last 14 days you sold <i class="src">Shopify</i></span><b>34</b><svg width="120" height="26"><polyline fill="none" stroke="#c9cde8" stroke-width="1.4" points="0.0,15.8 9.2,13.0 18.5,18.5 27.7,15.8 36.9,21.2 46.2,13.0 55.4,2.0 64.6,15.8 73.8,24.0 83.1,15.8 92.3,24.0 101.5,18.5 110.8,21.2 120.0,24.0"/></svg></div>
+<div><span class="lbl">Next 14 days Kumo expects <i class="src k">Kumo</i></span><b>18–37</b><span class="dim">most likely about 25</span></div>
+<div><span class="lbl">You have in stock <i class="src">Shopify</i></span><b>164</b><span class="dim">all locations</span></div>
+<div><span class="lbl">Last time Kumo checked this product</span><b class="sm">sold more than Kumo's range</b><span class="dim">13–27 Nov</span></div></div></div></details><details class="it">
+<summary><div class="nm"><b>Oxford Shirt</b><span>Stock covers even the top of Kumo's range (<b>132 spare</b>)</span></div><div class="bar"><i class="rg" style="left:17.7%;width:17.7%"></i><i class="md" style="left:25.3%"></i><i class="sk" style="left:90.9%"><b>stock 216</b></i></div><div class="nums"><span>Stock <b>216</b></span><span>Kumo <b>42–84</b></span></div></summary>
+<div class="why"><h4>Why Kumo shows this</h4>
+<div class="g"><div><span class="lbl">Last 14 days you sold <i class="src">Shopify</i></span><b>68</b><svg width="120" height="26"><polyline fill="none" stroke="#c9cde8" stroke-width="1.4" points="0.0,2.0 9.2,10.0 18.5,12.0 27.7,22.0 36.9,12.0 46.2,10.0 55.4,18.0 64.6,20.0 73.8,22.0 83.1,18.0 92.3,18.0 101.5,16.0 110.8,4.0 120.0,16.0"/></svg></div>
+<div><span class="lbl">Next 14 days Kumo expects <i class="src k">Kumo</i></span><b>42–84</b><span class="dim">most likely about 60</span></div>
+<div><span class="lbl">You have in stock <i class="src">Shopify</i></span><b>216</b><span class="dim">all locations</span></div>
+<div><span class="lbl">Last time Kumo checked this product</span><b class="sm">sold inside Kumo's range</b><span class="dim">13–27 Nov</span></div></div></div></details><details class="it">
+<summary><div class="nm"><b>Merino Crew</b><span>Stock covers even the top of Kumo's range (<b>135 spare</b>)</span></div><div class="bar"><i class="rg" style="left:13.8%;width:15.2%"></i><i class="md" style="left:20.2%"></i><i class="sk" style="left:90.9%"><b>stock 198</b></i></div><div class="nums"><span>Stock <b>198</b></span><span>Kumo <b>30–63</b></span></div></summary>
+<div class="why"><h4>Why Kumo shows this</h4>
+<div class="g"><div><span class="lbl">Last 14 days you sold <i class="src">Shopify</i></span><b>34</b><svg width="120" height="26"><polyline fill="none" stroke="#c9cde8" stroke-width="1.4" points="0.0,16.7 9.2,13.0 18.5,2.0 27.7,20.3 36.9,13.0 46.2,5.7 55.4,16.7 64.6,20.3 73.8,16.7 83.1,16.7 92.3,16.7 101.5,16.7 110.8,16.7 120.0,20.3"/></svg></div>
+<div><span class="lbl">Next 14 days Kumo expects <i class="src k">Kumo</i></span><b>30–63</b><span class="dim">most likely about 44</span></div>
+<div><span class="lbl">You have in stock <i class="src">Shopify</i></span><b>198</b><span class="dim">all locations</span></div>
+<div><span class="lbl">Last time Kumo checked this product</span><b class="sm">sold inside Kumo's range</b><span class="dim">13–27 Nov</span></div></div></div></details><details class="it">
+<summary><div class="nm"><b>Denim Jacket</b><span>Stock covers even the top of Kumo's range (<b>165 spare</b>)</span></div><div class="bar"><i class="rg" style="left:9.5%;width:10.0%"></i><i class="md" style="left:13.4%"></i><i class="sk" style="left:90.9%"><b>stock 210</b></i></div><div class="nums"><span>Stock <b>210</b></span><span>Kumo <b>22–45</b></span></div></summary>
+<div class="why"><h4>Why Kumo shows this</h4>
+<div class="g"><div><span class="lbl">Last 14 days you sold <i class="src">Shopify</i></span><b>42</b><svg width="120" height="26"><polyline fill="none" stroke="#c9cde8" stroke-width="1.4" points="0.0,20.3 9.2,22.2 18.5,16.7 27.7,20.3 36.9,24.0 46.2,20.3 55.4,20.3 64.6,18.5 73.8,22.2 83.1,14.8 92.3,20.3 101.5,20.3 110.8,2.0 120.0,16.7"/></svg></div>
+<div><span class="lbl">Next 14 days Kumo expects <i class="src k">Kumo</i></span><b>22–45</b><span class="dim">most likely about 31</span></div>
+<div><span class="lbl">You have in stock <i class="src">Shopify</i></span><b>210</b><span class="dim">all locations</span></div>
+<div><span class="lbl">Last time Kumo checked this product</span><b class="sm">sold inside Kumo's range</b><span class="dim">13–27 Nov</span></div></div></div></details><details class="it">
+<summary><div class="nm"><b>Rain Shell</b><span>Stock covers even the top of Kumo's range (<b>191 spare</b>)</span></div><div class="bar"><i class="rg" style="left:5.7%;width:7.0%"></i><i class="md" style="left:8.6%"></i><i class="sk" style="left:90.9%"><b>stock 222</b></i></div><div class="nums"><span>Stock <b>222</b></span><span>Kumo <b>14–31</b></span></div></summary>
+<div class="why"><h4>Why Kumo shows this</h4>
+<div class="g"><div><span class="lbl">Last 14 days you sold <i class="src">Shopify</i></span><b>20</b><svg width="120" height="26"><polyline fill="none" stroke="#c9cde8" stroke-width="1.4" points="0.0,24.0 9.2,2.0 18.5,10.8 27.7,24.0 36.9,24.0 46.2,24.0 55.4,24.0 64.6,24.0 73.8,15.2 83.1,15.2 92.3,19.6 101.5,15.2 110.8,10.8 120.0,15.2"/></svg></div>
+<div><span class="lbl">Next 14 days Kumo expects <i class="src k">Kumo</i></span><b>14–31</b><span class="dim">most likely about 21</span></div>
+<div><span class="lbl">You have in stock <i class="src">Shopify</i></span><b>222</b><span class="dim">all locations</span></div>
+<div><span class="lbl">Last time Kumo checked this product</span><b class="sm">sold inside Kumo's range</b><span class="dim">13–27 Nov</span></div></div></div></details></div>
+<footer>Mockup with demo-shop data. Stock and sales from Shopify; ranges from Kumo Relational (last run). Kumo never gets names, emails or addresses.</footer>
+</main></body></html>

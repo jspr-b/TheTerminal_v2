@@ -3,6 +3,21 @@
 Agreed list for mockups (KF0001 02_ux_mockups) and the build (11_ux_build). Merchant-facing only: no API detail.
 ✅ = works with Shopify alone (first release). Others unlock when the named app is connected.
 
+## Page set with the 4 Kumo models (owner decision, 2 Dec 2026)
+Five pages. Kumo results sit on the item they are about (product, customer, order, day) as a short label plus its reason, not as separate visual pages. Background: docs/research/kumo-what-to-show.md.
+
+| Page | Relational | Tabular | Forecast | Anomaly |
+|---|---|---|---|---|
+| Command (keep) | customers and demand per location | – | next 14 days | unusual days on the globe |
+| Products (keep) | 14-day range vs stock, bought next | – | – | product sold unusually |
+| People (was Customers) | chance to order again, likely next product | – | – | – |
+| Orders (new) | – | return risk per order | – | unusual refund days |
+| Cash (was Money) | – | – | money in per day | unusual sales days |
+
+People main visual (owner pick, 2 Dec 2026): the 3D cohort landscape from docs/mockups/charts-3d.html. Rows = first-order month, columns = customers ordering again 1, 2, 3… months later, plus one Kumo row for the next 14 days (count of customers with a high chance, not a sum of forecasts). Rejected for People: grids, crowds, timelines, maps, RFM cube, survival curves, tables.
+
+Marketing/Ads and Support are parked until those apps are connected. The sections below describe the older plan.
+
 ## On every page
 - Every number has a source chip (Shopify, Kumo, our math) and is a range or a low/medium/high band.
 - States: fresh; stale with the date; too few sales; not connected (says which app to connect).

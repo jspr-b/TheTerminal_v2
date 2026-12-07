@@ -39,6 +39,23 @@ Mockups: `docs/mockups/products-world.html` (Products) and `docs/mockups/product
 - Breadcrumb `← Products / Silk Tie` goes back to `/products` **with the last view and focus kept** (`/products?view=skyline&focus=silk-tie`), so you return where you were.
 - Bought-together chips link to the other product's page: `/products/oxford-shirt?view=together`.
 
+## People (`/customers`)
+
+Mockup: `docs/mockups/people-v2.html`. Endpoints per state: `docs/endpoints.md`.
+
+| URL | What you see |
+|---|---|
+| `/customers` | Funnel, Repeat orders (default) |
+| `/customers?theme=spend` | Another funnel theme (`repeat`, `spend`, `range`, `first90`, `leads`) |
+| `/customers?theme=repeat&step=3&tab=return` | Step zoomed in, panel tab open |
+| `/customers?view=globe` | Globe |
+| `/customers?view=globe&country=DE&tab=return` | Country zoomed in (green dots per city), panel tab open |
+| add `&from=12m&days=7` | Customers who started (`all`, `12m`, `6m`), Kumo looks ahead (1–14) |
+
+- `tab` = `overview`, `return`, `products`, `customers`, `why`.
+- Zooming in *pushes* a history entry (Back zooms out, like Esc). Tabs, theme, `from` and `days` *replace*.
+- `days` outside 1–14 or an unknown `from` falls back to 14 and `all`. Countries use ISO codes.
+
 ## Rules
 
 - Product URLs use Shopify's product **handle** (`silk-tie`, unique per store). Needs one extra column and an importer change; old id links redirect.

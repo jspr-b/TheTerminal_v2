@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>People · large shop · mockup</title>
+<!-- Mockup: People page for a shop with many customers (24,860). All numbers are a SAMPLE shop, made up for the layout:
+     the demo shop has 150 customers. Built on groups and counts, never one dot per customer. No percentages, no action buttons,
+     no names, emails or addresses (customer codes only; places at region level). -->
+<style>
+:root{--bg:#07070f;--panel:#0b0c18;--card:#10111f;--edge:#22233a;--text:#e7e7f0;--muted:#8d8da6;--dim:#6c6c86;--green:#4ade80;--kumo:#7c8cff;--hi:#7cc4ff;--md:#4f8fdc;--lo:#4b5878}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,-apple-system,sans-serif;display:flex;min-height:100vh}
+button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}
+nav{flex:none;width:180px;border-right:1px solid var(--edge);padding:16px 10px;background:#06060d}
+nav .logo{font-weight:600;padding:2px 10px 16px}
+nav a{display:block;padding:7px 10px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:13.5px}
+nav a.on{background:rgba(74,222,128,.1);color:#fff}
+main{flex:1;min-width:0;padding:22px 26px 50px}
+.wrap{max-width:1220px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.eyebrow{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.banner{font-size:11.5px;color:#c9c9d8;border:1px dashed rgba(255,255,255,.35);border-radius:7px;padding:2px 8px}
+h1{font-size:26px;line-height:1.3;margin:8px 0 14px;font-weight:600;max-width:980px}h1 b{color:var(--green)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.kpi{border:1px solid var(--edge);background:var(--card);border-radius:12px;padding:11px 14px}
+.kpi span{display:block;font-size:12px;color:var(--muted)}.kpi b{font-size:22px;font-weight:600}.kpi small{font-size:12px;color:#c9c9d8;margin-left:6px}
+.sh{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;flex-wrap:wrap}.sh h2{font-size:16px;margin:0}.sh p{flex-basis:100%;margin:0;font-size:12.5px;color:var(--muted)}
+.src{display:inline-block;font-size:10px;padding:0 5px;border-radius:4px;border:1px solid var(--edge);color:#a9a9c2;white-space:nowrap;vertical-align:1px}.src.k{border-color:rgba(124,140,255,.5);color:#c3c9ff}
+.band{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;font-weight:600;color:#06101f;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.grid{display:grid;grid-template-columns:96px repeat(3,minmax(0,1fr));gap:7px}
+.gh{font-size:12px;color:var(--muted);display:flex;align-items:flex-end;gap:6px;padding:0 4px 2px}
+.gr{font-size:13px;font-weight:600;display:flex;flex-direction:column;justify-content:center}.gr span{font-size:11px;color:var(--muted);font-weight:400}
+.cell{position:relative;text-align:left;border:1px solid var(--edge);border-radius:12px;padding:10px 11px 8px;background:var(--card);transition:border-color .15s}
+.cell:hover{border-color:#3d4066}.cell.on{border-color:var(--green);background:rgba(74,222,128,.06)}
+.cell.key{background:linear-gradient(180deg,rgba(124,140,255,.13),rgba(124,140,255,.03))}
+.cell .n{font-size:21px;font-weight:600;line-height:1.1}.cell .t{font-size:12.5px;font-weight:600;margin-top:1px}
+.cell .ch{position:absolute;right:10px;top:10px;font-size:11.5px}
+.up{color:#7cc4ff}.dn{color:#c9c9d8}
+.cell svg{display:block;width:100%;height:22px;margin-top:4px}
+.kins{font-size:10px;color:#c3c9ff;margin-left:4px;font-weight:500}
+.box{border:1px solid var(--edge);background:var(--panel);border-radius:12px;padding:13px 15px}
+svg{display:block;width:100%}
+.lab{fill:#8d8da6;font-size:11.5px}.lab.b{fill:#e7e7f0;font-size:12.5px;font-weight:600}
+.flow{cursor:pointer}.flow:hover{opacity:.95!important}
+.detail{border:1px solid rgba(74,222,128,.4);background:var(--panel);border-radius:14px;padding:16px 18px;margin-top:18px}
+.dh{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.dh h2{margin:0;font-size:19px}.dh .n{font-size:13px;color:var(--muted)}
+.dsub{font-size:13px;color:#c9c9d8;margin:4px 0 14px}
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dgrid h3{font-size:12px;color:var(--muted);font-weight:500;margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:12.5px;padding:3px 0}
+.bar .l{position:relative;padding:3px 7px;border-radius:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar .l i{position:absolute;left:0;top:0;bottom:0;background:rgba(124,140,255,.22);border-radius:5px;z-index:0}
+.bar .l span{position:relative;z-index:1}
+.bar b{text-align:right;font-weight:600}
+.med{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.med div{border:1px solid var(--edge);border-radius:9px;padding:7px 9px;background:var(--card)}.med span{display:block;font-size:11px;color:var(--muted)}.med b{font-size:16px}
+.lw{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin-top:16px;align-items:start}
+.lh{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.lh b{font-size:14px}.lh span{font-size:12px;color:var(--muted)}
+.search{border:1px solid var(--edge);background:var(--card);border-radius:8px;padding:5px 10px;width:220px;font-size:12.5px}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;color:var(--dim);font-weight:500;text-align:right;padding:6px 8px;border-bottom:1px solid var(--edge);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child,td.w,th.w{text-align:left}td.w{white-space:normal;color:#c9c9d8}
+tr.click{cursor:pointer}tr.click:hover td{background:rgba(255,255,255,.025)}tr.on td{background:rgba(74,222,128,.07)}
+.code{font-weight:600}.city{font-size:11.5px;color:var(--muted)}
+aside.card{border:1px solid rgba(74,222,128,.45);background:var(--card);border-radius:12px;padding:14px}
+.card h3{margin:0;font-size:16px}.card .loc{font-size:12px;color:var(--muted);margin-bottom:10px}
+.card h4{margin:12px 0 4px;font-size:11px;color:var(--dim);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.card .row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:13px;border-top:1px solid rgba(255,255,255,.05)}
+.card .row span:first-child{color:#a9a9c2}.card .row span:last-child{text-align:right;max-width:60%}
+.pred{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pred>div{border:1px solid rgba(124,140,255,.3);background:rgba(124,140,255,.07);border-radius:10px;padding:8px 9px}
+.pred .q{font-size:11px;color:#c3c9ff}.pred .a{font-size:14px;font-weight:600;margin-top:2px}
+.note{font-size:11.5px;color:var(--dim);margin-top:10px}
+#tip{position:fixed;pointer-events:none;z-index:20;display:none;padding:6px 9px;border:1px solid var(--edge);border-radius:9px;background:rgba(15,15,28,.97);font-size:12px}
+@media (max-width:1150px){.layout,.lw{grid-template-columns:1fr}.dgrid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<nav><div class="logo">The Terminal</div><a href="#">Command</a><a href="#">Products</a><a href="#" class="on">People</a><a href="#">Orders</a><a href="#">Cash</a></nav>
+<main><div class="wrap">
+<div class="top"><div class="eyebrow">People · Kumo Relational · next 14 days · last run Wed 2 Dec</div><span class="banner">Sample shop with 24,860 customers: all numbers made up for the layout</span></div>
+<h1 id="hero"></h1>
+<div class="kpis" id="kpis"></div>
+<div class="layout">
+  <div>
+    <div class="sh"><h2>Your customers in 9 groups</h2><p>Rows: how they bought so far <span class="src">Shopify</span>. Columns: chance they order in the next 14 days <span class="src k">Kumo</span>. Line: group size over the last 8 weekly Kumo runs. Click a group.</p></div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="box">
+    <div class="sh"><h2>What changed this week</h2><p>Customers whose Kumo chance moved since last week's run. Blue moved up, grey moved down. Click a flow.</p></div>
+    <svg id="flow"></svg>
+  </div>
+</div>
+<div class="detail" id="detail"></div>
+</div></main>
+<div id="tip"></div>
+<script>
+// ---------------- sample shop (deterministic)
+let seed = 7; const rnd = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const COL = { high: "#7cc4ff", medium: "#4f8fdc", low: "#4b5878" }, BANDS = ["low", "medium", "high"], PASTS = ["new", "regular", "quiet"];
+const PAST = { new: ["New", "1 order"], regular: ["Regular", "on rhythm"], quiet: ["Gone quiet", "past rhythm"] };
+const NAMES = { new: { low: "One-time buyers", medium: "Might return", high: "Likely second order" }, regular: { low: "At risk", medium: "Steady", high: "Loyal" }, quiet: { low: "Inactive", medium: "Could return", high: "Coming back" } };
+const DESC = { new: { low: "One order so far, and Kumo does not expect a second one soon.", medium: "One order so far; a second could go either way.", high: "One order so far, and Kumo expects a second one in the next 14 days." },
+  regular: { low: "They buy regularly, but Kumo expects them to stop ordering.", medium: "Buying as usual.", high: "Regulars Kumo expects to order again in the next 14 days." },
+  quiet: { low: "Past their usual rhythm, and not expected back soon.", medium: "Past their usual rhythm; some chance they return.", high: "Past their usual rhythm, but Kumo expects them back in the next 14 days." } };
+const KEY = new Set(["regular|low", "quiet|high", "new|high"]);
+const SIZE = { new: { low: 3920, medium: 1480, high: 610 }, regular: { low: 3180, medium: 4260, high: 5110 }, quiet: { low: 5240, medium: 650, high: 410 } };
+const DELTA = { new: { low: 140, medium: -60, high: 35 }, regular: { low: 312, medium: -120, high: -240 }, quiet: { low: 180, medium: -40, high: 95 } };
+const MOVES = [["high", "medium", 610], ["high", "low", 140], ["medium", "low", 520], ["medium", "high", 350], ["low", "medium", 230], ["low", "high", 95]];
+const REGIONS = ["Île-de-France", "Noord-Holland", "Berlin", "Bavaria", "Greater London", "Zuid-Holland", "Auvergne-Rhône-Alpes", "Catalonia", "Lombardy", "Flanders"];
+const PRODUCTS = ["Canvas Tote", "Cotton Tee", "Linen Shirt", "Oxford Shirt", "Card Holder", "Knit Beanie", "Wool Scarf", "Leather Belt"];
+const REASONS = {
+  "regular|low": [["Ordering less often over the last 2 months", .46], ["Last order later than their usual rhythm", .31], ["Returned their last order", .14], ["Only buy during sales", .09]],
+  "regular|medium": [["Ordering on their usual rhythm", .62], ["Smaller orders lately", .23], ["Bought a new product type", .15]],
+  "regular|high": [["Order about every 2–3 weeks, next one due", .58], ["Bought again within a week last time", .27], ["Buy products people often reorder", .15]],
+  "new|low": [["First order was a gift-type product", .41], ["Came through a one-off sale", .35], ["Returned their first order", .24]],
+  "new|medium": [["First order 1–3 weeks ago", .55], ["Bought one item only", .45]],
+  "new|high": [["Bought a product people often buy again", .52], ["Second visit within a week", .30], ["First order was large", .18]],
+  "quiet|low": [["No order for 3+ months", .64], ["Only ever ordered once or twice", .36]],
+  "quiet|medium": [["Paused for 1–2 months before, then came back", .57], ["Seasonal buyer, season starting", .43]],
+  "quiet|high": [["Same pause last year, then ordered again", .48], ["Similar customers came back after a pause like this", .34], ["Product they buy is back in stock", .18]] };
+const MEDS = { "regular|low": [7, 312, 38], "regular|medium": [6, 284, 14], "regular|high": [9, 401, 9], "new|low": [1, 42, 31], "new|medium": [1, 55, 12], "new|high": [1, 78, 6], "quiet|low": [3, 118, 104], "quiet|medium": [4, 165, 52], "quiet|high": [5, 220, 47] };
+const hist = (n, d) => { const a = [n - d]; for (let i = 0; i < 7; i++) a.unshift(Math.max(10, Math.round(a[0] * (1 + (rnd() - 0.5) * 0.08 - (d / n) * 0.12)))); a.push(n); return a.slice(-8); };
+const HIST = {}; for (const p of PASTS) for (const b of BANDS) HIST[p + "|" + b] = hist(SIZE[p][b], DELTA[p][b]);
+const fmtN = (n) => n.toLocaleString("en-GB");
+const band = (b) => `<span class="band" style="background:${COL[b]}">${b}</span>`;
+const total = PASTS.reduce((a, p) => a + BANDS.reduce((x, b) => x + SIZE[p][b], 0), 0);
+const hi = PASTS.reduce((a, p) => a + SIZE[p].high, 0);
+const tip = document.getElementById("tip");
+let sel = "regular|low", cur = null, q = "";
+
+function people(key, n = 20) { // top customers of a group by spend (sample)
+  seed = [...key].reduce((a, c) => a + c.charCodeAt(0), 0) * 31; const [p, b] = key.split("|"), m = MEDS[key], rs = REASONS[key];
+  return Array.from({ length: n }, (_, i) => { const orders = p === "new" ? 1 : Math.max(2, Math.round(m[0] * (1.9 - i * 0.04) * (0.8 + rnd() * 0.4))), spent = Math.round(m[1] * (3.2 - i * 0.1) * (0.85 + rnd() * 0.3));
+    const since = Math.max(0, Math.round(m[2] * (0.6 + rnd() * 0.8))), gap = p === "new" ? null : Math.max(5, Math.round(since * (p === "quiet" ? 0.4 : b === "low" ? 0.55 : 1.3) * (0.85 + rnd() * 0.3)));
+    return { code: Math.floor(rnd() * 0xffffff).toString(16).toUpperCase().padStart(6, "0"), region: REGIONS[Math.floor(rnd() * rnd() * REGIONS.length)], orders, spent, since, gap, band: b, past: p, why: rs[Math.floor(rnd() * rnd() * rs.length)][0], next: PRODUCTS[Math.floor(rnd() * rnd() * PRODUCTS.length)] }; })
+    .sort((a, b) => b.spent - a.spent);
+}
+function spark(a, up) { const mx = Math.max(...a), mn = Math.min(...a), w = 100, h = 22, p = a.map((v, i) => `${(i / (a.length - 1)) * w},${h - 3 - ((v - mn) / Math.max(1, mx - mn)) * (h - 6)}`).join(" ");
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${p}" fill="none" stroke="${up ? "#7cc4ff" : "#8d8da6"}" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`; }
+function hero() {
+  const d = DELTA.regular.low;
+  document.getElementById("hero").innerHTML = `<b>${fmtN(hi)} of ${fmtN(total)} customers</b> are likely to order in the next 14 days. <b>${fmtN(SIZE.regular.low)}</b> regulars look at risk, ${d > 0 ? `<b>${fmtN(d)} more</b> than last week` : "fewer than last week"}.`;
+  const moved = MOVES.reduce((a, m) => a + m[2], 0), up = MOVES.filter((m) => BANDS.indexOf(m[1]) > BANDS.indexOf(m[0])).reduce((a, m) => a + m[2], 0);
+  document.getElementById("kpis").innerHTML = [
+    ["Likely to order, next 14 days", fmtN(hi), `${DELTA.new.high + DELTA.regular.high + DELTA.quiet.high >= 0 ? "+" : "−"}${fmtN(Math.abs(DELTA.new.high + DELTA.regular.high + DELTA.quiet.high))} vs last week`],
+    ["Regulars at risk", fmtN(SIZE.regular.low), `+${fmtN(DELTA.regular.low)} vs last week`],
+    ["Quiet customers coming back", fmtN(SIZE.quiet.high), `+${fmtN(DELTA.quiet.high)} vs last week`],
+    ["Moved group this week", fmtN(moved), `${fmtN(up)} up · ${fmtN(moved - up)} down`]].map(([l, v, s]) => `<div class="kpi"><span>${l}</span><b>${v}</b><small>${s}</small></div>`).join("");
+}
+function grid() {
+  let h = `<div></div>` + BANDS.map((b) => `<div class="gh">Kumo ${band(b)}</div>`).join("");
+  for (const p of PASTS) { h += `<div class="gr">${PAST[p][0]}<span>${PAST[p][1]}</span></div>`;
+    for (const b of BANDS) { const k = p + "|" + b, d = DELTA[p][b];
+      h += `<button class="cell${KEY.has(k) ? " key" : ""}${sel === k ? " on" : ""}" data-k="${k}"><div class="n">${fmtN(SIZE[p][b])}</div><div class="t">${NAMES[p][b]}${KEY.has(k) ? '<span class="kins">Kumo insight</span>' : ""}</div>
+        <span class="ch ${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : "−"}${fmtN(Math.abs(d))}</span>${spark(HIST[k], d > 0)}</button>`; } }
+  const g = document.getElementById("grid"); g.innerHTML = h;
+  g.querySelectorAll(".cell").forEach((el) => (el.onclick = () => { sel = el.dataset.k; cur = null; q = ""; grid(); detail(); document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "start" }); }));
+}
+function flow() {
+  const svg = document.getElementById("flow"), W = svg.parentNode.clientWidth - 30, H = 330, xL = 120, xR = W - 130, nw = 12, top = 10, gap = 18, moved = MOVES.reduce((a, m) => a + m[2], 0), k = (H - top - 40 - gap * 2) / moved;
+  const L = {}, R = {}; let y = top;
+  for (const b of [...BANDS].reverse()) { const n = MOVES.filter((m) => m[0] === b).reduce((a, m) => a + m[2], 0); L[b] = { y, h: n * k, off: y, n }; y += n * k + gap; }
+  y = top; for (const b of [...BANDS].reverse()) { const n = MOVES.filter((m) => m[1] === b).reduce((a, m) => a + m[2], 0); R[b] = { y, h: n * k, off: y, n }; y += n * k + gap; }
+  let s = "";
+  for (const a of [...BANDS].reverse()) for (const b of [...BANDS].reverse()) { const m = MOVES.find((x) => x[0] === a && x[1] === b); if (!m) continue; const h = m[2] * k, y0 = L[a].off + h / 2, y1 = R[b].off + h / 2; L[a].off += h; R[b].off += h;
+    const up = BANDS.indexOf(b) > BANDS.indexOf(a); s += `<path class="flow" data-a="${a}" data-b="${b}" data-n="${m[2]}" d="M${xL + nw},${y0} C${(xL + xR) / 2},${y0} ${(xL + xR) / 2},${y1} ${xR},${y1}" fill="none" stroke="${up ? "#7cc4ff" : "#8d8da6"}" stroke-width="${h}" opacity=".45"/>`; }
+  for (const b of BANDS) { s += `<rect x="${xL}" y="${L[b].y}" width="${nw}" height="${L[b].h}" rx="3" fill="${COL[b]}"/><text class="lab b" x="${xL - 8}" y="${L[b].y + L[b].h / 2 + 4}" text-anchor="end">${b[0].toUpperCase() + b.slice(1)} · ${fmtN(L[b].n)}</text>`;
+    s += `<rect x="${xR}" y="${R[b].y}" width="${nw}" height="${R[b].h}" rx="3" fill="${COL[b]}"/><text class="lab b" x="${xR + nw + 8}" y="${R[b].y + R[b].h / 2 + 4}">${b[0].toUpperCase() + b.slice(1)} · ${fmtN(R[b].n)}</text>`; }
+  s += `<text class="lab" x="${xL}" y="${H - 6}">Last week (25 Nov)</text><text class="lab" x="${xR + nw}" y="${H - 6}" text-anchor="end">This week (2 Dec)</text>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H); svg.innerHTML = s;
+  svg.querySelectorAll(".flow").forEach((p) => {
+    p.onmousemove = (e) => { tip.innerHTML = `<b>${p.dataset.a} → ${p.dataset.b}</b> · ${fmtN(+p.dataset.n)} customers`; tip.style.display = "block"; tip.style.left = e.clientX + 14 + "px"; tip.style.top = e.clientY + 14 + "px"; };
+    p.onmouseleave = () => (tip.style.display = "none");
+    p.onclick = () => { sel = (p.dataset.b === "low" ? "regular" : p.dataset.b === "high" ? "quiet" : "regular") + "|" + p.dataset.b; cur = null; grid(); detail(); document.getElementById("detail").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  });
+}
+function bars(list, n) { const mx = Math.max(...list.map((x) => x[1])); return list.map(([l, v]) => `<div class="bar"><div class="l"><i style="width:${(v / mx) * 100}%"></i><span>${l}</span></div><b>${fmtN(v)}</b></div>`).join(""); }
+function detail() {
+  const [p, b] = sel.split("|"), n = SIZE[p][b], m = MEDS[sel];
+  seed = n; const reg = REGIONS.map((r, i) => [r, Math.round(n * (0.22 / (i + 1)) * (0.8 + rnd() * 0.4))]).sort((a, c) => c[1] - a[1]).slice(0, 6);
+  const prod = PRODUCTS.map((r, i) => [r, Math.round(n * (0.3 / (i + 1.2)) * (0.75 + rnd() * 0.5))]).sort((a, c) => c[1] - a[1]).slice(0, 6);
+  const why = REASONS[sel].map(([r, f]) => [r, Math.round(n * f)]);
+  const list = people(sel).filter((c) => !q || c.code.includes(q.toUpperCase()));
+  if (!cur) cur = list[0];
+  document.getElementById("detail").innerHTML = `<div class="dh"><h2>${NAMES[p][b]} ${band(b)}</h2><span class="n">${fmtN(n)} customers · ${DELTA[p][b] > 0 ? "+" : "−"}${fmtN(Math.abs(DELTA[p][b]))} since last week</span></div>
+    <div class="dsub">${DESC[p][b]}</div>
+    <div class="dgrid">
+      <div><h3>Why Kumo put them here <span class="src k">Kumo</span></h3>${bars(why)}<div class="note">Main reason per customer, from Kumo's explanations, counted over the group.</div></div>
+      <div><h3>Likely next product <span class="src k">Kumo</span></h3>${bars(prod)}</div>
+      <div><h3>Where they are <span class="src">Shopify</span></h3>${bars(reg)}<h3 style="margin-top:12px">Typical customer <span class="src">Shopify</span></h3>
+        <div class="med"><div><span>Orders</span><b>${m[0]}</b></div><div><span>Spent</span><b>€${m[1]}</b></div><div><span>Last order</span><b>${m[2]} days ago</b></div><div><span>Group size, 8 weeks</span>${spark(HIST[sel], DELTA[p][b] > 0)}</div></div></div>
+    </div>
+    <div class="lw"><div><div class="lh"><b>Top 20 by spend · of ${fmtN(n)}</b><input class="search" id="q" placeholder="Find a customer code" value="${q}"></div>
+      <table><thead><tr><th>Customer</th><th>Orders</th><th>Spent</th><th>Last order</th><th class="w">Why <span class="src k">Kumo</span></th></tr></thead><tbody>
+      ${list.map((c) => `<tr class="click${cur && c.code === cur.code ? " on" : ""}" data-c="${c.code}"><td><div class="code">${c.code}</div><div class="city">${c.region}</div></td><td>${c.orders}</td><td>€${fmtN(c.spent)}</td><td>${c.since} days ago</td><td class="w">${c.why}</td></tr>`).join("") || '<tr><td colspan="5" style="color:#8d8da6">No customer with that code in the top 20. Search covers the whole group in the app.</td></tr>'}
+      </tbody></table></div><aside class="card" id="card"></aside></div>`;
+  document.querySelectorAll("#detail tr.click").forEach((tr) => (tr.onclick = () => { cur = list.find((c) => c.code === tr.dataset.c); detail(); }));
+  const qi = document.getElementById("q"); qi.oninput = () => { q = qi.value; cur = null; detail(); const e = document.getElementById("q"); e.focus(); e.setSelectionRange(q.length, q.length); };
+  card();
+}
+function card() {
+  const c = cur, el = document.getElementById("card"); if (!c) { el.innerHTML = ""; return; }
+  const win = c.band === "high" ? "within 14 days" : c.band === "medium" ? "maybe within 14 days" : "not within 14 days", stop = c.band === "low" ? "high" : c.band === "medium" ? "medium" : "low";
+  el.innerHTML = `<h3>Customer ${c.code}</h3><div class="loc">${c.region} · ${NAMES[c.past][c.band]}</div>
+    <h4>Kumo predictions <span class="src k">Kumo</span></h4>
+    <div class="pred"><div><div class="q">Next order</div><div class="a">${win}</div></div><div><div class="q">Chance they stop buying</div><div class="a">${stop}</div></div><div style="grid-column:1/3"><div class="q">Most likely next product</div><div class="a">${c.next}</div></div></div>
+    <div class="note" style="color:#c9c9d8"><b>Why:</b> ${c.why}.</div>
+    <h4>Order facts <span class="src">Shopify</span></h4>
+    <div class="row"><span>Orders</span><span>${c.orders}</span></div><div class="row"><span>Usually orders</span><span>${c.gap ? "every " + c.gap + " days" : "one order so far"}</span></div>
+    <div class="row"><span>Last order</span><span>${c.since} days ago</span></div><div class="row"><span>Spent in total</span><span>€${fmtN(c.spent)}</span></div>
+    <div class="note">Kumo gets customer ids, orders and products only, never names, emails or addresses.</div>`;
+}
+hero(); grid(); flow(); detail();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(flow, 150); });
+</script></body></html>

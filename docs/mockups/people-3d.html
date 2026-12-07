@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>People · 3D · mockup</title>
+<!-- Mockup: People page as a 3D, interactive view for a shop with many customers.
+     Every point is one customer (24,860, sample shop: all numbers made up for the layout; the demo shop has 150).
+     9 groups = how they bought so far (Shopify) x Kumo's chance to order in the next 14 days. Customers who changed group this week fly between groups.
+     No percentages, no action buttons, no names/emails/addresses. -->
+<style>
+:root{--edge:#262844;--text:#e7e7f0;--muted:#8d8da6;--dim:#6c6c86;--green:#4ade80;--kumo:#7c8cff}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#05050b;color:var(--text);font:14px/1.45 Inter,system-ui,-apple-system,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+nav{position:fixed;left:14px;top:14px;z-index:5;display:flex;gap:4px;padding:4px;border:1px solid var(--edge);border-radius:11px;background:rgba(10,10,20,.85);backdrop-filter:blur(8px)}
+nav a{padding:5px 11px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:13px}nav a.on{background:rgba(74,222,128,.12);color:#fff}
+.hero{position:fixed;left:18px;top:64px;z-index:4;max-width:520px;pointer-events:none}
+.hero .eb{font-size:11.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.hero h1{font-size:24px;line-height:1.3;margin:6px 0 10px;font-weight:600;text-shadow:0 2px 16px #000}.hero h1 b{color:var(--green)}
+.kp{display:flex;gap:8px;flex-wrap:wrap}
+.kp div{border:1px solid var(--edge);background:rgba(10,10,20,.78);border-radius:10px;padding:6px 10px}.kp span{display:block;font-size:11px;color:var(--muted)}.kp b{font-size:17px}.kp small{font-size:11px;color:#c9c9d8;margin-left:5px}
+.sample{display:inline-block;margin-top:10px;font-size:11px;color:#c9c9d8;border:1px dashed rgba(255,255,255,.35);border-radius:6px;padding:1px 7px;background:rgba(10,10,20,.6)}
+.lbl{position:fixed;z-index:3;transform:translate(-50%,-100%);text-align:center;pointer-events:none;white-space:nowrap;transition:opacity .25s}
+.lbl .n{font-size:17px;font-weight:600;text-shadow:0 1px 10px #000}.lbl .t{font-size:12px;color:#dfe3ff;text-shadow:0 1px 8px #000}.lbl .d{font-size:11px}
+.lbl .ki{display:inline-block;font-size:9.5px;color:#c3c9ff;border:1px solid rgba(124,140,255,.5);border-radius:5px;padding:0 4px;margin-left:3px;background:rgba(10,10,20,.6)}
+.up{color:#7cc4ff}.dn{color:#a9a9c2}
+.ax{position:fixed;z-index:3;transform:translate(-50%,-50%);font-size:12px;color:var(--muted);pointer-events:none;white-space:nowrap;text-align:center}
+.ax b{color:#e7e7f0;font-weight:600;display:block;font-size:12.5px}
+.band{display:inline-block;padding:0 7px;border-radius:6px;font-size:11.5px;font-weight:600;color:#06101f;white-space:nowrap}
+.ctl{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;display:flex;gap:6px;align-items:center;padding:5px;border:1px solid var(--edge);border-radius:12px;background:rgba(10,10,20,.88);backdrop-filter:blur(8px)}
+.ctl button{padding:6px 12px;border-radius:8px;font-size:13px;color:var(--muted)}.ctl button.on{background:rgba(124,140,255,.2);color:#fff}
+.ctl span{font-size:12px;color:var(--dim);padding:0 8px}
+.legend{position:fixed;left:18px;bottom:18px;z-index:4;font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px;background:rgba(10,10,20,.7);border:1px solid var(--edge);border-radius:10px;padding:8px 10px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#panel{position:fixed;right:14px;top:14px;bottom:14px;width:360px;z-index:6;border:1px solid rgba(74,222,128,.45);border-radius:14px;background:rgba(11,12,24,.94);backdrop-filter:blur(10px);padding:16px 16px 18px;overflow:auto;transform:translateX(400px);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#panel.on{transform:none}
+#panel .x{position:absolute;right:12px;top:12px;width:26px;height:26px;border:1px solid var(--edge);border-radius:50%;color:var(--muted)}
+#panel h2{margin:0 30px 2px 0;font-size:19px}#panel .n{font-size:12.5px;color:var(--muted)}#panel .ds{font-size:13px;color:#c9c9d8;margin:6px 0 12px}
+#panel h3{font-size:11px;color:var(--dim);font-weight:500;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.src{display:inline-block;font-size:9.5px;padding:0 4px;border-radius:4px;border:1px solid var(--edge);color:#a9a9c2;text-transform:none;letter-spacing:0;vertical-align:1px}.src.k{border-color:rgba(124,140,255,.5);color:#c3c9ff}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:12.5px;padding:2px 0}
+.bar .l{position:relative;padding:3px 7px;border-radius:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.bar .l i{position:absolute;left:0;top:0;bottom:0;background:rgba(124,140,255,.22);border-radius:5px}.bar .l span{position:relative}
+.bar b{text-align:right}
+.med{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.med div{border:1px solid var(--edge);border-radius:9px;padding:6px 8px}.med span{display:block;font-size:10.5px;color:var(--muted)}.med b{font-size:15px}
+table{width:100%;border-collapse:collapse}td{padding:5px 4px;font-size:12.5px;border-top:1px solid rgba(255,255,255,.05)}td:last-child{text-align:right;color:#c9c9d8}
+.code{font-weight:600}.reg{font-size:11px;color:var(--muted)}
+#tip{position:fixed;z-index:7;pointer-events:none;display:none;padding:6px 9px;border:1px solid var(--edge);border-radius:9px;background:rgba(15,15,28,.97);font-size:12px}
+</style></head><body>
+<canvas id="gl"></canvas>
+<nav><a href="#">Command</a><a href="#">Products</a><a href="#" class="on">People</a><a href="#">Orders</a><a href="#">Cash</a></nav>
+<div class="hero"><div class="eb">People · Kumo Relational · next 14 days</div><h1 id="hero"></h1><div class="kp" id="kp"></div><span class="sample">Sample shop with 24,860 customers · every point is one customer</span></div>
+<div id="labels"></div>
+<div class="legend"><span><i style="background:#7cc4ff"></i>High chance to order in 14 days</span><span><i style="background:#4f8fdc"></i>Medium</span><span><i style="background:#7482ad"></i>Low</span><span><i style="background:#fff"></i>Changed group this week</span><span style="color:#6c6c86">Drag to turn · scroll to zoom · click a group</span></div>
+<div class="ctl"><button id="bLast">Last week</button><button id="bNow" class="on">This week</button><span>|</span><button id="bPlay">▶ Replay this week's moves</button></div>
+<aside id="panel"><button class="x" id="px">✕</button><div id="pb"></div></aside>
+<div id="tip"></div>
+<script type="module">
+import * as THREE from "https://esm.sh/three@0.170.0";
+import { OrbitControls } from "https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js";
+// ---------------- sample shop
+let seed = 7; const rnd = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const BANDS = ["low", "medium", "high"], PASTS = ["new", "regular", "quiet"];
+const COL = { high: "#7cc4ff", medium: "#4f8fdc", low: "#7482ad" };
+const PAST = { new: "New · 1 order", regular: "Regular · on rhythm", quiet: "Gone quiet · past rhythm" };
+const NAMES = { new: { low: "One-time buyers", medium: "Might return", high: "Likely second order" }, regular: { low: "At risk", medium: "Steady", high: "Loyal" }, quiet: { low: "Inactive", medium: "Could return", high: "Coming back" } };
+const DESC = { new: { low: "One order so far; Kumo does not expect a second one soon.", medium: "One order so far; a second could go either way.", high: "One order so far; Kumo expects a second one in the next 14 days." },
+  regular: { low: "They buy regularly, but Kumo expects them to stop ordering.", medium: "Buying as usual.", high: "Regulars Kumo expects to order again in the next 14 days." },
+  quiet: { low: "Past their usual rhythm and not expected back soon.", medium: "Past their usual rhythm; some chance they return.", high: "Past their usual rhythm, but Kumo expects them back in the next 14 days." } };
+const KEY = new Set(["regular|low", "quiet|high", "new|high"]);
+const SIZE = { new: { low: 3920, medium: 1480, high: 610 }, regular: { low: 3180, medium: 4260, high: 5110 }, quiet: { low: 5240, medium: 650, high: 410 } };
+// movers this week: [row, from band, to band, count]
+const MOV = [["regular", "high", "medium", 420], ["regular", "medium", "low", 410], ["regular", "high", "low", 95], ["regular", "medium", "high", 180], ["regular", "low", "medium", 140],
+  ["quiet", "low", "high", 70], ["quiet", "medium", "high", 60], ["quiet", "low", "medium", 90], ["quiet", "medium", "low", 85],
+  ["new", "medium", "high", 110], ["new", "medium", "low", 150], ["new", "high", "medium", 75], ["new", "low", "medium", 60]];
+const DELTA = {}; for (const p of PASTS) for (const b of BANDS) DELTA[p + "|" + b] = 0;
+for (const [p, a, b, n] of MOV) { DELTA[p + "|" + a] -= n; DELTA[p + "|" + b] += n; }
+const REGIONS = ["Île-de-France", "Noord-Holland", "Berlin", "Bavaria", "Greater London", "Zuid-Holland", "Catalonia", "Lombardy"];
+const PRODUCTS = ["Canvas Tote", "Cotton Tee", "Linen Shirt", "Oxford Shirt", "Card Holder", "Knit Beanie", "Wool Scarf"];
+const REASONS = { "regular|low": [["Ordering less often over the last 2 months", .46], ["Last order later than their usual rhythm", .31], ["Returned their last order", .14], ["Only buy during sales", .09]],
+  "regular|medium": [["Ordering on their usual rhythm", .62], ["Smaller orders lately", .23], ["Bought a new product type", .15]], "regular|high": [["Order every 2–3 weeks, next one due", .58], ["Bought again within a week last time", .27], ["Buy products people often reorder", .15]],
+  "new|low": [["First order was a gift-type product", .41], ["Came through a one-off sale", .35], ["Returned their first order", .24]], "new|medium": [["First order 1–3 weeks ago", .55], ["Bought one item only", .45]],
+  "new|high": [["Bought a product people often buy again", .52], ["Second visit within a week", .30], ["First order was large", .18]], "quiet|low": [["No order for 3+ months", .64], ["Only ever ordered once or twice", .36]],
+  "quiet|medium": [["Paused 1–2 months before, then came back", .57], ["Seasonal buyer, season starting", .43]], "quiet|high": [["Same pause last year, then ordered again", .48], ["Similar customers came back after a pause like this", .34], ["Product they buy is back in stock", .18]] };
+const MEDS = { "regular|low": [7, 312, 38], "regular|medium": [6, 284, 14], "regular|high": [9, 401, 9], "new|low": [1, 42, 31], "new|medium": [1, 55, 12], "new|high": [1, 78, 6], "quiet|low": [3, 118, 104], "quiet|medium": [4, 165, 52], "quiet|high": [5, 220, 47] };
+const fmt = (n) => n.toLocaleString("en-GB"), cap = (s) => s[0].toUpperCase() + s.slice(1);
+const total = Object.values(SIZE).reduce((a, r) => a + r.low + r.medium + r.high, 0), likely = PASTS.reduce((a, p) => a + SIZE[p].high, 0), moved = MOV.reduce((a, m) => a + m[3], 0);
+const band = (b) => `<span class="band" style="background:${COL[b]}">${b}</span>`;
+document.getElementById("hero").innerHTML = `<b>${fmt(likely)} of ${fmt(total)} customers</b> are likely to order in the next 14 days. <b>${fmt(SIZE.regular.low)}</b> regulars look at risk.`;
+const dl = (k) => { const d = DELTA[k]; return `<span class="${d > 0 ? "up" : "dn"}">${d > 0 ? "+" : d < 0 ? "−" : "±"}${fmt(Math.abs(d))}</span>`; };
+document.getElementById("kp").innerHTML = [["Likely to order", fmt(likely), ""], ["Regulars at risk", fmt(SIZE.regular.low), dl("regular|low") + " this week"], ["Coming back", fmt(SIZE.quiet.high), dl("quiet|high") + " this week"], ["Changed group", fmt(moved), "this week"]].map(([a, b, c]) => `<div><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join("");
+
+// ---------------- scene
+const canvas = document.getElementById("gl"), renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setClearColor(0x05050b);
+const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0x05050b, 30, 70);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200); camera.position.set(-3, 23, 21);
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.target.set(0, 1.5, 0); controls.minDistance = 8; controls.maxDistance = 45; controls.maxPolarAngle = 1.45; controls.autoRotate = false; controls.autoRotateSpeed = 0.25;
+scene.add(new THREE.AmbientLight(0xffffff, 0.6)); const dlt = new THREE.DirectionalLight(0xffffff, 0.9); dlt.position.set(5, 12, 8); scene.add(dlt);
+const SP = 6.2, FOOT = 3.0, HMAX = 8, maxN = Math.max(...PASTS.flatMap((p) => BANDS.map((b) => SIZE[p][b])));
+const cellPos = (p, b) => new THREE.Vector3((BANDS.indexOf(b) - 1) * SP, 0, (PASTS.indexOf(p) - 1) * SP);
+const hOf = (n) => 0.25 + (n / maxN) * HMAX;
+// floor grid
+const g = new THREE.GridHelper(60, 60, 0x1b1d36, 0x11122a); g.position.y = -0.01; scene.add(g);
+const plates = [];
+for (const p of PASTS) for (const b of BANDS) {
+  const k = p + "|" + b, c = cellPos(p, b), key = KEY.has(k);
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(FOOT + 0.4, 0.12, FOOT + 0.4), new THREE.MeshStandardMaterial({ color: key ? 0x1d2150 : 0x12132a, emissive: key ? 0x2a2f80 : 0x000000, emissiveIntensity: key ? 0.25 : 0, roughness: 0.6 }));
+  plate.position.copy(c).setY(-0.06); plate.userData = { k }; scene.add(plate); plates.push(plate);
+  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(FOOT + 0.4, 0.12, FOOT + 0.4)), new THREE.LineBasicMaterial({ color: key ? 0x7c8cff : 0x2a2c4a, transparent: true, opacity: key ? 0.9 : 0.7 }));
+  edge.position.copy(plate.position); scene.add(edge); plate.userData.edge = edge;
+  const hh = hOf(SIZE[p][b]), col3 = new THREE.Color(COL[b]);
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(2.0, hh, 2.0), new THREE.MeshBasicMaterial({ color: col3, transparent: true, opacity: 0.06, depthWrite: false })); glass.position.copy(c).setY(hh / 2); scene.add(glass);
+  const gedge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.0, hh, 2.0)), new THREE.LineBasicMaterial({ color: col3, transparent: true, opacity: 0.55 })); gedge.position.copy(glass.position); scene.add(gedge);
+  // invisible pick volume
+  const pick = new THREE.Mesh(new THREE.BoxGeometry(FOOT + 0.6, hOf(SIZE[p][b]) + 0.5, FOOT + 0.6), new THREE.MeshBasicMaterial({ visible: false })); pick.position.copy(c).setY((hOf(SIZE[p][b]) + 0.5) / 2); pick.userData = { k }; scene.add(pick); plates.push(pick);
+}
+// points: one per customer
+const N = total, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), size = new Float32Array(N);
+const movers = []; let i = 0;
+const inBox = (p, b, out, o) => { const c = cellPos(p, b), h = hOf(SIZE[p][b]); out[o] = c.x + (rnd() - 0.5) * 1.7; out[o + 1] = rnd() * h + 0.05; out[o + 2] = c.z + (rnd() - 0.5) * 1.7; };
+const tmp = new THREE.Color();
+for (const p of PASTS) for (const b of BANDS) {
+  const inc = MOV.filter((m) => m[0] === p && m[2] === b);
+  const incN = inc.reduce((a, m) => a + m[3], 0);
+  for (let j = 0; j < SIZE[p][b]; j++, i++) {
+    inBox(p, b, pos, i * 3); tmp.set(COL[b]); col.set([tmp.r, tmp.g, tmp.b], i * 3); size[i] = 1;
+    if (j < incN) { let acc = 0, from = null; for (const m of inc) { acc += m[3]; if (j < acc) { from = m[1]; break; } }
+      const a = new Float32Array(3); inBox(p, from, a, 0); movers.push({ i, from: a, to: pos.slice(i * 3, i * 3 + 3), cf: new THREE.Color(COL[from]), ct: new THREE.Color(COL[b]), d: rnd() * 0.6 }); }
+  }
+}
+for (const m of movers) size[m.i] = 2.2;
+const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); geo.setAttribute("sz", new THREE.BufferAttribute(size, 1));
+const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uPx: { value: renderer.getPixelRatio() }, uDim: { value: 0 }, uFocus: { value: new THREE.Vector4(0, 0, 0, 0) } }, vertexColors: true,
+  vertexShader: `attribute float sz; varying vec3 vC; varying float vA; uniform float uPx; uniform vec4 uFocus;
+    void main(){ vC = color; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mv;
+      float inF = uFocus.w > 0.5 ? step(abs(position.x - uFocus.x), 2.0) * step(abs(position.z - uFocus.z), 2.0) : 1.0; vA = mix(0.18, 1.0, inF);
+      gl_PointSize = 2.6 * uPx * (24.0 / -mv.z); }`,
+  fragmentShader: `varying vec3 vC; varying float vA; void main(){ vec2 d = gl_PointCoord - 0.5; float r = length(d); if (r > 0.5) discard; float a = smoothstep(0.5, 0.0, r); gl_FragColor = vec4(vC * 1.1, a * 0.7 * vA); }` });
+scene.add(new THREE.Points(geo, mat));
+// white overlay for movers
+const mgeo = new THREE.BufferGeometry(), mpos = new Float32Array(movers.length * 3); mgeo.setAttribute("position", new THREE.BufferAttribute(mpos, 3));
+const mpts = new THREE.Points(mgeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.09, transparent: true, opacity: 0, depthWrite: false })); scene.add(mpts);
+// flow arcs between groups (width = customers who moved)
+const arcs = [];
+for (const [p, a, b, n] of MOV) { const A = cellPos(p, a).setY(hOf(SIZE[p][a]) + 0.2), B = cellPos(p, b).setY(hOf(SIZE[p][b]) + 0.2), M = A.clone().lerp(B, 0.5); M.y = Math.max(A.y, B.y) + 1.6 + Math.abs(BANDS.indexOf(b) - BANDS.indexOf(a)) * 0.9; M.z += (BANDS.indexOf(b) > BANDS.indexOf(a) ? -0.7 : 0.7);
+  const curve = new THREE.QuadraticBezierCurve3(A, M, B), up = BANDS.indexOf(b) > BANDS.indexOf(a);
+  const t = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.02 + Math.sqrt(n) * 0.004, 8), new THREE.MeshBasicMaterial({ color: up ? 0x7cc4ff : 0x8d8da6, transparent: true, opacity: 0.4, depthWrite: false })); scene.add(t);
+  arcs.push({ curve, p, a, b, n, up, t }); }
+for (const m of movers) { const arc = arcs.find((x) => x.p === rowOf(m) && true); m.arc = null; }
+function rowOf(m) { return null; }
+movers.forEach((m) => { const fx = m.from, tx = m.to; m.mid = new THREE.Vector3((fx[0] + tx[0]) / 2, Math.max(fx[1], tx[1]) + 2 + rnd() * 1.5, (fx[2] + tx[2]) / 2 + (rnd() - 0.5) * 1.2); });
+// ---------------- labels
+const lab = document.getElementById("labels"), L = [];
+for (const [p, b] of PASTS.flatMap((p) => BANDS.map((b) => [p, b])).sort((x, y) => (KEY.has(y.join("|")) - KEY.has(x.join("|"))) || SIZE[y[0]][y[1]] - SIZE[x[0]][x[1]])) { const k = p + "|" + b, el = document.createElement("div"); el.className = "lbl"; el.innerHTML = `<div class="n">${fmt(SIZE[p][b])}</div><div class="t">${NAMES[p][b]}${KEY.has(k) ? '<span class="ki">Kumo insight</span>' : ""}</div><div class="d">${dl(k)} this week</div>`; lab.appendChild(el); L.push({ el, v: cellPos(p, b).setY(hOf(SIZE[p][b]) + 0.5) }); }
+for (const b of BANDS) { const el = document.createElement("div"); el.className = "ax"; el.innerHTML = `<b>Kumo: ${b}</b>chance to order`; lab.appendChild(el); L.push({ el, v: cellPos("quiet", b).setZ(SP + FOOT / 2 + 1.4) }); }
+for (const p of PASTS) { const el = document.createElement("div"); el.className = "ax"; el.innerHTML = `<b>${PAST[p].split(" · ")[0]}</b>${PAST[p].split(" · ")[1]}`; lab.appendChild(el); L.push({ el, v: cellPos(p, "low").setX(-SP - FOOT / 2 - 1.8) }); }
+L.sort((a, b) => b.el.classList.contains("ax") - a.el.classList.contains("ax"));
+// ---------------- state: last week / this week
+let state = 1, anim = null; // 0 = last week, 1 = this week
+function go(to, dur = 2.6) { anim = { from: state, to, t0: performance.now() / 1000, dur }; document.getElementById("bLast").classList.toggle("on", to === 0); document.getElementById("bNow").classList.toggle("on", to === 1); }
+document.getElementById("bLast").onclick = () => go(0); document.getElementById("bNow").onclick = () => go(1);
+document.getElementById("bPlay").onclick = () => { setState(0); go(1, 3.2); };
+function setState(s) { state = s; anim = null; apply(s); }
+const ease = (t) => t * t * (3 - 2 * t), cA = new THREE.Color();
+function apply(s) {
+  const P = geo.attributes.position.array, Cc = geo.attributes.color.array;
+  movers.forEach((m, j) => { const u = ease(Math.min(1, Math.max(0, (s - m.d * 0.35) / 0.65))), a = 1 - u;
+    const x = a * a * m.from[0] + 2 * a * u * m.mid.x + u * u * m.to[0], y = a * a * m.from[1] + 2 * a * u * m.mid.y + u * u * m.to[1], z = a * a * m.from[2] + 2 * a * u * m.mid.z + u * u * m.to[2];
+    P[m.i * 3] = x; P[m.i * 3 + 1] = y; P[m.i * 3 + 2] = z; mpos[j * 3] = x; mpos[j * 3 + 1] = y; mpos[j * 3 + 2] = z; cA.copy(m.cf).lerp(m.ct, u); Cc[m.i * 3] = cA.r; Cc[m.i * 3 + 1] = cA.g; Cc[m.i * 3 + 2] = cA.b; });
+  geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true; mgeo.attributes.position.needsUpdate = true;
+  arcs.forEach((a) => (a.t.material.opacity = 0.1 + 0.35 * Math.sin(Math.PI * Math.min(1, s)) + 0.12 * s));
+  mpts.material.opacity = 0.95 * Math.sin(Math.PI * Math.min(1, Math.max(0, s)));
+}
+apply(1);
+// ---------------- interaction
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), tip = document.getElementById("tip");
+let hov = null, focus = null, down = null, fly = null;
+const pick = (e) => { ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(plates, false)[0]; return h ? h.object.userData.k : null; };
+canvas.addEventListener("pointermove", (e) => { if (e.buttons) return; const k = pick(e); hov = k; canvas.style.cursor = k ? "pointer" : "grab";
+  if (k) { const [p, b] = k.split("|"); tip.innerHTML = `<b>${NAMES[p][b]}</b> · ${fmt(SIZE[p][b])} customers<br><span style="color:#8d8da6">${DESC[p][b]}</span>`; tip.style.display = "block"; tip.style.left = Math.min(innerWidth - 280, e.clientX + 14) + "px"; tip.style.top = e.clientY + 14 + "px"; } else tip.style.display = "none"; });
+canvas.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; controls.autoRotate = false; });
+canvas.addEventListener("pointerup", (e) => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const k = pick(e); k ? open(k) : close(); });
+document.getElementById("px").onclick = close;
+function open(k) {
+  focus = k; const [p, b] = k.split("|"), c = cellPos(p, b), h = hOf(SIZE[p][b]);
+  mat.uniforms.uFocus.value.set(c.x, 0, c.z, 1);
+  const dir = camera.position.clone().sub(controls.target).normalize(); fly = { t0: performance.now() / 1000, p0: camera.position.clone(), q0: controls.target.clone(), q1: c.clone().setY(h * 0.45), p1: c.clone().setY(h * 0.45).add(dir.multiplyScalar(24)) }; panelShift(true);
+  const n = SIZE[p][b], m = MEDS[k], bars = (l) => { const mx = Math.max(...l.map((x) => x[1])); return l.map(([a, v]) => `<div class="bar"><div class="l"><i style="width:${(v / mx) * 100}%"></i><span>${a}</span></div><b>${fmt(v)}</b></div>`).join(""); };
+  seed = n; const why = REASONS[k].map(([r, f]) => [r, Math.round(n * f)]), prod = PRODUCTS.map((r, i) => [r, Math.round(n * (0.3 / (i + 1.2)) * (0.75 + rnd() * 0.5))]).sort((a, c) => c[1] - a[1]).slice(0, 5), reg = REGIONS.map((r, i) => [r, Math.round(n * (0.22 / (i + 1)) * (0.8 + rnd() * 0.4))]).sort((a, c) => c[1] - a[1]).slice(0, 5);
+  const top = Array.from({ length: 8 }, (_, i) => ({ code: Math.floor(rnd() * 0xffffff).toString(16).toUpperCase().padStart(6, "0"), reg: REGIONS[Math.floor(rnd() * rnd() * REGIONS.length)], spent: Math.round(m[1] * (3 - i * 0.15) * (0.9 + rnd() * 0.2)) })).sort((a, c) => c.spent - a.spent);
+  const inn = MOV.filter((x) => x[0] === p && x[2] === b), out = MOV.filter((x) => x[0] === p && x[1] === b);
+  document.getElementById("pb").innerHTML = `<h2>${NAMES[p][b]}</h2><div class="n">${fmt(n)} customers · ${band(b)} chance · ${dl(k)} this week</div><div class="ds">${DESC[p][b]}</div>
+    <h3>This week <span class="src k">Kumo</span></h3>${inn.map((x) => `<div class="bar"><div class="l"><span>In from ${x[1]} chance</span></div><b class="up">+${fmt(x[3])}</b></div>`).join("")}${out.map((x) => `<div class="bar"><div class="l"><span>Out to ${x[2]} chance</span></div><b class="dn">−${fmt(x[3])}</b></div>`).join("") || ""}
+    <h3>Why Kumo put them here <span class="src k">Kumo</span></h3>${bars(why)}
+    <h3>Likely next product <span class="src k">Kumo</span></h3>${bars(prod)}
+    <h3>Where they are <span class="src">Shopify</span></h3>${bars(reg)}
+    <h3>Typical customer <span class="src">Shopify</span></h3><div class="med"><div><span>Orders</span><b>${m[0]}</b></div><div><span>Spent</span><b>€${m[1]}</b></div><div><span>Last order</span><b>${m[2]}d ago</b></div></div>
+    <h3>Top customers by spend</h3><table>${top.map((c) => `<tr><td><span class="code">${c.code}</span> <span class="reg">${c.reg}</span></td><td>€${fmt(c.spent)}</td></tr>`).join("")}</table>`;
+  document.getElementById("panel").classList.add("on");
+}
+function close() { panelShift(false); focus = null; mat.uniforms.uFocus.value.w = 0; document.getElementById("panel").classList.remove("on"); }
+// ---------------- loop
+let shifted = false; function panelShift(on) { shifted = on; resize(); }
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.setViewOffset(innerWidth, innerHeight, shifted ? 190 : -Math.min(230, innerWidth * 0.14), 20, innerWidth, innerHeight); camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+const v3 = new THREE.Vector3();
+function tick() {
+  const now = performance.now() / 1000;
+  if (anim) { const u = Math.min(1, (now - anim.t0) / anim.dur); const s = anim.from + (anim.to - anim.from) * u; apply(s); if (u >= 1) { state = anim.to; anim = null; } }
+  if (fly) { const u = ease(Math.min(1, (now - fly.t0) / 1.2)); camera.position.lerpVectors(fly.p0, fly.p1, u); controls.target.lerpVectors(fly.q0, fly.q1, u); if (u >= 1) fly = null; }
+  controls.update(); renderer.render(scene, camera);
+  const boxes = [];
+  for (const l of L) { v3.copy(l.v).project(camera); const x = ((v3.x + 1) / 2) * innerWidth, y = ((1 - v3.y) / 2) * innerHeight; l.el.style.left = x + "px"; l.el.style.top = y + "px";
+    const w = l.el.offsetWidth, h = l.el.offsetHeight, bx = l.el.classList.contains("ax") ? [x - w / 2, y - h / 2, x + w / 2, y + h / 2] : [x - w / 2, y - h, x + w / 2, y];
+    const clash = v3.z >= 1 || boxes.some((q) => bx[0] < q[2] + 6 && bx[2] > q[0] - 6 && bx[1] < q[3] + 2 && bx[3] > q[1] - 2) || bx[0] < 470 && bx[1] < 300;
+    if (!clash) boxes.push(bx); l.el.style.opacity = clash ? 0 : 1; }
+  requestAnimationFrame(tick);
+}
+tick();
+setTimeout(() => { setState(0); go(1, 3.2); }, 900);
+window.__pp = { open, go };
+</script></body></html>

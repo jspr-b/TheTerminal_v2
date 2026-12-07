@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kumo visuals · mockup</title>
+<!--
+  Mockup: how each Kumo model's output could look in The Terminal. One page, ten visuals, grouped by model.
+  What each model returns (checked in backend_v2/app/kumo.py, gpu.py, gpu_worker/models.py, KUMO_NOTES.md):
+    Relational  per item: quantiles 0.005-0.995 (amounts), a chance (yes/no), a ranked list
+    Tabular     per row of one flat table: a chance or an amount
+    Forecast    one value per day for 14 days, for a whole-store series (no range)
+    Anomaly     per day over 512 days: a score and unusual yes/no
+  Real = the demo shop on localhost (made-up shop, Shopify-shaped data). Sample = made up for the look, tagged on screen.
+  Red, amber and green are not used: they stay reserved for sell-out risk. Chance bands are blue shades, Kumo is violet.
+-->
+<style>
+:root{--bg:#05050b;--edge:#24243a;--text:#e7e7f0;--muted:#8d8da6;--dim:#6c6c86;--kumo:#7c8cff;--mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.4 Inter,"IBM Plex Sans",system-ui,-apple-system,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+header{flex:none;display:flex;align-items:center;gap:14px;padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.07);background:#07070f;min-width:0}
+.brand{flex:none;font-weight:600;font-size:14px}
+.brand small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+.nav{flex:1;min-width:0;display:flex;align-items:flex-end;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+.nav::-webkit-scrollbar{display:none}
+.grp{flex:none;display:flex;flex-direction:column;gap:3px}
+.grp>span{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);padding-left:2px}
+.seg{display:flex;border:1px solid var(--edge);border-radius:9px;overflow:hidden;background:#0c0c16}
+.seg button{padding:5px 10px;font-size:12px;color:var(--muted);white-space:nowrap}
+.seg button+button{border-left:1px solid var(--edge)}
+.seg button:hover{color:#fff}
+.seg button.on{color:#fff;background:rgba(124,140,255,.2)}
+.step{flex:none;display:flex;gap:6px}
+.step button{width:30px;height:30px;border:1px solid var(--edge);border-radius:9px;background:#0c0c16;color:var(--muted);font-size:16px;line-height:1}
+.step button:hover{color:#fff;border-color:var(--kumo)}
+main{position:relative;flex:1;min-height:0}
+#stage{position:absolute;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 42%,#121427 0%,#0a0a14 55%,#05050b 100%);touch-action:none}
+#gl,#c2{position:absolute;inset:0;width:100%;height:100%;display:block}
+#html{position:absolute;inset:0;display:none}
+.legend{position:absolute;left:14px;top:12px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 28px)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--edge);border-radius:8px;background:rgba(12,12,22,.88);font-size:11px;color:#c9c9d8;white-space:nowrap}
+.chip .sw{display:inline-block;width:16px;height:0;border-top:2px solid}
+.chip .sw.dash{border-top-style:dashed}
+.chip .sw.dot{width:9px;height:9px;border:0;border-radius:50%}
+.chip.sample{border-style:dashed;border-color:rgba(255,255,255,.3)}
+.chip.tog{cursor:pointer}
+.chip.tog.off{opacity:.45}
+.chip.btn{cursor:pointer;color:#dfe3ff;border-color:rgba(124,140,255,.5)}
+.stag{display:inline-block;padding:0 5px;border:1px dashed rgba(255,255,255,.4);border-radius:4px;font-size:9.5px;color:#c9c9d8;white-space:nowrap}
+.src{display:inline-block;padding:0 4px;border:1px solid var(--edge);border-radius:4px;font-size:9.5px;color:var(--muted);white-space:nowrap}
+.src.k{border-color:rgba(124,140,255,.5);color:#c3c9ff}
+.src.m{border-color:rgba(255,255,255,.18);color:#a9a9c2}
+#cap{position:fixed;left:14px;bottom:14px;z-index:6;width:min(300px,calc(100vw - 28px));padding:11px 12px;border:1px solid rgba(124,140,255,.35);border-radius:12px;background:rgba(12,12,24,.93);backdrop-filter:blur(8px)}
+#cap .ch{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.model{display:inline-block;padding:1px 7px;border-radius:6px;background:rgba(124,140,255,.2);color:#c3c9ff;font-size:10.5px;font-weight:600}
+#cap h2{margin:6px 0 4px;font-size:15px}
+#cap p{margin:0 0 4px;font-size:11.5px;color:#b9b9cf}
+#cap dl{margin:7px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:11px}
+#cap dt{color:var(--dim)}
+#cap dd{margin:0;color:#c9c9d8;overflow-wrap:anywhere}
+#cap .hint{margin-top:7px;font-size:10.5px;color:var(--dim)}
+#capx{font-size:11px;color:var(--muted);border:1px solid var(--edge);border-radius:7px;padding:1px 7px}
+#capx:hover{color:#fff}
+#cap.min{width:auto;padding:6px 10px}
+#cap.min .body{display:none}
+#detail{position:absolute;z-index:8;width:min(290px,calc(100% - 24px));padding:10px 12px;border:1px solid rgba(124,140,255,.5);border-radius:11px;background:rgba(14,14,28,.97);box-shadow:0 12px 40px rgba(0,0,0,.5);display:none}
+#detail.on{display:block}
+#detail h3{margin:0 28px 2px 0;font-size:13.5px;overflow-wrap:anywhere}
+#detail .sub{font-size:11px;color:var(--muted);margin-bottom:6px}
+#detail .row{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:12px;border-top:1px solid rgba(255,255,255,.05)}
+#detail .row>span:first-child{flex:1;min-width:0;color:#a9a9c2}
+#detail .row>span:last-child{flex:none;max-width:62%;text-align:right;overflow-wrap:anywhere}
+#detail .note{margin-top:6px;font-size:10.5px;color:var(--dim)}
+#detail .x{position:absolute;right:8px;top:8px;width:22px;height:22px;border:1px solid var(--edge);border-radius:50%;color:var(--muted);font-size:11px;line-height:20px;text-align:center}
+#detail .x:hover{color:#fff;border-color:var(--kumo)}
+.band{display:inline-block;padding:0 6px;border-radius:5px;font-size:11px;white-space:nowrap;color:#06101f;font-weight:600}
+#tip{position:absolute;z-index:7;pointer-events:none;display:none;max-width:240px;padding:6px 9px;border:1px solid var(--edge);border-radius:9px;background:rgba(15,15,28,.96);font-size:11.5px}
+#tip b{font-weight:600}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:12px;pointer-events:none}
+/* order cards (Stacks) */
+.oc{position:absolute;left:0;top:0;padding:7px 8px;border:1px solid rgba(255,255,255,.12);border-radius:9px;background:#11122a;box-shadow:0 6px 18px rgba(0,0,0,.35);font-size:11px;line-height:1.3;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s,border-color .2s;cursor:pointer;will-change:transform;overflow:hidden}
+.oc b{display:block;font-size:11.5px}
+.oc .m{color:var(--muted);font-size:10.5px}
+.oc:hover{border-color:rgba(124,140,255,.7)}
+.oc .bar{position:absolute;left:0;top:0;bottom:0;width:3px}
+.slabel{position:absolute;text-align:center;font-size:12px;color:#c9c9d8;pointer-events:none;transition:opacity .4s}
+.slabel b{display:block;font-size:20px;font-family:var(--mono);font-weight:500}
+.slabel .more{display:block;font-size:10.5px;color:var(--muted)}
+/* terminal panels */
+.term{position:absolute;display:none;flex-direction:column;gap:8px;font-family:var(--mono);font-size:12px;color:#d8dbff;min-height:0}
+.term .cols{flex:1;min-height:0;display:flex;gap:8px}
+.term .col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:8px}
+.term .grow{flex:1 1 0;min-height:0}
+.term .grow2{flex:1.7 1 0;min-width:0}
+.tp{background:rgba(4,4,10,.94);border:1px solid #262844;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.tp>.th{flex:none;display:flex;align-items:center;gap:8px;padding:4px 8px;background:#0e1026;border-bottom:1px solid #262844;font-size:11px;color:#c3c9ff;white-space:nowrap;overflow:hidden;letter-spacing:.03em}
+.tp>.th .fn{background:#c3c9ff;color:#07071a;padding:0 5px;font-weight:600}
+.tp>.th .go{color:#6c6c86;margin-left:-4px}
+.tp>.th .rt{margin-left:auto;color:#6c6c86;overflow:hidden;text-overflow:ellipsis}
+.tp>.tb{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#262844 transparent}
+.tp>.tb.pad{padding:8px 10px}
+.tp>.tb.cv{overflow:hidden;position:relative}
+.tp>.tb.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tt th{position:sticky;top:0;z-index:1;background:#090a1c;color:#6c6c86;font-weight:400;text-align:right;padding:4px 8px;border-bottom:1px solid #262844;white-space:nowrap}
+.tt td{padding:3px 8px;text-align:right;border-bottom:1px solid rgba(255,255,255,.045);white-space:nowrap}
+.tt .l{text-align:left}
+.tt tr[data-i]{cursor:pointer}
+.tt tr[data-i]:hover td,.tt tr.sel td{background:rgba(124,140,255,.14)}
+.tt tr.flash td{animation:flash 1.4s ease-out}
+@keyframes flash{from{background:rgba(195,201,255,.38)}to{background:transparent}}
+.term .code{color:#c3c9ff;font-weight:600}
+.term .dim{color:#6c6c86}
+.term .kv{color:#a9b4ff}
+.term .neg{color:#ffffff;font-weight:700}
+.term .small{font-size:11px;margin:8px 0 0}
+.term .band{font-family:Inter,system-ui,sans-serif}
+.tick{flex:none;overflow:hidden;white-space:nowrap;border:1px solid #262844;background:#07071a;font-size:11.5px;padding:4px 0}
+.tick>div{display:inline-flex;gap:30px;padding-left:30px;animation:tick 80s linear infinite}
+@keyframes tick{to{transform:translateX(-50%)}}
+.stats{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.st{border:1px solid #262844;background:rgba(4,4,10,.94);padding:6px 9px;min-width:0}
+.st span{display:block;color:#6c6c86;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st b{font-size:18px;font-weight:500;color:#e7e7f0}
+.st small{font-size:11px;color:#8d8da6}
+.rb{position:relative;width:150px;height:9px;background:#15173a}
+.rb i{position:absolute;top:0;bottom:0}
+.rb .rg{background:rgba(124,140,255,.6)}
+.rb .md{width:2px;margin-left:-1px;top:-2px;bottom:-2px;background:#dfe3ff}
+.rb .sk{width:2px;margin-left:-1px;top:-4px;bottom:-4px;background:#fff;box-shadow:0 0 4px #fff}
+.spk{display:block}
+.hb{display:grid;grid-template-columns:62px 1fr 34px 66px;align-items:center;gap:8px;padding:5px 0}
+.hb .bar{height:10px;background:#15173a;display:block}
+.hb .bar i{display:block;height:100%}
+.hb b{text-align:right;font-weight:500}
+.hb .dim{text-align:right}
+.leg{flex:none;display:flex;flex-wrap:wrap;gap:6px 16px;padding:5px 8px;border-bottom:1px solid #1a1c36;font-size:11.5px}
+.leg i{display:inline-block;width:10px;height:2px;margin-right:5px;vertical-align:middle}
+.tm{position:relative}
+.tg{position:absolute;box-sizing:border-box;border:1px solid #07071a}
+.tgh{position:absolute;left:4px;right:4px;top:1px;height:16px;font-size:11px;color:#dfe3ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl{position:absolute;box-sizing:border-box;cursor:pointer;padding:3px 4px;font-size:10.5px;line-height:1.25;overflow:hidden;display:flex;flex-direction:column;transition:filter .15s}
+.tl:hover,.tl.sel{filter:brightness(1.35);outline:1px solid #fff;z-index:2}
+.tl span{opacity:.85}
+.tml{flex:none;display:flex;flex-wrap:wrap;gap:6px 16px;padding:5px 8px;border-top:1px solid #1a1c36;font-size:11px}
+.tml i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.sbar{display:inline-block;width:80px;height:8px;background:#15173a;vertical-align:middle}
+.sbar i{display:block;height:100%;background:#a9b4ff}
+.sq{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.sq>div{border:1px solid #262844;background:#0b0c20;padding:5px 4px;text-align:center;cursor:pointer;min-width:0}
+.sq>div b{display:block;font-size:14px;font-weight:500}
+.sq>div span,.sq>div em{display:block;font-size:10px;color:#6c6c86;font-style:normal}
+.sq>div.on{background:rgba(124,140,255,.35);border-color:#c3c9ff;box-shadow:0 0 10px rgba(124,140,255,.45)}
+.sq>div.on span,.sq>div.on em{color:#dfe3ff}
+.sq>div:hover,.sq>div.sel{outline:1px solid #fff}
+@media (max-width:1000px){.term .cols{flex-direction:column}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.tick>div{animation:none}}
+@media (max-width:760px){
+  html,body{height:auto}
+  body{overflow:auto}
+  header{flex-wrap:wrap;gap:8px}
+  .nav{order:3;flex-basis:100%}
+  main{flex:none;height:64vh;min-height:380px}
+  #cap{position:static;width:auto;margin:10px 12px 18px}
+  #capx{display:none}
+}
+@media (prefers-reduced-motion:reduce){.oc{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Kumo visuals<small>Mockup · how each Kumo model could look</small></div>
+  <nav class="nav" id="nav" aria-label="Visuals"></nav>
+  <div class="step"><button id="prev" aria-label="Previous visual">‹</button><button id="next" aria-label="Next visual">›</button></div>
+</header>
+<main id="main">
+  <div id="stage">
+    <canvas id="gl"></canvas>
+    <canvas id="c2"></canvas>
+    <div id="html"></div>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div id="tip"></div>
+  <div id="detail" role="dialog" aria-label="Details"><button class="x" id="dx" aria-label="Close">✕</button><div id="dbody"></div></div>
+  <div id="loading">Loading…</div>
+</main>
+<aside id="cap" aria-label="About this visual"></aside>
+<script type="module">
+import * as THREE from "https://esm.sh/three@0.170.0";
+import { OrbitControls } from "https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js";
+
+const D = {"today":"2026-12-02","nodes":[{"title":"Canvas Tote","type":"Bags","sold":776,"orders":510,"customers":146,"repeat":128,"returned":8},{"title":"Cotton Tee","type":"Shirts","sold":504,"orders":337,"customers":131,"repeat":93,"returned":18},{"title":"Linen Shirt","type":"Shirts","sold":484,"orders":316,"customers":130,"repeat":98,"returned":9},{"title":"Oxford Shirt","type":"Shirts","sold":226,"orders":145,"customers":99,"repeat":34,"returned":10},{"title":"Card Holder","type":"Accessories","sold":200,"orders":130,"customers":84,"repeat":33,"returned":5},{"title":"Knit Beanie","type":"Knitwear","sold":191,"orders":127,"customers":89,"repeat":31,"returned":2},{"title":"Wool Scarf","type":"Accessories","sold":184,"orders":124,"customers":92,"repeat":26,"returned":4},{"title":"Leather Belt","type":"Accessories","sold":183,"orders":117,"customers":78,"repeat":30,"returned":1},{"title":"Denim Jacket","type":"Outerwear","sold":174,"orders":114,"customers":82,"repeat":29,"returned":5},{"title":"Market Bag","type":"Bags","sold":161,"orders":107,"customers":73,"repeat":28,"returned":8},{"title":"Merino Crew","type":"Knitwear","sold":158,"orders":104,"customers":79,"repeat":18,"returned":4},{"title":"Silk Tie","type":"Accessories","sold":157,"orders":99,"customers":75,"repeat":20,"returned":1},{"title":"Bucket Hat","type":"Accessories","sold":119,"orders":74,"customers":55,"repeat":16,"returned":2},{"title":"Rain Shell","type":"Outerwear","sold":81,"orders":56,"customers":44,"repeat":9,"returned":1},{"title":"Limited Print","type":"Art","sold":30,"orders":17,"customers":17,"repeat":0,"returned":1},{"title":"Poster Set","type":"Art","sold":28,"orders":20,"customers":20,"repeat":0,"returned":1}],"links":[[2,0,92],[1,0,56],[3,11,41],[5,10,39],[1,8,35],[2,7,27],[7,4,24],[12,13,20],[9,0,20],[5,6,16],[7,8,12],[15,14,11],[7,0,10],[0,8,9],[2,1,8],[3,1,6],[3,0,6],[5,1,4],[1,6,4],[5,2,3],[2,3,3],[2,8,3],[0,11,3],[2,10,2],[2,4,2],[2,9,2],[12,1,2],[12,0,2],[7,1,2],[10,1,2],[3,6,2],[4,0,2],[4,11,2],[9,8,2]],"products":[{"title":"Bucket Hat","type":"Accessories","stock":146,"f":[19,28,40],"daily":[3,4,2,2,0,2,3,5,5,5,0,3,0,5,5,3,2,1,1,0,3,0,4,3,5,1,1,2]},{"title":"Canvas Tote","type":"Bags","stock":40,"f":[110,150,190],"daily":[13,14,10,15,14,18,21,6,20,9,9,8,11,14,14,10,12,12,22,17,8,6,16,9,8,11,16,11]},{"title":"Card Holder","type":"Accessories","stock":71,"f":[38,55,77],"daily":[3,6,2,1,2,6,6,6,4,4,7,5,3,5,7,3,2,3,2,1,5,3,5,2,3,0,7,4]},{"title":"Cotton Tee","type":"Shirts","stock":181,"f":[120,158,205],"daily":[10,7,5,12,12,7,4,2,6,7,8,12,0,5,13,6,11,11,7,12,16,10,9,8,8,12,9,13]},{"title":"Denim Jacket","type":"Outerwear","stock":210,"f":[22,31,45],"daily":[4,0,1,7,2,0,3,1,2,1,0,2,2,5,2,1,4,2,0,2,2,3,1,5,2,2,12,4]},{"title":"Knit Beanie","type":"Knitwear","stock":53,"f":[33,47,66],"daily":[8,5,2,2,3,2,5,7,3,1,2,1,3,4,2,4,7,3,4,1,3,2,0,5,5,3,0,5]},{"title":"Leather Belt","type":"Accessories","stock":164,"f":[18,25,37],"daily":[6,3,1,0,4,4,1,0,2,0,4,2,5,4,3,4,2,3,1,4,8,3,0,3,0,2,1,0]},{"title":"Limited Print","type":"Art","stock":85,"f":null,"daily":[0,0,0,0,4,4,0,0,0,0,0,0,0,0,0,0,2,0,0,0,2,0,0,0,0,2,0,1]},{"title":"Linen Shirt","type":"Shirts","stock":179,"f":[96,130,163],"daily":[8,8,6,14,5,8,8,14,11,11,7,4,6,6,16,7,19,3,3,6,13,4,5,7,2,7,7,15]},{"title":"Market Bag","type":"Bags","stock":86,"f":[30,41,58],"daily":[5,2,4,5,5,3,2,2,0,2,1,3,2,1,3,2,5,1,2,2,6,2,3,2,3,5,2,8]},{"title":"Merino Crew","type":"Knitwear","stock":198,"f":[30,44,63],"daily":[5,2,4,4,3,2,5,6,1,2,3,1,5,2,2,3,6,1,3,5,2,1,2,2,2,2,2,1]},{"title":"Oxford Shirt","type":"Shirts","stock":216,"f":[42,60,84],"daily":[2,1,4,2,5,3,2,5,2,2,3,0,2,5,11,7,6,1,6,7,3,2,1,3,3,4,10,4]},{"title":"Poster Set","type":"Art","stock":69,"f":[6,10,16],"daily":[0,0,0,0,1,3,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,1,0,0]},{"title":"Rain Shell","type":"Outerwear","stock":222,"f":[14,21,31],"daily":[5,3,0,0,0,2,0,1,0,3,2,0,1,0,0,5,3,0,0,0,0,0,2,2,1,2,3,2]},{"title":"Silk Tie","type":"Accessories","stock":71,"f":[12,18,27],"daily":[0,4,6,5,2,4,5,1,4,7,4,2,1,3,4,3,3,2,7,3,0,4,4,1,0,1,4,1]},{"title":"Wool Scarf","type":"Accessories","stock":71,"f":[30,44,61],"daily":[3,4,0,4,2,1,6,7,2,3,2,8,6,1,7,3,4,6,3,3,5,3,0,0,5,1,0,1]}],"track":{"window_start":"2026-11-13T20:26:02.261044+01:00","window_end":"2026-11-27T20:26:02.261044+01:00","inside":11,"checked":15,"products":[{"title":"Silk Tie","result":"above"},{"title":"Leather Belt","result":"above"},{"title":"Wool Scarf","result":"above"},{"title":"Poster Set","result":"below"},{"title":"Bucket Hat","result":"inside"},{"title":"Canvas Tote","result":"inside"},{"title":"Card Holder","result":"inside"},{"title":"Cotton Tee","result":"inside"},{"title":"Denim Jacket","result":"inside"},{"title":"Knit Beanie","result":"inside"},{"title":"Linen Shirt","result":"inside"},{"title":"Market Bag","result":"inside"},{"title":"Merino Crew","result":"inside"},{"title":"Oxford Shirt","result":"inside"},{"title":"Rain Shell","result":"inside"}]},"store":[{"d":"2026-10-03","orders":9,"revenue":480,"units":17,"refunds":0},{"d":"2026-10-04","orders":26,"revenue":1520,"units":59,"refunds":0},{"d":"2026-10-05","orders":25,"revenue":1280,"units":48,"refunds":0},{"d":"2026-10-06","orders":24,"revenue":1280,"units":52,"refunds":1},{"d":"2026-10-07","orders":33,"revenue":1560,"units":58,"refunds":0},{"d":"2026-10-08","orders":38,"revenue":1800,"units":70,"refunds":0},{"d":"2026-10-09","orders":26,"revenue":1400,"units":50,"refunds":0},{"d":"2026-10-10","orders":38,"revenue":2080,"units":72,"refunds":0},{"d":"2026-10-11","orders":35,"revenue":1880,"units":70,"refunds":0},{"d":"2026-10-12","orders":31,"revenue":1440,"units":52,"refunds":3},{"d":"2026-10-13","orders":27,"revenue":1280,"units":46,"refunds":3},{"d":"2026-10-14","orders":32,"revenue":1640,"units":55,"refunds":0},{"d":"2026-10-15","orders":19,"revenue":920,"units":38,"refunds":3},{"d":"2026-10-16","orders":28,"revenue":1560,"units":60,"refunds":3},{"d":"2026-10-17","orders":29,"revenue":1440,"units":54,"refunds":3},{"d":"2026-10-18","orders":25,"revenue":1160,"units":42,"refunds":3},{"d":"2026-10-19","orders":29,"revenue":1400,"units":47,"refunds":2},{"d":"2026-10-20","orders":44,"revenue":2120,"units":80,"refunds":1},{"d":"2026-10-21","orders":37,"revenue":1920,"units":79,"refunds":0},{"d":"2026-10-22","orders":38,"revenue":2000,"units":78,"refunds":0},{"d":"2026-10-23","orders":36,"revenue":1920,"units":68,"refunds":1},{"d":"2026-10-24","orders":33,"revenue":1800,"units":72,"refunds":0},{"d":"2026-10-25","orders":32,"revenue":1640,"units":62,"refunds":1},{"d":"2026-10-26","orders":33,"revenue":1840,"units":68,"refunds":1},{"d":"2026-10-27","orders":27,"revenue":1280,"units":52,"refunds":0},{"d":"2026-10-28","orders":29,"revenue":1400,"units":53,"refunds":2},{"d":"2026-10-29","orders":44,"revenue":2440,"units":94,"refunds":3},{"d":"2026-10-30","orders":23,"revenue":1240,"units":53,"refunds":3},{"d":"2026-10-31","orders":39,"revenue":1920,"units":76,"refunds":0},{"d":"2026-11-01","orders":24,"revenue":1120,"units":45,"refunds":3},{"d":"2026-11-02","orders":35,"revenue":1640,"units":60,"refunds":1},{"d":"2026-11-03","orders":35,"revenue":1680,"units":62,"refunds":0},{"d":"2026-11-04","orders":40,"revenue":2080,"units":75,"refunds":0},{"d":"2026-11-05","orders":33,"revenue":1560,"units":63,"refunds":1},{"d":"2026-11-06","orders":29,"revenue":1280,"units":47,"refunds":1},{"d":"2026-11-07","orders":39,"revenue":1960,"units":73,"refunds":1},{"d":"2026-11-08","orders":31,"revenue":1600,"units":64,"refunds":1},{"d":"2026-11-09","orders":32,"revenue":1840,"units":69,"refunds":1},{"d":"2026-11-10","orders":36,"revenue":1760,"units":71,"refunds":2},{"d":"2026-11-11","orders":33,"revenue":1600,"units":63,"refunds":0},{"d":"2026-11-12","orders":37,"revenue":1760,"units":62,"refunds":1},{"d":"2026-11-13","orders":31,"revenue":1480,"units":57,"refunds":0},{"d":"2026-11-14","orders":28,"revenue":1400,"units":53,"refunds":1},{"d":"2026-11-15","orders":27,"revenue":1280,"units":51,"refunds":2},{"d":"2026-11-16","orders":28,"revenue":1320,"units":47,"refunds":2},{"d":"2026-11-17","orders":30,"revenue":1520,"units":60,"refunds":1},{"d":"2026-11-18","orders":44,"revenue":2160,"units":89,"refunds":1},{"d":"2026-11-19","orders":30,"revenue":1560,"units":61,"refunds":2},{"d":"2026-11-20","orders":46,"revenue":2400,"units":89,"refunds":2},{"d":"2026-11-21","orders":30,"revenue":1320,"units":49,"refunds":1},{"d":"2026-11-22","orders":30,"revenue":1600,"units":61,"refunds":1},{"d":"2026-11-23","orders":35,"revenue":1680,"units":63,"refunds":1},{"d":"2026-11-24","orders":38,"revenue":2040,"units":77,"refunds":2},{"d":"2026-11-25","orders":25,"revenue":1160,"units":43,"refunds":3},{"d":"2026-11-26","orders":24,"revenue":1360,"units":52,"refunds":4},{"d":"2026-11-27","orders":31,"revenue":1400,"units":52,"refunds":2},{"d":"2026-11-28","orders":25,"revenue":1120,"units":47,"refunds":0},{"d":"2026-11-29","orders":29,"revenue":1520,"units":56,"refunds":0},{"d":"2026-11-30","orders":41,"revenue":2040,"units":74,"refunds":3},{"d":"2026-12-01","orders":39,"revenue":1840,"units":72,"refunds":1}],"orders":[{"code":"14DB71","at":"2026-12-02","total":40.0,"city":"Utrecht","lines":1,"first":"Canvas Tote"},{"code":"A8C4E0","at":"2026-12-02","total":40.0,"city":"Vienna","lines":1,"first":"Canvas Tote"},{"code":"AC3C8E","at":"2026-12-02","total":40.0,"city":"Berlin","lines":1,"first":"Wool Scarf"},{"code":"B00854","at":"2026-12-02","total":40.0,"city":"Amsterdam","lines":1,"first":"Canvas Tote"},{"code":"12667D","at":"2026-12-02","total":40.0,"city":"Berlin","lines":1,"first":"Linen Shirt"},{"code":"70E123","at":"2026-12-02","total":40.0,"city":"Brussels","lines":1,"first":"Merino Crew"},{"code":"042237","at":"2026-12-02","total":40.0,"city":"Amsterdam","lines":1,"first":"Card Holder"},{"code":"98BA1B","at":"2026-12-02","total":40.0,"city":"Lyon","lines":1,"first":"Linen Shirt"},{"code":"1377CA","at":"2026-12-02","total":80.0,"city":"Rotterdam","lines":2,"first":"Merino Crew"},{"code":"234F83","at":"2026-12-02","total":40.0,"city":"Copenhagen","lines":1,"first":"Canvas Tote"},{"code":"009007","at":"2026-12-02","total":40.0,"city":"Lyon","lines":1,"first":"Leather Belt"},{"code":"716677","at":"2026-12-02","total":40.0,"city":"Paris","lines":1,"first":"Merino Crew"},{"code":"0A4B51","at":"2026-12-02","total":40.0,"city":"Amsterdam","lines":1,"first":"Canvas Tote"},{"code":"9B841F","at":"2026-12-02","total":40.0,"city":"Paris","lines":1,"first":"Merino Crew"},{"code":"510203","at":"2026-12-02","total":40.0,"city":"Vienna","lines":1,"first":"Canvas Tote"},{"code":"EBF9F3","at":"2026-12-02","total":40.0,"city":"Lyon","lines":1,"first":"Canvas Tote"},{"code":"B0DC3C","at":"2026-12-02","total":40.0,"city":"Paris","lines":1,"first":"Canvas Tote"},{"code":"8A6D6C","at":"2026-12-02","total":80.0,"city":"Brussels","lines":2,"first":"Cotton Tee"},{"code":"56DBE1","at":"2026-12-01","total":40.0,"city":"Utrecht","lines":1,"first":"Cotton Tee"},{"code":"72EF6F","at":"2026-12-01","total":40.0,"city":"Hamburg","lines":1,"first":"Linen Shirt"},{"code":"E7707E","at":"2026-12-01","total":40.0,"city":"London","lines":1,"first":"Card Holder"},{"code":"9BE6FC","at":"2026-12-01","total":40.0,"city":"London","lines":1,"first":"Market Bag"},{"code":"C1E7E1","at":"2026-12-01","total":80.0,"city":"Lyon","lines":2,"first":"Knit Beanie"},{"code":"2963FB","at":"2026-12-01","total":40.0,"city":"Amsterdam","lines":1,"first":"Card Holder"},{"code":"AC2FF0","at":"2026-12-01","total":40.0,"city":"London","lines":1,"first":"Cotton Tee"},{"code":"2C1B11","at":"2026-12-01","total":40.0,"city":"Hamburg","lines":1,"first":"Oxford Shirt"},{"code":"66137F","at":"2026-12-01","total":40.0,"city":"Hamburg","lines":1,"first":"Canvas Tote"},{"code":"5FB67C","at":"2026-12-01","total":40.0,"city":"Brussels","lines":1,"first":"Rain Shell"},{"code":"9BD3B4","at":"2026-12-01","total":40.0,"city":"Amsterdam","lines":1,"first":"Linen Shirt"},{"code":"A02CEC","at":"2026-12-01","total":40.0,"city":"Paris","lines":1,"first":"Canvas Tote"},{"code":"517C95","at":"2026-12-01","total":80.0,"city":"Munich","lines":2,"first":"Market Bag"},{"code":"A807B0","at":"2026-12-01","total":40.0,"city":"Paris","lines":1,"first":"Knit Beanie"},{"code":"87A5C2","at":"2026-12-01","total":40.0,"city":"Amsterdam","lines":1,"first":"Bucket Hat"},{"code":"40AB08","at":"2026-12-01","total":40.0,"city":"Utrecht","lines":1,"first":"Linen Shirt"},{"code":"DF6F37","at":"2026-12-01","total":40.0,"city":"Brussels","lines":1,"first":"Canvas Tote"},{"code":"C6C377","at":"2026-12-01","total":40.0,"city":"Paris","lines":1,"first":"Linen Shirt"},{"code":"D6CFC5","at":"2026-12-01","total":40.0,"city":"Copenhagen","lines":1,"first":"Cotton Tee"},{"code":"08266A","at":"2026-12-01","total":40.0,"city":"Paris","lines":1,"first":"Cotton Tee"},{"code":"7D501F","at":"2026-12-01","total":40.0,"city":"London","lines":1,"first":"Cotton Tee"},{"code":"440E1E","at":"2026-12-01","total":40.0,"city":"Berlin","lines":1,"first":"Linen Shirt"},{"code":"53131F","at":"2026-12-01","total":40.0,"city":"London","lines":1,"first":"Denim Jacket"},{"code":"08121E","at":"2026-12-01","total":40.0,"city":"Hamburg","lines":1,"first":"Market Bag"},{"code":"1C2A72","at":"2026-12-01","total":40.0,"city":"London","lines":1,"first":"Cotton Tee"},{"code":"2D45C0","at":"2026-12-01","total":40.0,"city":"Rotterdam","lines":1,"first":"Linen Shirt"},{"code":"793955","at":"2026-12-01","total":80.0,"city":"Milan","lines":2,"first":"Canvas Tote"},{"code":"2A2BF7","at":"2026-12-01","total":40.0,"city":"Berlin","lines":1,"first":"Linen Shirt"},{"code":"FB3AAA","at":"2026-12-01","total":40.0,"city":"Berlin","lines":1,"first":"Knit Beanie"},{"code":"742D7F","at":"2026-12-01","total":40.0,"city":"Milan","lines":1,"first":"Wool Scarf"},{"code":"718F25","at":"2026-12-01","total":80.0,"city":"Lyon","lines":2,"first":"Linen Shirt"},{"code":"0A6808","at":"2026-12-01","total":40.0,"city":"Munich","lines":1,"first":"Market Bag"},{"code":"2DDED1","at":"2026-12-01","total":40.0,"city":"Rotterdam","lines":1,"first":"Card Holder"},{"code":"E2F3CC","at":"2026-12-01","total":40.0,"city":"Vienna","lines":1,"first":"Canvas Tote"},{"code":"0EFD02","at":"2026-12-01","total":40.0,"city":"London","lines":1,"first":"Limited Print"},{"code":"745AD4","at":"2026-12-01","total":80.0,"city":"Utrecht","lines":2,"first":"Cotton Tee"},{"code":"974645","at":"2026-12-01","total":80.0,"city":"Prague","lines":2,"first":"Silk Tie"},{"code":"6923D6","at":"2026-12-01","total":80.0,"city":"Berlin","lines":2,"first":"Denim Jacket"},{"code":"3D8D2E","at":"2026-12-01","total":40.0,"city":"Munich","lines":1,"first":"Linen Shirt"},{"code":"998AAA","at":"2026-11-30","total":40.0,"city":"Paris","lines":1,"first":"Oxford Shirt"},{"code":"63DF9C","at":"2026-11-30","total":80.0,"city":"Utrecht","lines":2,"first":"Denim Jacket"},{"code":"4F998D","at":"2026-11-30","total":80.0,"city":"Amsterdam","lines":2,"first":"Canvas Tote"},{"code":"62D0CD","at":"2026-11-30","total":40.0,"city":"Berlin","lines":1,"first":"Merino Crew"},{"code":"D3016B","at":"2026-11-30","total":40.0,"city":"Amsterdam","lines":1,"first":"Canvas Tote"},{"code":"69BE59","at":"2026-11-30","total":40.0,"city":"London","lines":1,"first":"Linen Shirt"},{"code":"880CB8","at":"2026-11-30","total":80.0,"city":"Berlin","lines":2,"first":"Cotton Tee"},{"code":"131797","at":"2026-11-30","total":40.0,"city":"London","lines":1,"first":"Canvas Tote"},{"code":"072AA6","at":"2026-11-30","total":40.0,"city":"Hamburg","lines":1,"first":"Linen Shirt"},{"code":"0829BA","at":"2026-11-30","total":40.0,"city":"Paris","lines":1,"first":"Rain Shell"},{"code":"332C6E","at":"2026-11-30","total":40.0,"city":"London","lines":1,"first":"Denim Jacket"},{"code":"EC7C68","at":"2026-11-30","total":40.0,"city":"Rotterdam","lines":1,"first":"Canvas Tote"},{"code":"F5CF84","at":"2026-11-30","total":40.0,"city":"Copenhagen","lines":1,"first":"Canvas Tote"},{"code":"7D89BD","at":"2026-11-30","total":40.0,"city":"Rotterdam","lines":1,"first":"Cotton Tee"},{"code":"B2F578","at":"2026-11-30","total":40.0,"city":"Paris","lines":1,"first":"Denim Jacket"},{"code":"2C7930","at":"2026-11-30","total":40.0,"city":"Milan","lines":1,"first":"Card Holder"},{"code":"E89E7A","at":"2026-11-30","total":40.0,"city":"Brussels","lines":1,"first":"Denim Jacket"},{"code":"DE4CCA","at":"2026-11-30","total":40.0,"city":"Vienna","lines":1,"first":"Silk Tie"},{"code":"D4398B","at":"2026-11-30","total":40.0,"city":"Berlin","lines":1,"first":"Card Holder"},{"code":"7FCBAE","at":"2026-11-30","total":80.0,"city":"Lyon","lines":2,"first":"Denim Jacket"},{"code":"D988DD","at":"2026-11-30","total":40.0,"city":"Paris","lines":1,"first":"Card Holder"},{"code":"E44830","at":"2026-11-30","total":40.0,"city":"Paris","lines":1,"first":"Card Holder"},{"code":"29359D","at":"2026-11-30","total":40.0,"city":"Amsterdam","lines":1,"first":"Canvas Tote"},{"code":"0C0F43","at":"2026-11-30","total":80.0,"city":"London","lines":2,"first":"Canvas Tote"},{"code":"1BCFCF","at":"2026-11-30","total":40.0,"city":"London","lines":1,"first":"Oxford Shirt"},{"code":"4F7F8E","at":"2026-11-30","total":40.0,"city":"Paris","lines":1,"first":"Canvas Tote"},{"code":"5369B0","at":"2026-11-30","total":40.0,"city":"Berlin","lines":1,"first":"Canvas Tote"},{"code":"29C5E0","at":"2026-11-30","total":40.0,"city":"Hamburg","lines":1,"first":"Silk Tie"},{"code":"E100DC","at":"2026-11-30","total":80.0,"city":"Hamburg","lines":2,"first":"Canvas Tote"},{"code":"98CFED","at":"2026-11-30","total":40.0,"city":"Paris","lines":1,"first":"Linen Shirt"},{"code":"B4B3CA","at":"2026-11-30","total":80.0,"city":"Berlin","lines":2,"first":"Silk Tie"},{"code":"3936A5","at":"2026-11-30","total":40.0,"city":"Amsterdam","lines":1,"first":"Market Bag"},{"code":"C15AB0","at":"2026-11-30","total":80.0,"city":"Hamburg","lines":2,"first":"Bucket Hat"},{"code":"271E5A","at":"2026-11-30","total":40.0,"city":"Rotterdam","lines":1,"first":"Cotton Tee"},{"code":"2CDB02","at":"2026-11-30","total":40.0,"city":"London","lines":1,"first":"Cotton Tee"},{"code":"B82131","at":"2026-11-30","total":40.0,"city":"Milan","lines":1,"first":"Canvas Tote"},{"code":"1E2025","at":"2026-11-30","total":40.0,"city":"Amsterdam","lines":1,"first":"Oxford Shirt"},{"code":"54C8F5","at":"2026-11-30","total":80.0,"city":"London","lines":2,"first":"Oxford Shirt"},{"code":"C0A04A","at":"2026-11-30","total":40.0,"city":"Brussels","lines":1,"first":"Oxford Shirt"},{"code":"8649E1","at":"2026-11-30","total":40.0,"city":"Rotterdam","lines":1,"first":"Market Bag"},{"code":"7FF7AD","at":"2026-11-30","total":40.0,"city":"Paris","lines":1,"first":"Canvas Tote"},{"code":"EB7018","at":"2026-11-30","total":40.0,"city":"London","lines":1,"first":"Wool Scarf"},{"code":"32B628","at":"2026-11-30","total":80.0,"city":"Amsterdam","lines":2,"first":"Limited Print"},{"code":"097AE5","at":"2026-11-29","total":40.0,"city":"Amsterdam","lines":1,"first":"Canvas Tote"}],"cust":[{"code":"005F29","city":"London","orders":13,"last":"2026-11-27","first":"2026-10-05","spent":520},{"code":"0194FD","city":"London","orders":12,"last":"2026-12-01","first":"2026-10-16","spent":520},{"code":"02D318","city":null,"orders":13,"last":"2026-11-18","first":"2026-10-08","spent":560},{"code":"040672","city":"Lyon","orders":9,"last":"2026-11-20","first":"2026-10-06","spent":480},{"code":"053E2B","city":"Berlin","orders":14,"last":"2026-11-30","first":"2026-10-04","spent":640},{"code":"05746C","city":"Munich","orders":15,"last":"2026-11-22","first":"2026-10-04","spent":760},{"code":"0654CD","city":"London","orders":9,"last":"2026-11-29","first":"2026-10-21","spent":400},{"code":"089D35","city":"Amsterdam","orders":7,"last":"2026-12-01","first":"2026-10-08","spent":360},{"code":"09BC5F","city":"Paris","orders":17,"last":"2026-11-29","first":"2026-10-08","spent":840},{"code":"0FB492","city":"Utrecht","orders":11,"last":"2026-12-02","first":"2026-10-10","spent":480},{"code":"104506","city":null,"orders":6,"last":"2026-11-09","first":"2026-10-08","spent":280},{"code":"1116C8","city":"Amsterdam","orders":17,"last":"2026-11-25","first":"2026-10-08","spent":1000},{"code":"11A0ED","city":"Paris","orders":11,"last":"2026-11-30","first":"2026-10-04","spent":560},{"code":"177622","city":"Rotterdam","orders":16,"last":"2026-12-02","first":"2026-10-04","spent":880},{"code":"17F1C5","city":"Amsterdam","orders":18,"last":"2026-11-30","first":"2026-10-04","spent":840},{"code":"1DE4C6","city":"London","orders":14,"last":"2026-11-23","first":"2026-10-05","spent":800},{"code":"1DFEE3","city":"Paris","orders":15,"last":"2026-12-02","first":"2026-10-08","spent":760},{"code":"2571FB","city":"Lyon","orders":17,"last":"2026-12-02","first":"2026-10-07","spent":760},{"code":"2858EB","city":"Amsterdam","orders":9,"last":"2026-11-21","first":"2026-10-16","spent":480},{"code":"28AA3E","city":"Paris","orders":14,"last":"2026-11-27","first":"2026-10-09","spent":960},{"code":"2C0EE8","city":"Berlin","orders":14,"last":"2026-12-02","first":"2026-10-07","spent":720},{"code":"2CA86B","city":"London","orders":7,"last":"2026-11-29","first":"2026-10-06","spent":320},{"code":"2DED06","city":"Berlin","orders":15,"last":"2026-11-30","first":"2026-10-09","spent":680},{"code":"2EE222","city":"London","orders":15,"last":"2026-12-01","first":"2026-10-04","spent":800},{"code":"2F6CB2","city":"Berlin","orders":14,"last":"2026-11-28","first":"2026-10-07","spent":760},{"code":"328F42","city":"Berlin","orders":11,"last":"2026-11-23","first":"2026-10-04","spent":720},{"code":"335FAF","city":"London","orders":15,"last":"2026-11-30","first":"2026-10-07","spent":720},{"code":"3466ED","city":"Paris","orders":13,"last":"2026-11-23","first":"2026-10-04","spent":560},{"code":"3628C6","city":"Paris","orders":10,"last":"2026-11-29","first":"2026-10-04","spent":600},{"code":"37DCF2","city":"London","orders":27,"last":"2026-12-01","first":"2026-10-05","spent":1200},{"code":"3B58E7","city":"London","orders":12,"last":"2026-11-26","first":"2026-10-06","spent":640},{"code":"3D125B","city":"Rotterdam","orders":15,"last":"2026-11-25","first":"2026-10-06","spent":640},{"code":"3EE080","city":"Rotterdam","orders":6,"last":"2026-11-27","first":"2026-10-07","spent":360},{"code":"40B7FC","city":"Munich","orders":11,"last":"2026-12-01","first":"2026-10-06","spent":640},{"code":"40E0E0","city":"London","orders":10,"last":"2026-12-01","first":"2026-10-25","spent":560},{"code":"415ACC","city":"Brussels","orders":10,"last":"2026-12-02","first":"2026-10-12","spent":600},{"code":"4195C0","city":null,"orders":13,"last":"2026-11-17","first":"2026-10-05","spent":760},{"code":"4405F5","city":"Amsterdam","orders":11,"last":"2026-12-01","first":"2026-10-17","spent":560},{"code":"454F49","city":"Paris","orders":11,"last":"2026-11-30","first":"2026-10-08","spent":520},{"code":"469FA6","city":"Copenhagen","orders":19,"last":"2026-12-01","first":"2026-10-05","spent":800},{"code":"47F69C","city":"Brussels","orders":9,"last":"2026-11-30","first":"2026-10-15","spent":360},{"code":"4A65B7","city":"Berlin","orders":18,"last":"2026-11-24","first":"2026-10-03","spent":800},{"code":"4BEC9C","city":"Lyon","orders":8,"last":"2026-12-02","first":"2026-10-12","spent":440},{"code":"4D05FA","city":"Amsterdam","orders":20,"last":"2026-12-01","first":"2026-10-05","spent":920},{"code":"521C25","city":"Vienna","orders":8,"last":"2026-12-02","first":"2026-10-15","spent":400},{"code":"52F718","city":"Berlin","orders":10,"last":"2026-11-30","first":"2026-10-07","spent":680},{"code":"538A64","city":"Utrecht","orders":12,"last":"2026-11-27","first":"2026-10-05","spent":560},{"code":"539FF1","city":"Hamburg","orders":9,"last":"2026-11-30","first":"2026-10-10","spent":400},{"code":"54CF41","city":"Paris","orders":12,"last":"2026-12-01","first":"2026-10-04","spent":600},{"code":"556FB8","city":"Rotterdam","orders":11,"last":"2026-11-30","first":"2026-10-05","spent":440},{"code":"582BA9","city":"Lyon","orders":18,"last":"2026-12-01","first":"2026-10-12","spent":1000},{"code":"58369D","city":"Amsterdam","orders":11,"last":"2026-11-23","first":"2026-10-09","spent":560},{"code":"5A371F","city":"Rotterdam","orders":17,"last":"2026-11-30","first":"2026-10-05","spent":880},{"code":"5B1DDC","city":"Paris","orders":11,"last":"2026-12-02","first":"2026-10-06","spent":720},{"code":"5D4989","city":null,"orders":10,"last":"2026-11-18","first":"2026-10-04","spent":520},{"code":"5F87A8","city":"Vienna","orders":12,"last":"2026-11-28","first":"2026-10-06","spent":640},{"code":"5FC691","city":"Amsterdam","orders":12,"last":"2026-11-27","first":"2026-10-12","spent":520},{"code":"6298C2","city":"Paris","orders":16,"last":"2026-11-29","first":"2026-10-09","spent":760},{"code":"64AFA1","city":"Munich","orders":16,"last":"2026-11-29","first":"2026-10-11","spent":800},{"code":"64B2DF","city":"Amsterdam","orders":11,"last":"2026-11-30","first":"2026-10-04","spent":480},{"code":"659F48","city":"Prague","orders":6,"last":"2026-12-01","first":"2026-10-13","spent":280},{"code":"67C1DA","city":null,"orders":11,"last":"2026-11-14","first":"2026-10-07","spent":600},{"code":"687762","city":"Berlin","orders":12,"last":"2026-11-28","first":"2026-10-17","spent":560},{"code":"6B9573","city":"Paris","orders":12,"last":"2026-11-27","first":"2026-10-05","spent":640},{"code":"6BEB9D","city":"London","orders":15,"last":"2026-11-27","first":"2026-10-07","spent":680},{"code":"6C3A38","city":"Rotterdam","orders":9,"last":"2026-12-01","first":"2026-10-06","spent":440},{"code":"6C741C","city":"Milan","orders":14,"last":"2026-12-01","first":"2026-10-14","spent":720},{"code":"6D161B","city":"London","orders":8,"last":"2026-11-29","first":"2026-10-08","spent":360},{"code":"6F8BF9","city":"London","orders":11,"last":"2026-12-01","first":"2026-10-07","spent":520},{"code":"7206B0","city":"Rotterdam","orders":16,"last":"2026-11-27","first":"2026-10-09","spent":760},{"code":"74A55B","city":"London","orders":14,"last":"2026-12-01","first":"2026-10-13","spent":680},{"code":"7566F9","city":"Utrecht","orders":17,"last":"2026-12-01","first":"2026-10-04","spent":880},{"code":"76F7E2","city":"Berlin","orders":14,"last":"2026-12-01","first":"2026-10-12","spent":680},{"code":"7B8685","city":"Munich","orders":15,"last":"2026-11-28","first":"2026-10-10","spent":640},{"code":"7C8704","city":"Milan","orders":13,"last":"2026-11-30","first":"2026-10-06","spent":680},{"code":"7D9B22","city":"Berlin","orders":15,"last":"2026-11-19","first":"2026-10-05","spent":760},{"code":"7DE52F","city":"London","orders":11,"last":"2026-11-24","first":"2026-10-04","spent":440},{"code":"7E7D39","city":"Utrecht","orders":9,"last":"2026-11-29","first":"2026-10-11","spent":480},{"code":"804426","city":"Berlin","orders":13,"last":"2026-11-24","first":"2026-10-07","spent":640},{"code":"81151B","city":"Copenhagen","orders":14,"last":"2026-12-02","first":"2026-10-07","spent":680},{"code":"834AB4","city":"Hamburg","orders":17,"last":"2026-12-01","first":"2026-10-05","spent":800},{"code":"89C5BC","city":"Paris","orders":10,"last":"2026-11-30","first":"2026-10-10","spent":560},{"code":"8F3D91","city":"Berlin","orders":12,"last":"2026-11-30","first":"2026-10-22","spent":680},{"code":"901575","city":"Munich","orders":12,"last":"2026-12-01","first":"2026-10-07","spent":640},{"code":"92AB51","city":"Brussels","orders":14,"last":"2026-12-01","first":"2026-10-13","spent":680},{"code":"934FCD","city":"Paris","orders":17,"last":"2026-11-30","first":"2026-10-07","spent":920},{"code":"93DF67","city":"Amsterdam","orders":15,"last":"2026-12-02","first":"2026-10-05","spent":640},{"code":"952D11","city":"London","orders":13,"last":"2026-11-30","first":"2026-10-12","spent":840},{"code":"954C8B","city":"Berlin","orders":15,"last":"2026-12-01","first":"2026-10-09","spent":760},{"code":"95F90C","city":"Rotterdam","orders":15,"last":"2026-11-25","first":"2026-10-10","spent":760},{"code":"9723C7","city":"Berlin","orders":11,"last":"2026-11-27","first":"2026-10-10","spent":600},{"code":"978CEC","city":"Milan","orders":7,"last":"2026-12-01","first":"2026-10-11","spent":360},{"code":"995563","city":"Utrecht","orders":8,"last":"2026-12-01","first":"2026-10-10","spent":360},{"code":"99E2C7","city":"Vienna","orders":14,"last":"2026-11-30","first":"2026-10-17","spent":760},{"code":"9ADC96","city":"Munich","orders":13,"last":"2026-11-21","first":"2026-10-06","spent":680},{"code":"9BC505","city":"Amsterdam","orders":15,"last":"2026-11-26","first":"2026-10-10","spent":800},{"code":"9CA4A5","city":"Brussels","orders":13,"last":"2026-12-02","first":"2026-10-04","spent":640},{"code":"9D5E3B","city":"Brussels","orders":14,"last":"2026-11-20","first":"2026-10-07","spent":680},{"code":"9DBA9D","city":"Brussels","orders":19,"last":"2026-11-23","first":"2026-10-10","spent":1040},{"code":"A41D58","city":"Lyon","orders":11,"last":"2026-12-02","first":"2026-10-03","spent":560},{"code":"A5772F","city":"London","orders":12,"last":"2026-11-30","first":"2026-10-08","spent":600},{"code":"A5F7FE","city":"Paris","orders":15,"last":"2026-12-01","first":"2026-10-04","spent":800},{"code":"A873B1","city":"Lyon","orders":12,"last":"2026-12-01","first":"2026-10-08","spent":680},{"code":"ABA4A8","city":"Paris","orders":9,"last":"2026-11-24","first":"2026-10-07","spent":360},{"code":"B2860F","city":"Paris","orders":22,"last":"2026-11-26","first":"2026-10-05","spent":1160},{"code":"B5C722","city":"Amsterdam","orders":12,"last":"2026-11-30","first":"2026-10-04","spent":640},{"code":"B78A98","city":"Paris","orders":11,"last":"2026-11-27","first":"2026-10-16","spent":600},{"code":"B8481D","city":"Paris","orders":13,"last":"2026-12-01","first":"2026-10-07","spent":560},{"code":"BAF0C9","city":"Paris","orders":10,"last":"2026-11-28","first":"2026-10-11","spent":520},{"code":"BB7EB3","city":"Amsterdam","orders":8,"last":"2026-12-02","first":"2026-10-09","spent":400},{"code":"C55352","city":"Hamburg","orders":8,"last":"2026-11-24","first":"2026-10-11","spent":400},{"code":"C62EB6","city":"Amsterdam","orders":18,"last":"2026-11-26","first":"2026-10-04","spent":920},{"code":"C7B227","city":"Hamburg","orders":12,"last":"2026-12-01","first":"2026-10-05","spent":520},{"code":"CAA70A","city":"Hamburg","orders":17,"last":"2026-12-01","first":"2026-10-07","spent":720},{"code":"CBCC45","city":"Brussels","orders":20,"last":"2026-12-01","first":"2026-10-07","spent":1080},{"code":"CCD663","city":"Hamburg","orders":17,"last":"2026-11-25","first":"2026-10-04","spent":800},{"code":"CDCC16","city":null,"orders":6,"last":"2026-11-11","first":"2026-10-21","spent":240},{"code":"CE3C9D","city":"Amsterdam","orders":11,"last":"2026-11-26","first":"2026-10-04","spent":560},{"code":"CEC065","city":null,"orders":12,"last":"2026-11-11","first":"2026-10-07","spent":600},{"code":"CF2814","city":"Berlin","orders":17,"last":"2026-12-02","first":"2026-10-10","spent":840},{"code":"CF5AE7","city":"Utrecht","orders":13,"last":"2026-11-30","first":"2026-10-13","spent":760},{"code":"D145E3","city":"Utrecht","orders":19,"last":"2026-11-19","first":"2026-10-06","spent":920},{"code":"D14999","city":"Vienna","orders":15,"last":"2026-11-27","first":"2026-10-04","spent":760},{"code":"D173FD","city":"Paris","orders":10,"last":"2026-12-02","first":"2026-10-20","spent":520},{"code":"D30F06","city":"Milan","orders":14,"last":"2026-11-22","first":"2026-10-07","spent":800},{"code":"D36168","city":null,"orders":9,"last":"2026-11-18","first":"2026-10-06","spent":440},{"code":"D44EF1","city":"Hamburg","orders":16,"last":"2026-12-01","first":"2026-10-05","spent":680},{"code":"D5E63A","city":"London","orders":9,"last":"2026-11-30","first":"2026-10-08","spent":440},{"code":"D5F02B","city":"London","orders":13,"last":"2026-11-29","first":"2026-10-15","spent":640},{"code":"D6394B","city":"London","orders":18,"last":"2026-12-01","first":"2026-10-09","spent":920},{"code":"D9EB04","city":"Milan","orders":11,"last":"2026-11-19","first":"2026-10-05","spent":480},{"code":"DB3E44","city":"Brussels","orders":12,"last":"2026-11-28","first":"2026-10-05","spent":520},{"code":"DBA79A","city":"Amsterdam","orders":14,"last":"2026-12-02","first":"2026-10-09","spent":720},{"code":"DC8D19","city":"Rotterdam","orders":12,"last":"2026-11-23","first":"2026-10-03","spent":520},{"code":"DD23B6","city":"Munich","orders":16,"last":"2026-12-01","first":"2026-10-03","spent":840},{"code":"DD7E91","city":"Berlin","orders":6,"last":"2026-11-18","first":"2026-10-05","spent":240},{"code":"DED78E","city":"Brussels","orders":4,"last":"2026-11-26","first":"2026-10-20","spent":200},{"code":"E781F5","city":"London","orders":11,"last":"2026-11-19","first":"2026-10-10","spent":640},{"code":"E85045","city":"Paris","orders":9,"last":"2026-11-25","first":"2026-10-12","spent":480},{"code":"E88520","city":"Amsterdam","orders":12,"last":"2026-11-27","first":"2026-10-10","spent":680},{"code":"EC9A4E","city":"Milan","orders":17,"last":"2026-11-22","first":"2026-10-04","spent":720},{"code":"ED294D","city":"Munich","orders":13,"last":"2026-11-24","first":"2026-10-10","spent":720},{"code":"ED581D","city":"Lyon","orders":14,"last":"2026-11-27","first":"2026-10-08","spent":760},{"code":"F0528D","city":"Vienna","orders":15,"last":"2026-12-02","first":"2026-10-04","spent":760},{"code":"F258CF","city":"Amsterdam","orders":11,"last":"2026-11-26","first":"2026-10-05","spent":600},{"code":"F266BE","city":"London","orders":15,"last":"2026-11-21","first":"2026-10-09","spent":680},{"code":"F2A7E2","city":"Copenhagen","orders":11,"last":"2026-11-29","first":"2026-10-03","spent":520},{"code":"F83165","city":"Amsterdam","orders":15,"last":"2026-11-22","first":"2026-10-04","spent":960},{"code":"F9931B","city":"Rotterdam","orders":13,"last":"2026-11-30","first":"2026-10-12","spent":640},{"code":"FE60AC","city":"Rotterdam","orders":10,"last":"2026-12-01","first":"2026-10-08","spent":440}],"dots":[{"code":"93DF67","city":"Amsterdam","lat":52.39115999999999,"lng":4.92537},{"code":"BB7EB3","city":"Amsterdam","lat":52.36033,"lng":4.92403},{"code":"DBA79A","city":"Amsterdam","lat":52.34646,"lng":4.87584},{"code":"4405F5","city":"Amsterdam","lat":52.37441,"lng":4.87789},{"code":"089D35","city":"Amsterdam","lat":52.36666,"lng":4.86757},{"code":"4D05FA","city":"Amsterdam","lat":52.39116,"lng":4.92537},{"code":"B5C722","city":"Amsterdam","lat":52.35337,"lng":4.8992},{"code":"17F1C5","city":"Amsterdam","lat":52.35457,"lng":4.88924},{"code":"64B2DF","city":"Amsterdam","lat":52.37458,"lng":4.88417},{"code":"E88520","city":"Amsterdam","lat":52.36887,"lng":4.86056},{"code":"5FC691","city":"Amsterdam","lat":52.34323,"lng":4.87437},{"code":"F258CF","city":"Amsterdam","lat":52.35452999999999,"lng":4.9427},{"code":"C62EB6","city":"Amsterdam","lat":52.3631,"lng":4.9276},{"code":"9BC505","city":"Amsterdam","lat":52.35659,"lng":4.92631},{"code":"CE3C9D","city":"Amsterdam","lat":52.37117,"lng":4.89393},{"code":"1116C8","city":"Amsterdam","lat":52.37379,"lng":4.88634},{"code":"58369D","city":"Amsterdam","lat":52.36638,"lng":4.86447},{"code":"64B2DF","city":"Amsterdam","lat":52.34221,"lng":4.87549},{"code":"F83165","city":"Amsterdam","lat":52.387840000000004,"lng":4.8795},{"code":"2858EB","city":"Amsterdam","lat":52.36303,"lng":4.86922},{"code":"2C0EE8","city":"Berlin","lat":52.494130000000006,"lng":13.40914},{"code":"CF2814","city":"Berlin","lat":52.52589,"lng":13.404359999999999},{"code":"2C0EE8","city":"Berlin","lat":52.52393,"lng":13.39605},{"code":"76F7E2","city":"Berlin","lat":52.47968999999999,"lng":13.43253},{"code":"954C8B","city":"Berlin","lat":52.48356,"lng":13.43881},{"code":"2DED06","city":"Berlin","lat":52.52111,"lng":13.39637},{"code":"8F3D91","city":"Berlin","lat":52.47946000000001,"lng":13.43584},{"code":"053E2B","city":"Berlin","lat":52.51305,"lng":13.44825},{"code":"52F718","city":"Berlin","lat":52.48168,"lng":13.4337},{"code":"687762","city":"Berlin","lat":52.51206,"lng":13.45373},{"code":"2F6CB2","city":"Berlin","lat":52.48297,"lng":13.44034},{"code":"9723C7","city":"Berlin","lat":52.48297,"lng":13.44034},{"code":"804426","city":"Berlin","lat":52.48065,"lng":13.34929},{"code":"4A65B7","city":"Berlin","lat":52.51708,"lng":13.44858},{"code":"328F42","city":"Berlin","lat":52.52498,"lng":13.39734},{"code":"7D9B22","city":"Berlin","lat":52.48062,"lng":13.34802},{"code":"DD7E91","city":"Berlin","lat":52.51851,"lng":13.45778},{"code":"415ACC","city":"Brussels","lat":50.84208999999999,"lng":4.43593},{"code":"9CA4A5","city":"Brussels","lat":50.80294,"lng":4.3392},{"code":"CBCC45","city":"Brussels","lat":50.827389999999994,"lng":4.37792},{"code":"92AB51","city":"Brussels","lat":50.84260999999999,"lng":4.34948},{"code":"47F69C","city":"Brussels","lat":50.80549,"lng":4.34174},{"code":"DB3E44","city":"Brussels","lat":50.80173,"lng":4.33558},{"code":"DED78E","city":"Brussels","lat":50.83249,"lng":4.38315},{"code":"9DBA9D","city":"Brussels","lat":50.7988,"lng":4.34167},{"code":"9D5E3B","city":"Brussels","lat":50.80294,"lng":4.3392},{"code":"81151B","city":"Copenhagen","lat":55.67709,"lng":12.52166},{"code":"469FA6","city":"Copenhagen","lat":55.677690000000005,"lng":12.52752},{"code":"469FA6","city":"Copenhagen","lat":55.66667,"lng":12.53937},{"code":"F2A7E2","city":"Copenhagen","lat":55.67782,"lng":12.52264},{"code":"CAA70A","city":"Hamburg","lat":53.58213,"lng":10.03956},{"code":"C7B227","city":"Hamburg","lat":53.57861,"lng":9.95459},{"code":"834AB4","city":"Hamburg","lat":53.58213,"lng":10.03956},{"code":"D44EF1","city":"Hamburg","lat":53.55835,"lng":9.95646},{"code":"C7B227","city":"Hamburg","lat":53.57008,"lng":10.06919},{"code":"539FF1","city":"Hamburg","lat":53.58486,"lng":10.04419},{"code":"CCD663","city":"Hamburg","lat":53.55594,"lng":9.96674},{"code":"C55352","city":"Hamburg","lat":53.57362,"lng":9.95673},{"code":"6F8BF9","city":"London","lat":51.46262,"lng":-0.13411},{"code":"74A55B","city":"London","lat":51.52229,"lng":-0.08017},{"code":"37DCF2","city":"London","lat":51.536109999999994,"lng":-0.09949},{"code":"0194FD","city":"London","lat":51.544380000000004,"lng":-0.00744},{"code":"2EE222","city":"London","lat":51.53977,"lng":-0.10077},{"code":"40E0E0","city":"London","lat":51.53929,"lng":-0.14498},{"code":"D6394B","city":"London","lat":51.49964,"lng":-0.19234},{"code":"D5E63A","city":"London","lat":51.54816,"lng":-0.05284},{"code":"952D11","city":"London","lat":51.54285,"lng":-0.14568},{"code":"A5772F","city":"London","lat":51.52795,"lng":-0.08188},{"code":"335FAF","city":"London","lat":51.46097,"lng":-0.13714},{"code":"0654CD","city":"London","lat":51.54438,"lng":-0.00744},{"code":"D5F02B","city":"London","lat":51.51313,"lng":-0.13744},{"code":"2CA86B","city":"London","lat":51.50149,"lng":-0.19555},{"code":"6D161B","city":"London","lat":51.53909,"lng":-0.10416},{"code":"952D11","city":"London","lat":51.54887,"lng":-0.05333},{"code":"6BEB9D","city":"London","lat":51.45865,"lng":-0.11703},{"code":"005F29","city":"London","lat":51.52693,"lng":-0.0769},{"code":"6D161B","city":"London","lat":51.47717,"lng":-0.06386},{"code":"3B58E7","city":"London","lat":51.52481,"lng":-0.08321},{"code":"7DE52F","city":"London","lat":51.54817,"lng":-0.05909},{"code":"A5772F","city":"London","lat":51.54446,"lng":-0.05361},{"code":"1DE4C6","city":"London","lat":51.54086,"lng":-0.13605},{"code":"F266BE","city":"London","lat":51.54465,"lng":-0.05014},{"code":"E781F5","city":"London","lat":51.51616,"lng":-0.13198},{"code":"2571FB","city":"Lyon","lat":45.74832,"lng":4.84997},{"code":"4BEC9C","city":"Lyon","lat":45.74985,"lng":4.84959},{"code":"A41D58","city":"Lyon","lat":45.76106,"lng":4.86391},{"code":"582BA9","city":"Lyon","lat":45.74882,"lng":4.85089},{"code":"A873B1","city":"Lyon","lat":45.77425,"lng":4.82683},{"code":"ED581D","city":"Lyon","lat":45.77425,"lng":4.82683},{"code":"582BA9","city":"Lyon","lat":45.7574,"lng":4.85479},{"code":"040672","city":"Lyon","lat":45.7728,"lng":4.8318},{"code":"978CEC","city":"Milan","lat":45.4713,"lng":9.20399},{"code":"6C741C","city":"Milan","lat":45.4713,"lng":9.20399},{"code":"7C8704","city":"Milan","lat":45.47348,"lng":9.20123},{"code":"D30F06","city":"Milan","lat":45.45217,"lng":9.17912},{"code":"EC9A4E","city":"Milan","lat":45.48557,"lng":9.19254},{"code":"D9EB04","city":"Milan","lat":45.45073,"lng":9.20868},{"code":"901575","city":"Munich","lat":48.13632,"lng":11.57156},{"code":"40B7FC","city":"Munich","lat":48.12178,"lng":11.54053},{"code":"DD23B6","city":"Munich","lat":48.15317,"lng":11.53504},{"code":"64AFA1","city":"Munich","lat":48.13632,"lng":11.57156},{"code":"7B8685","city":"Munich","lat":48.11795,"lng":11.54326},{"code":"ED294D","city":"Munich","lat":48.12061,"lng":11.54565},{"code":"05746C","city":"Munich","lat":48.15624,"lng":11.5407},{"code":"9ADC96","city":"Munich","lat":48.12874,"lng":11.59741},{"code":"1DFEE3","city":"Paris","lat":48.8326,"lng":2.32595},{"code":"5B1DDC","city":"Paris","lat":48.85748,"lng":2.37795},{"code":"D173FD","city":"Paris","lat":48.87653,"lng":2.3023400000000005},{"code":"54CF41","city":"Paris","lat":48.8625,"lng":2.36364},{"code":"A5F7FE","city":"Paris","lat":48.86375,"lng":2.33835},{"code":"B8481D","city":"Paris","lat":48.82426,"lng":2.36096},{"code":"11A0ED","city":"Paris","lat":48.83577,"lng":2.32028},{"code":"934FCD","city":"Paris","lat":48.8399,"lng":2.29838},{"code":"454F49","city":"Paris","lat":48.87402,"lng":2.30103},{"code":"89C5BC","city":"Paris","lat":48.8423,"lng":2.39201},{"code":"6298C2","city":"Paris","lat":48.83279000000001,"lng":2.32466},{"code":"09BC5F","city":"Paris","lat":48.83288,"lng":2.3257},{"code":"3628C6","city":"Paris","lat":48.83429,"lng":2.32035},{"code":"BAF0C9","city":"Paris","lat":48.83945,"lng":2.30092},{"code":"11A0ED","city":"Paris","lat":48.87068,"lng":2.37836},{"code":"B78A98","city":"Paris","lat":48.86807,"lng":2.36073},{"code":"6B9573","city":"Paris","lat":48.8399,"lng":2.29838},{"code":"28AA3E","city":"Paris","lat":48.84081,"lng":2.3011},{"code":"B2860F","city":"Paris","lat":48.84115,"lng":2.39376},{"code":"E85045","city":"Paris","lat":48.86958,"lng":2.38219},{"code":"54CF41","city":"Paris","lat":48.83979,"lng":2.39425},{"code":"ABA4A8","city":"Paris","lat":48.84688,"lng":2.30007},{"code":"3466ED","city":"Paris","lat":48.83277,"lng":2.32277},{"code":"BAF0C9","city":"Paris","lat":48.83819,"lng":2.32897},{"code":"659F48","city":"Prague","lat":50.08715,"lng":14.41974},{"code":"177622","city":"Rotterdam","lat":51.90447,"lng":4.49467},{"code":"FE60AC","city":"Rotterdam","lat":51.92432,"lng":4.48088},{"code":"6C3A38","city":"Rotterdam","lat":51.934940000000005,"lng":4.4664},{"code":"F9931B","city":"Rotterdam","lat":51.92236,"lng":4.5127},{"code":"5A371F","city":"Rotterdam","lat":51.88695,"lng":4.47456},{"code":"F9931B","city":"Rotterdam","lat":51.92309,"lng":4.51235},{"code":"556FB8","city":"Rotterdam","lat":51.887,"lng":4.47839},{"code":"3EE080","city":"Rotterdam","lat":51.92195999999999,"lng":4.51402},{"code":"7206B0","city":"Rotterdam","lat":51.92322,"lng":4.47475},{"code":"95F90C","city":"Rotterdam","lat":51.92309,"lng":4.51235},{"code":"3D125B","city":"Rotterdam","lat":51.93476,"lng":4.46523},{"code":"DC8D19","city":"Rotterdam","lat":51.93755,"lng":4.47367},{"code":"0FB492","city":"Utrecht","lat":52.06988,"lng":5.09486},{"code":"995563","city":"Utrecht","lat":52.10934,"lng":5.10093},{"code":"7566F9","city":"Utrecht","lat":52.10635,"lng":5.09646},{"code":"CF5AE7","city":"Utrecht","lat":52.11029,"lng":5.09387},{"code":"7E7D39","city":"Utrecht","lat":52.083580000000005,"lng":5.1391},{"code":"538A64","city":"Utrecht","lat":52.10963,"lng":5.09935},{"code":"D145E3","city":"Utrecht","lat":52.11029,"lng":5.09387},{"code":"F0528D","city":"Vienna","lat":48.21181,"lng":16.31526},{"code":"521C25","city":"Vienna","lat":48.2087,"lng":16.34642},{"code":"99E2C7","city":"Vienna","lat":48.2085,"lng":16.31326},{"code":"5F87A8","city":"Vienna","lat":48.20118,"lng":16.39596},{"code":"D14999","city":"Vienna","lat":48.18807,"lng":16.36804},{"code":"521C25","city":"Vienna","lat":48.18807,"lng":16.36804}],"locations":[{"name":"Berlin store","kind":"store","city":"Berlin","lat":52.52,"lng":13.4,"units":667},{"name":"Lyon warehouse","kind":"warehouse","city":"Lyon","lat":45.76,"lng":4.84,"units":793},{"name":"Rotterdam warehouse","kind":"warehouse","city":"Rotterdam","lat":51.92,"lng":4.48,"units":602}]};
+
+// ---------------------------------------------------------------- helpers
+const $ = (s) => document.querySelector(s);
+const KUMO = "#7c8cff";
+const TYPE = { Bags: "#c9b06e", Shirts: "#7f9cd6", Accessories: "#a98bd6", Outerwear: "#69b3a9", Knitwear: "#9fbf7c", Art: "#c58fb0" };
+const BAND = { high: "#7cc4ff", medium: "#4f8fdc", low: "#2f5a94" };
+const BANDS = ["low", "medium", "high"];
+const KIND = { store: "#d17bff", warehouse: "#5aa9ff" };
+const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const dt0 = (iso) => new Date(iso + "T12:00:00Z");
+const day = (iso) => { const d = dt0(iso); return `${DOW[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+const addDays = (iso, n) => { const d = dt0(iso); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const dow = (iso) => dt0(iso).getUTCDay();
+const eur = (n) => "€" + Math.round(n).toLocaleString("en-GB");
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = (t) => t * t * (3 - 2 * t);
+function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const chipBand = (b) => `<span class="band" style="background:${BAND[b]}">${b}</span>`;
+const row = (k, v) => `<div class="row"><span>${k}</span><span>${v}</span></div>`;
+const SRC = { s: '<span class="src">Shopify</span>', k: (m) => `<span class="src k">Kumo ${m}</span>`, m: '<span class="src m">Our math</span>', x: '<span class="stag">sample</span>' };
+
+// days: D.store = complete days ending yesterday
+const STORE = D.store;
+const LAST = STORE[STORE.length - 1].d;
+const past28 = STORE.slice(-28);
+const usual = (iso, key) => { // same weekday, the 8 weeks before (our math)
+  const vals = STORE.filter((s) => s.d < iso && dow(s.d) === dow(iso)).slice(-8).map((s) => s[key]);
+  return vals.length ? [Math.min(...vals), Math.max(...vals)] : null;
+};
+const wkMean = (key) => { const m = Array(7).fill(0), n = Array(7).fill(0); for (const s of STORE.slice(-56)) { m[dow(s.d)] += s[key]; n[dow(s.d)]++; } return m.map((v, i) => v / Math.max(1, n[i])); };
+const WK_ORD = wkMean("orders"), WK_REV = wkMean("revenue");
+
+// ---------------------------------------------------------------- page frame
+const stage = $("#stage"), main = $("#main"), gl = $("#gl"), c2 = $("#c2"), htmlLayer = $("#html");
+const legend = $("#legend"), cap = $("#cap"), detail = $("#detail"), tip = $("#tip");
+const ctx = c2.getContext("2d");
+let W = 0, H = 0, DPR = Math.min(2, devicePixelRatio || 1);
+const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true });
+renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+let capOpen = innerWidth >= 1100;
+const fixedCap = () => innerWidth > 760;
+
+function safe() { // free area inside the stage, outside the legend and caption card
+  const lg = legend.getBoundingClientRect(), st = stage.getBoundingClientRect();
+  const t = Math.max(16, lg.bottom - st.top + 12);
+  let l = 18, b = 22;
+  if (fixedCap()) { const c = cap.getBoundingClientRect(); if (capOpen) l = Math.max(l, c.right - st.left + 18); else b = Math.max(b, st.bottom - c.top + 10); }
+  return { l, t, r: 18, b };
+}
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1);
+  W = stage.clientWidth; H = stage.clientHeight;
+  renderer.setPixelRatio(DPR); renderer.setSize(W, H, false);
+  c2.width = Math.round(W * DPR); c2.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (cur) { cur.resize?.(); frame3d(cur); }
+}
+function frame3d(v) {
+  if (!v.camera) return;
+  v.camera.aspect = W / Math.max(1, H); v.camera.clearViewOffset(); v.camera.updateProjectionMatrix();
+  if (v.fitPts && W > 0 && H > 0) fitView(v);
+}
+function fitView(v) { // move the camera in or out until the scene fills the free area, then centre it there
+  const s = safe(), rx0 = s.l, rx1 = W - s.r, ry0 = s.t, ry1 = H - s.b, cam = v.camera, ctl = v.controls;
+  v.scene.updateMatrixWorld(true);
+  const pts = v.fitPts();
+  const measure = () => { cam.updateMatrixWorld(); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const p of pts) { const q = p.clone().project(cam), x = (q.x * 0.5 + 0.5) * W, y = (-q.y * 0.5 + 0.5) * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return { x0, x1, y0, y1 }; };
+  let box;
+  for (let it = 0; it < 8; it++) {
+    box = measure();
+    const k = Math.max((box.x1 - box.x0) / (rx1 - rx0), (box.y1 - box.y0) / (ry1 - ry0)) / (v.fill || 0.94);
+    if (Math.abs(k - 1) < 0.005) break;
+    const dir = cam.position.clone().sub(ctl.target);
+    cam.position.copy(ctl.target).add(dir.setLength(dir.length() * k));
+  }
+  const d = cam.position.distanceTo(ctl.target); ctl.minDistance = d * 0.45; ctl.maxDistance = d * 1.9;
+  box = measure();
+  cam.setViewOffset(W, H, (box.x0 + box.x1) / 2 - (rx0 + rx1) / 2, (box.y0 + box.y1) / 2 - (ry0 + ry1) / 2, W, H);
+  cam.updateProjectionMatrix(); ctl.update();
+}
+const boxPts = (x0, x1, y0, y1, z0, z1) => [x0, x1].flatMap((x) => [y0, y1].flatMap((y) => [z0, z1].map((z) => new THREE.Vector3(x, y, z))));
+const ringPts = (obj, r, ys, n = 24) => ys.flatMap((y) => Array.from({ length: n }, (_, i) => obj.localToWorld(new THREE.Vector3(Math.cos((i / n) * Math.PI * 2) * r, y, Math.sin((i / n) * Math.PI * 2) * r))));
+
+// ---------------------------------------------------------------- shared 3D parts
+function radialTexture(stops, size = 256) {
+  const c = document.createElement("canvas"); c.width = c.height = size; const g = c.getContext("2d");
+  const gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  for (const [o, col] of stops) gr.addColorStop(o, col);
+  g.fillStyle = gr; g.fillRect(0, 0, size, size);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const FLOOR_TEX = radialTexture([[0, "rgba(150,158,230,.22)"], [0.55, "rgba(150,158,230,.06)"], [1, "rgba(150,158,230,0)"]]);
+const SHADOW_TEX = radialTexture([[0, "rgba(0,0,0,.55)"], [1, "rgba(0,0,0,0)"]], 128);
+function floor(size, y = 0) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: FLOOR_TEX, transparent: true, depthWrite: false, fog: false }));
+  m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = -1; return m;
+}
+function shadow(size, x, z, y = 0.01, op = 0.6) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: SHADOW_TEX, transparent: true, depthWrite: false, opacity: op }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); return m;
+}
+function sprite(text, { h = 0.34, color = "#e7e7f0", weight = 500, align = "center", bg = null } = {}) {
+  const px = 44, pad = bg ? 18 : 8;
+  const c = document.createElement("canvas"), g = c.getContext("2d");
+  const font = `${weight} ${px}px Inter, system-ui, -apple-system, sans-serif`;
+  g.font = font; const w = Math.ceil(g.measureText(text).width) + pad * 2, hh = Math.ceil(px * 1.45);
+  c.width = w; c.height = hh; g.font = font; g.textBaseline = "middle";
+  if (bg) { g.fillStyle = bg; g.beginPath(); g.roundRect(1, 1, w - 2, hh - 2, 12); g.fill(); }
+  g.fillStyle = color; g.fillText(text, pad, hh / 2 + 1);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.minFilter = THREE.LinearFilter;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  s.scale.set((h * w) / hh, h, 1);
+  if (align === "left") s.center.set(0, 0.5); else if (align === "right") s.center.set(1, 0.5);
+  s.renderOrder = 5; return s;
+}
+function lights(scene) {
+  scene.add(new THREE.AmbientLight(0xffffff, 0.62));
+  const d = new THREE.DirectionalLight(0xffffff, 1.05); d.position.set(6, 11, 8); scene.add(d);
+  const r = new THREE.DirectionalLight(0x8f9cff, 0.35); r.position.set(-8, 4, -6); scene.add(r);
+}
+function controlsFor(camera, target, { min = 6, max = 40, auto = 0, polar = [8, 76] } = {}) {
+  const c = new OrbitControls(camera, gl);
+  c.target.copy(target); c.enablePan = false; c.enableDamping = true; c.dampingFactor = 0.08;
+  c.minDistance = min; c.maxDistance = max;
+  c.minPolarAngle = (polar[0] * Math.PI) / 180; c.maxPolarAngle = (polar[1] * Math.PI) / 180;
+  c.autoRotate = !REDUCED && auto > 0; c.autoRotateSpeed = auto; c.enabled = false; c.update();
+  return c;
+}
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function hit(v, p, list) {
+  ndc.set((p.x / W) * 2 - 1, -(p.y / H) * 2 + 1);
+  ray.setFromCamera(ndc, v.camera);
+  return ray.intersectObjects(list, false)[0] || null;
+}
+function project(v, vec3) { const q = vec3.clone().project(v.camera); return { x: (q.x * 0.5 + 0.5) * W, y: (-q.y * 0.5 + 0.5) * H }; }
+const CURTAIN = new THREE.PlaneGeometry(1, 1); CURTAIN.translate(0, 0.5, 0);
+const unitBox = new THREE.BoxGeometry(1, 1, 1);
+unitBox.translate(0, 0.5, 0); // grows up from y = 0
+
+// ---------------------------------------------------------------- detail card + tooltip
+function showDetail(html, p) {
+  $("#dbody").innerHTML = html; detail.classList.add("on");
+  const w = detail.offsetWidth, h = detail.offsetHeight;
+  let x = p.x + 18, y = p.y - 24;
+  if (x + w > W - 12) x = p.x - w - 18;
+  x = clamp(x, 12, W - w - 12); y = clamp(y, 12, H - h - 12);
+  detail.style.left = x + "px"; detail.style.top = y + "px";
+}
+function hideDetail() { detail.classList.remove("on"); cur?.onClose?.(); }
+$("#dx").onclick = hideDetail;
+function showTip(html, p) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = p.x + 14, y = p.y - h - 10; if (x + w > W - 8) x = p.x - w - 14; if (y < 8) y = p.y + 16;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+
+// ================================================================ VIEWS
+// ---- skyline (Aurora, Fault lines): real sales per day, top 6 products
+const TOP = [...D.nodes].sort((a, b) => b.sold - a.sold).slice(0, 6).map((n) => D.products.find((p) => p.title === n.title)).filter(Boolean);
+const SP = 0.42, TW = 0.3, NPAST = 28, NFUT = 14;
+const PAST_DAYS = Array.from({ length: NPAST }, (_, i) => addDays(LAST, i - NPAST + 1));
+function unusualDay() { // the past-14 day furthest from its weekday's usual units (where a sample mark is believable)
+  let best = null, bestGap = -1;
+  for (let i = NPAST - 14; i < NPAST; i++) {
+    const iso = PAST_DAYS[i], s = STORE.find((x) => x.d === iso), u = usual(iso, "units");
+    if (!s || !u) continue; const gap = s.units < u[0] ? (u[0] - s.units) / u[0] : s.units > u[1] ? (s.units - u[1]) / u[1] : 0;
+    if (gap > bestGap) [best, bestGap] = [i, gap];
+  }
+  return best ?? NPAST - 4;
+}
+// ---- globe (Day ring, Kumo weather)
+let WORLD = null;
+const worldReady = (async () => {
+  try {
+    const topo = await import("https://esm.sh/topojson-client@3.1.0");
+    const w = await (await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")).json();
+    WORLD = { coast: topo.mesh(w, w.objects.land), borders: topo.mesh(w, w.objects.countries, (a, b) => a !== b) };
+  } catch { WORLD = { coast: null, borders: null }; }
+})();
+const LAT0 = D.locations.reduce((a, l) => a + l.lat, 0) / D.locations.length, LON0 = D.locations.reduce((a, l) => a + l.lng, 0) / D.locations.length;
+function ll(lat, lng, r) { const a = (lat * Math.PI) / 180, b = (lng * Math.PI) / 180; return new THREE.Vector3(r * Math.cos(a) * Math.sin(b), r * Math.sin(a), r * Math.cos(a) * Math.cos(b)); }
+function globe(Rg, { marker = 0.11 } = {}) {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(Rg, 72, 54), new THREE.MeshStandardMaterial({ color: 0x0d0e20, roughness: 0.95, metalness: 0 })));
+  const rim = new THREE.Mesh(new THREE.SphereGeometry(Rg * 1.03, 64, 48), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.BackSide,
+    vertexShader: "varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }",
+    fragmentShader: "varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 6.0); gl_FragColor = vec4(0.42,0.47,0.95, f * 0.55); }" }));
+  g.add(rim);
+  const lines = (geo, r, color, op) => {
+    if (!geo) return; const pts = [];
+    for (const line of geo.coordinates) for (let i = 0; i < line.length - 1; i++) pts.push(ll(line[i][1], line[i][0], r), ll(line[i + 1][1], line[i + 1][0], r));
+    g.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity: op })));
+  };
+  lines(WORLD?.borders, Rg * 1.002, 0x2a2c4a, 0.7);
+  lines(WORLD?.coast, Rg * 1.003, 0x4a4e7e, 0.95);
+  for (const l of D.locations) {
+    const geo = l.kind === "store" ? new THREE.CircleGeometry(marker, 6) : new THREE.PlaneGeometry(marker * 1.55, marker * 1.55);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: KIND[l.kind] || KUMO, side: THREE.DoubleSide }));
+    m.position.copy(ll(l.lat, l.lng, Rg * 1.01)); m.lookAt(m.position.clone().multiplyScalar(2)); g.add(m);
+  }
+  g.rotation.set((LAT0 * Math.PI) / 180, (-LON0 * Math.PI) / 180, 0, "XYZ");
+  return g;
+}
+function forecastDays() { // sample Kumo Forecast: one value per day, weekday shape from the real shop
+  const R = rng(5);
+  return Array.from({ length: 14 }, (_, i) => {
+    const iso = addDays(LAST, i + 1), base = WK_ORD[dow(iso)] || 30, rev = WK_REV[dow(iso)] || 1500, n = 1 + (R() - 0.5) * 0.12;
+    return { iso, v: base * n, lo: base * n * 0.86, hi: base * n * 1.14, rev: rev * n, rlo: rev * n * 0.86, rhi: rev * n * 1.14 };
+  });
+}
+const FC = forecastDays();
+function dayRing(parent, { r = 7, y = -2.6, hMax = 3.2, labels = true, depth = 0.24, width = 0.42 } = {}) {
+  const grp = new THREE.Group(); grp.position.y = y; parent.add(grp);
+  const maxV = Math.max(...FC.map((f) => f.hi)), hOf = (x) => (x / maxV) * hMax;
+  grp.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 180 }, (_, i) => new THREE.Vector3(Math.cos((i / 180) * Math.PI * 2) * r, 0, Math.sin((i / 180) * Math.PI * 2) * r))), new THREE.LineBasicMaterial({ color: KUMO, transparent: true, opacity: 0.35 })));
+  const bars = [], arc = ((2 * Math.PI * r) / 14) * width;
+  FC.forEach((f, i) => {
+    const th = Math.PI / 2 - (i * 2 * Math.PI) / 14, x = Math.cos(th) * r, z = Math.sin(th) * r, rot = Math.PI / 2 - th;
+    const core = new THREE.Mesh(unitBox, new THREE.MeshStandardMaterial({ color: i === 0 ? 0xdfe3ff : 0x8e9bff, roughness: 0.5, emissive: new THREE.Color(KUMO), emissiveIntensity: i === 0 ? 0.35 : 0.12, transparent: true, opacity: 1 }));
+    core.scale.set(arc, 0.001, depth); core.position.set(x, 0, z); core.rotation.y = rot; core.userData = { t: "day", i, h: hOf(f.v) }; grp.add(core);
+    const capM = new THREE.Mesh(unitBox, new THREE.MeshBasicMaterial({ color: KUMO, transparent: true, opacity: 0.28, depthWrite: false }));
+    capM.scale.set(arc * 1.18, 0.001, depth * 1.3); capM.position.set(x, hOf(f.lo), z); capM.rotation.y = rot; capM.userData = { t: "day", i, h: hOf(f.hi) - hOf(f.lo) }; grp.add(capM);
+    if (i === 0) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(unitBox), new THREE.LineBasicMaterial({ color: 0xffffff })); core.add(e); }
+    if (labels) { const s = sprite(i === 0 ? "tomorrow" : day(f.iso).split(" ").slice(0, 2).join(" "), { h: 0.28, color: i === 0 ? "#ffffff" : "#a9a9c2" }); s.position.set(x, hOf(f.hi) + 0.36, z); grp.add(s); }
+    bars.push(core, capM);
+  });
+  return { grp, bars };
+}
+function buildDayRing() {
+  const v = { kind: "3d", scene: new THREE.Scene() }; const sc = v.scene; lights(sc);
+  const g = globe(4.2); sc.add(g); v.g = g;
+  const ring = dayRing(sc, { r: 6.9, y: -3.1, hMax: 2.5, width: 0.34, depth: 0.2 }); v.bars = ring.bars; v.pick = ring.bars.filter((b) => b.material.type !== "MeshBasicMaterial");
+  v.camera = new THREE.PerspectiveCamera(36, 1, 0.1, 200); v.camera.position.set(0, 8.4, 17.5);
+  v.controls = controlsFor(v.camera, new THREE.Vector3(0, -0.6, 0), { min: 10, max: 40, polar: [30, 88] });
+  v.fitPts = () => [...ringPts(ring.grp, 7.4, [-0.05, 2.9]), ...ringPts(sc, 4.3, [0], 16), new THREE.Vector3(0, 4.4, 0), new THREE.Vector3(0, -4.3, 0)];
+  v.grow = 0; v.enter = () => { v.grow = 0; };
+  v.frame = (dt, t) => {
+    v.grow = Math.min(1, v.grow + dt * 0.8);
+    v.bars.forEach((b, j) => { const k = ease(clamp(v.grow * 1.8 - (b.userData.i / 14) * 0.8, 0, 1)); b.scale.y = Math.max(0.001, b.userData.h * k); });
+    if (!REDUCED) g.rotation.y = (-LON0 * Math.PI) / 180 + Math.sin(t / 7) * 0.12;
+  };
+  v.hover = (p) => { const h = p && hit(v, p, v.pick); gl.style.cursor = h ? "pointer" : "grab"; if (h) { const f = FC[h.object.userData.i]; showTip(`<b>${day(f.iso)}</b> · about ${Math.round(f.lo)}–${Math.round(f.hi)} orders <span class="stag">sample</span>`, p); } else hideTip(); };
+  v.click = (p) => {
+    const h = hit(v, p, v.pick); if (!h) return hideDetail(); const f = FC[h.object.userData.i]; hideTip();
+    const us = usual(f.iso, "orders");
+    showDetail(`<h3>${day(f.iso)}</h3><div class="sub">Whole shop · day ${h.object.userData.i + 1} of 14</div>` + row(`Orders ${SRC.k("Forecast")} ${SRC.x}`, `about ${Math.round(f.lo)}–${Math.round(f.hi)}`) + (us ? row(`Usual on a ${DOW[dow(f.iso)]} ${SRC.m}`, `${us[0]}–${us[1]}`) : "") + '<div class="note">Kumo Forecast gives one value per day (bar). The lighter cap is a sample range: a range method is still to be chosen, and Forecast needs 256+ days of history.</div>', p);
+  };
+  return v;
+}
+function buildWeather() {
+  const v = { kind: "3d", scene: new THREE.Scene() }; const sc = v.scene; lights(sc);
+  const Rg = 5; const g = globe(Rg, { marker: 0.045 }); sc.add(g); v.g = g;
+  // Relational: flows from each location to the customer cities closest to it (sample strength)
+  const cities = {}; for (const d of D.dots) { (cities[d.city] ||= { n: 0, lat: 0, lng: 0 }); const c = cities[d.city]; c.n++; c.lat += d.lat; c.lng += d.lng; }
+  const km = (a, b, c, d) => { const r = Math.PI / 180, x = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+  v.flows = []; const fg = new THREE.Group(); g.add(fg);
+  for (const [name, c] of Object.entries(cities)) {
+    const lat = c.lat / c.n, lng = c.lng / c.n;
+    const L = D.locations.reduce((best, l) => (!best || km(l.lat, l.lng, lat, lng) < km(best.lat, best.lng, lat, lng) ? l : best), null);
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), new THREE.MeshBasicMaterial({ color: 0x4ade80 })); dot.position.copy(ll(lat, lng, Rg * 1.004)); fg.add(dot);
+    if (km(L.lat, L.lng, lat, lng) < 15) continue;
+    const a = ll(L.lat, L.lng, Rg * 1.004), b = ll(lat, lng, Rg * 1.004), mid = a.clone().add(b).multiplyScalar(0.5); mid.setLength(Rg + 0.05 + a.distanceTo(b) * 0.22);
+    const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.005 + Math.min(0.012, c.n * 0.0009), 6), new THREE.MeshBasicMaterial({ color: KIND[L.kind], transparent: true, opacity: 0.6 }));
+    fg.add(tube);
+    const dots = Array.from({ length: clamp(Math.round(c.n / 5), 1, 4) }, () => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true })); fg.add(d); return d; });
+    v.flows.push({ curve, dots, name, n: c.n, L });
+  }
+  // a local frame at the region's centre: +y points out of the globe (the centre faces the camera side)
+  const local = new THREE.Group(); local.position.set(0, 0, Rg * 1.003); local.rotation.x = Math.PI / 2; sc.add(local);
+  // Forecast: the 14 coming days as a small ring of towers around the region
+  v.ring = dayRing(local, { r: 1.55, y: 0, hMax: 0.3, labels: false, depth: 0.035, width: 0.16 }); v.ring.bars.forEach((b) => { b.scale.y = Math.max(0.001, b.userData.h); });
+  // Anomaly: a ripple over the region on an unusual day (sample)
+  v.ripples = [0, 1].map((k) => { const m = new THREE.Mesh(new THREE.RingGeometry(0.97, 1, 96), new THREE.MeshBasicMaterial({ color: 0xc3c9ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.01; local.add(m); return { m, k }; });
+  v.rlabel = sprite(`${day(PAST_DAYS[unusualDay()])} · unusual`, { h: 0.075, color: "#ffffff", bg: "rgba(124,140,255,.4)" }); v.rlabel.position.set(0.55, 0.08, 0.95); local.add(v.rlabel);
+  v.layers = { forecast: true, anomaly: true, relational: true };
+  v.camera = new THREE.PerspectiveCamera(34, 1, 0.01, 200); v.camera.position.set(0, -4.6, Rg + 4.9);
+  v.controls = controlsFor(v.camera, new THREE.Vector3(0, -0.1, Rg), { min: 3.2, max: 16, polar: [70, 165] });
+  v.fitPts = () => [...ringPts(local, 1.68, [0, 0.36], 20), ...v.flows.flatMap((f) => [f.curve.getPoint(0), f.curve.getPoint(1)]).map((p) => g.localToWorld(p.clone()))];
+  v.frame = (dt, t) => {
+    v.ring.grp.visible = v.layers.forecast; fg.visible = v.layers.relational;
+    for (const r of v.ripples) { const u = ((t / 3.2 + r.k * 0.5) % 1); r.m.scale.setScalar(0.05 + u * 1.05); r.m.material.opacity = v.layers.anomaly ? (1 - u) * 0.75 : 0; }
+    v.rlabel.visible = v.layers.anomaly;
+    for (const f of v.flows) f.dots.forEach((d, j) => { const u = (t * 0.22 + j / f.dots.length) % 1; d.position.copy(f.curve.getPoint(u)); d.material.opacity = Math.sin(Math.PI * u); });
+  };
+  return v;
+}
+
+const ORD = (() => { const R = rng(21); const sc = D.orders.map((o) => ({ ...o, s: R() * 0.8 + (o.lines > 1 ? 0.12 : 0) + (o.total > 80 ? 0.1 : 0) })); const s = [...sc].sort((a, b) => b.s - a.s); s.forEach((o, i) => { o.band = i < s.length * 0.13 ? "high" : i < s.length * 0.42 ? "medium" : "low"; }); return sc; })();
+function orderCard(o) {
+  return `<h3>Order ${o.code}</h3><div class="sub">${day(o.at)} · ships to ${o.city ?? "–"}</div>` + row(`Total ${SRC.s}`, eur(o.total)) + row(`Items ${SRC.s}`, `${o.lines} · ${o.first}${o.lines > 1 ? " +" + (o.lines - 1) : ""}`) + row(`Return risk ${SRC.k("Tabular")} ${SRC.x}`, chipBand(o.band)) + '<div class="note">Kumo Tabular reads one row per order. Bands are a sample: the return-risk question needs a test first.</div>';
+}
+const SEIS = (() => {
+  const R = rng(9), n = 512, out = [], marks = new Map([[n - 4, "drop"], [n - 39, "spike"], [n - 88, "stop"], [n - 160, "refunds"], [n - 233, "spike"], [n - 301, "drop"], [n - 410, "refunds"]]);
+  for (let i = 0; i < n; i++) {
+    const iso = addDays(LAST, i - n + 1), base = (WK_ORD[dow(iso)] || 30) * (0.78 + (0.22 * i) / n) * (1 + 0.12 * Math.sin((i / 365) * Math.PI * 2 + 1.2));
+    let orders = base * (1 + (R() - 0.5) * 0.18), refunds = Math.max(0, Math.round(1 + R() * 2)), score = 0.08 + R() * 0.16;
+    const m = marks.get(i);
+    if (m === "drop") { orders *= 0.38; score = 0.74 + R() * 0.15; } else if (m === "spike") { orders *= 1.9; score = 0.82 + R() * 0.12; } else if (m === "stop") { orders = 0; score = 0.96; } else if (m === "refunds") { refunds = 9 + Math.round(R() * 4); score = 0.68 + R() * 0.12; }
+    if (!m && [...marks.keys()].some((k) => Math.abs(k - i) === 1)) score += 0.12;
+    out.push({ iso, orders: Math.round(orders), refunds, score, kind: m || null });
+  }
+  return out;
+})();
+const KIND_TXT = { drop: "orders dropped", spike: "orders jumped", stop: "no orders came in", refunds: "refunds jumped" };
+// ================================================================ new visuals (round 2)
+const circleLine = (r, color, op, y = 0, n = 160) => new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: n }, (_, i) => new THREE.Vector3(Math.cos((i / n) * Math.PI * 2) * r, y, Math.sin((i / n) * Math.PI * 2) * r))), new THREE.LineBasicMaterial({ color, transparent: true, opacity: op }));
+const pickMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
+const ADD = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+const TRACK = Object.fromEntries((D.track?.products || []).map((x) => [x.title, x.result]));
+const cap1 = (b) => b[0].toUpperCase() + b.slice(1);
+const GLOW_TEX = radialTexture([[0, "rgba(255,255,255,1)"], [0.3, "rgba(255,255,255,.35)"], [1, "rgba(255,255,255,0)"]], 64);
+
+// ---- Relational: Next-buy wheel (bought together = Shopify, bought next = Kumo ranking, sample)
+const NEXT = [["Canvas Tote", "Card Holder", 1], ["Canvas Tote", "Market Bag", 2], ["Linen Shirt", "Leather Belt", 1], ["Linen Shirt", "Silk Tie", 2], ["Cotton Tee", "Denim Jacket", 1], ["Merino Crew", "Knit Beanie", 1], ["Oxford Shirt", "Silk Tie", 1], ["Knit Beanie", "Wool Scarf", 1], ["Rain Shell", "Bucket Hat", 1], ["Poster Set", "Limited Print", 1]];
+function buildWheel() {
+  const v = { kind: "3d", scene: new THREE.Scene() }; const sc = v.scene; sc.fog = new THREE.Fog(0x0b0b15, 30, 70); lights(sc);
+  const N = D.nodes.length, Rw = 5.4, maxSold = Math.max(...D.nodes.map((n) => n.sold)), maxL = Math.max(...D.links.map((l) => l[2]));
+  const order = D.nodes.map((_, i) => i).sort((a, b) => (D.nodes[a].type + D.nodes[a].title).localeCompare(D.nodes[b].type + D.nodes[b].title));
+  const pos = []; order.forEach((idx, j) => { const th = (j / N) * Math.PI * 2 - Math.PI / 2; pos[idx] = new THREE.Vector3(Math.cos(th) * Rw, 0.55, Math.sin(th) * Rw); });
+  sc.add(floor(32, 0)); sc.add(circleLine(Rw, 0x7c8cff, 0.22, 0.02));
+  v.spheres = []; v.names = [];
+  D.nodes.forEach((n, i) => {
+    const r = 0.2 + Math.sqrt(n.sold / maxSold) * 0.4;
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 36, 24), new THREE.MeshStandardMaterial({ color: TYPE[n.type] || "#9aa0c8", roughness: 0.42, transparent: true }));
+    m.scale.setScalar(r); m.position.copy(pos[i]); m.userData = { i, r }; sc.add(m); v.spheres.push(m); sc.add(shadow(r * 3, pos[i].x, pos[i].z, 0.01, 0.5));
+    const out = pos[i].clone().setY(0).normalize(); const s = sprite(n.title, { h: 0.27, color: "#c9c9d8" });
+    s.position.copy(pos[i]).add(out.multiplyScalar(r + 1.0)); s.position.y = 0.55; sc.add(s); v.names.push(s);
+  });
+  const seen = new Set(); v.chords = [];
+  D.nodes.forEach((_, i) => D.links.filter((l) => l[0] === i || l[1] === i).sort((a, b) => b[2] - a[2]).slice(0, 3).forEach((l) => {
+    const key = Math.min(l[0], l[1]) + "-" + Math.max(l[0], l[1]); if (seen.has(key)) return; seen.add(key);
+    const A = pos[l[0]].clone().setY(0.06), B = pos[l[1]].clone().setY(0.06), M = A.clone().add(B).multiplyScalar(0.175).setY(0.06);
+    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A, M, B), 40, 0.01 + (l[2] / maxL) * 0.035, 6), new THREE.MeshBasicMaterial({ color: 0x9aa0c8, transparent: true, opacity: 0.35, depthWrite: false }));
+    sc.add(m); v.chords.push({ m, a: l[0], b: l[1] });
+  }));
+  const ti = (t) => D.nodes.findIndex((n) => n.title === t); v.arrows = []; let maxY = 2;
+  for (const [a, b, rank] of NEXT) {
+    const ia = ti(a), ib = ti(b); if (ia < 0 || ib < 0) continue;
+    const p0 = pos[ia].clone().add(new THREE.Vector3(0, v.spheres[ia].userData.r, 0)), p1 = pos[ib].clone().add(new THREE.Vector3(0, v.spheres[ib].userData.r + 0.24, 0));
+    const mid = p0.clone().lerp(p1, 0.5).multiplyScalar(0.6); mid.y = 1.6 + p0.distanceTo(p1) * 0.32; maxY = Math.max(maxY, mid.y);
+    const curve = new THREE.QuadraticBezierCurve3(p0, mid, p1);
+    const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(60)), new THREE.LineDashedMaterial({ color: KUMO, dashSize: 0.2, gapSize: 0.13, transparent: true, opacity: rank === 1 ? 0.95 : 0.6 }));
+    ln.computeLineDistances(); sc.add(ln);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.26, 14), new THREE.MeshBasicMaterial({ color: KUMO, transparent: true }));
+    cone.position.copy(curve.getPoint(1)); cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), curve.getTangent(1)); sc.add(cone);
+    const dots = Array.from({ length: rank === 1 ? 3 : 2 }, () => { const d = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), new THREE.MeshBasicMaterial({ color: 0xdfe3ff, transparent: true })); sc.add(d); return d; });
+    v.arrows.push({ curve, dots, ln, cone, ia, ib, rank });
+  }
+  const anchor = new THREE.Object3D(); sc.add(anchor);
+  v.fitPts = () => ringPts(anchor, Rw + 2.1, [0, maxY * 0.6], 24);
+  v.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200); v.camera.position.set(0, 9, 13);
+  v.controls = controlsFor(v.camera, new THREE.Vector3(0, 0.8, 0), { auto: 0.35 });
+  v.hov = -1; v.sel = -1;
+  v.frame = (dt, t) => {
+    const focus = v.sel >= 0 ? v.sel : v.hov, f = Math.min(1, dt * 6);
+    const near = new Set(focus >= 0 ? [focus, ...v.chords.filter((c) => c.a === focus || c.b === focus).map((c) => (c.a === focus ? c.b : c.a)), ...v.arrows.filter((a) => a.ia === focus || a.ib === focus).flatMap((a) => [a.ia, a.ib])] : []);
+    v.spheres.forEach((m, i) => { m.material.opacity += ((focus < 0 || near.has(i) ? 1 : 0.25) - m.material.opacity) * f; });
+    v.names.forEach((s, i) => { s.material.opacity += ((focus < 0 || near.has(i) ? 1 : 0.25) - s.material.opacity) * f; });
+    v.chords.forEach((c) => { c.m.material.opacity += ((focus < 0 ? 0.35 : c.a === focus || c.b === focus ? 0.7 : 0.05) - c.m.material.opacity) * f; });
+    for (const a of v.arrows) {
+      const on = focus < 0 || a.ia === focus || a.ib === focus;
+      a.ln.material.opacity += ((on ? (a.rank === 1 ? 0.95 : 0.6) : 0.08) - a.ln.material.opacity) * f; a.cone.material.opacity = a.ln.material.opacity;
+      a.dots.forEach((d, j) => { const u = (t * 0.28 + j / a.dots.length) % 1; d.position.copy(a.curve.getPoint(u)); d.material.opacity = (on ? 0.95 : 0.06) * Math.sin(Math.PI * u); });
+    }
+  };
+  v.hover = (p) => { const h = p && hit(v, p, v.spheres); v.hov = h ? h.object.userData.i : -1; gl.style.cursor = h ? "pointer" : "grab"; };
+  v.click = (p) => {
+    const h = hit(v, p, v.spheres); if (!h) { v.sel = -1; v.controls.autoRotate = !REDUCED; return hideDetail(); }
+    const i = h.object.userData.i, n = D.nodes[i]; v.sel = i; v.controls.autoRotate = false;
+    const pair = D.links.filter((l) => l[0] === i || l[1] === i).sort((a, b) => b[2] - a[2])[0], next = v.arrows.filter((a) => a.ia === i).sort((a, b) => a.rank - b.rank);
+    showDetail(`<h3>${n.title}</h3><div class="sub">${n.type}</div>` + row(`Sold, last 90 days ${SRC.s}`, `${n.sold} units`) + row(`Customers ${SRC.s}`, `${n.customers} · ${n.repeat} came back`) +
+      (pair ? row(`Bought together most ${SRC.s}`, `${D.nodes[pair[0] === i ? pair[1] : pair[0]].title} · ${pair[2]} orders`) : "") +
+      row(`Bought next ${SRC.k("Relational")} ${SRC.x}`, next.length ? next.map((a) => `${a.rank}. ${D.nodes[a.ib].title}`).join("<br>") : "–") +
+      '<div class="note">Grey chords: bought in the same order (Shopify fact, thicker = more orders). Violet arcs: what customers buy next, ranked by Kumo (sample: the ranking task has not run yet).</div>', p);
+  };
+  v.onClose = () => { v.sel = -1; v.controls.autoRotate = !REDUCED; };
+  return v;
+}
+
+// ---- Relational: Customer beacons (chance to order again, sample bands) on the globe
+const CUST = (() => {
+  const R = rng(11), maxO = Math.max(...D.cust.map((c) => c.orders)), lastDay = dt0(LAST).getTime();
+  const sc = D.cust.map((c) => ({ ...c, s: (c.orders / maxO) * 0.55 + Math.max(0, 1 - (lastDay - dt0(c.last).getTime()) / (30 * 864e5)) * 0.25 + R() * 0.3 }));
+  [...sc].sort((a, b) => b.s - a.s).forEach((c, i, s) => { c.band = i < s.length * 0.24 ? "high" : i < s.length * 0.6 ? "medium" : "low"; });
+  return sc;
+})();
+const ORD_DAYS = [...new Set(ORD.map((o) => o.at))].sort().slice(-3), ORD3 = ORD.filter((o) => ORD_DAYS.includes(o.at));
+// ---- Anomaly: shared day card
+function seisCard(i) {
+  const d = SEIS[i], wk = SEIS.slice(Math.max(0, i - 56), i).filter((x) => dow(x.iso) === dow(d.iso) && !x.kind).map((x) => x.orders), y = dt0(d.iso).getUTCFullYear();
+  return `<h3>${day(d.iso)} ${y}${d.kind ? " · unusual" : ""}</h3><div class="sub">Whole shop ${SRC.x}</div>` + row("Orders", d.orders) + (wk.length ? row(`Usual on a ${DOW[dow(d.iso)]} ${SRC.m}`, `${Math.min(...wk)}–${Math.max(...wk)}`) : "") + row("Refunds", d.refunds) +
+    row(`Kumo Anomaly ${SRC.x}`, d.kind ? `unusual: ${KIND_TXT[d.kind]}` : "normal") + '<div class="note">Kumo Anomaly scores every day against the shop\'s own history (512 days in, a score and a yes/no out). All numbers here are a sample: the demo shop has 60 days and the GPU host is not set up.</div>';
+}
+
+// ---- Anomaly: Order terrain (weeks × weekdays landscape, unusual days pinned)
+function buildTerrain() {
+  const v = { kind: "3d", scene: new THREE.Scene() }; const sc = v.scene; sc.fog = new THREE.Fog(0x0b0b15, 30, 70); lights(sc);
+  const n = SEIS.length, off = (dow(SEIS[0].iso) + 6) % 7, nx = Math.ceil((n + off) / 7), sx = 0.2, sz = 0.95, maxO = Math.max(...SEIS.map((d) => d.orders)), hs = 2.4 / maxO;
+  const sorted = SEIS.map((d) => d.orders).sort((a, b) => a - b), q05 = sorted[Math.floor(n * 0.05)], q95 = sorted[Math.floor(n * 0.95)];
+  const grid = Array.from({ length: nx }, () => Array(7).fill(null)); SEIS.forEach((_, i) => { const k = i + off; grid[Math.floor(k / 7)][k % 7] = i; });
+  const X = (c) => (c - (nx - 1) / 2) * sx, Z = (r) => (r - 3) * sz;
+  const val = (c, r) => { let i = grid[c][r]; if (i == null) i = grid[c + 1]?.[r] ?? grid[c - 1]?.[r]; return i == null ? 0 : SEIS[i].orders; };
+  const pos = [], colr = [], idx = [], lo = new THREE.Color("#1b1e44"), hi = new THREE.Color("#a9b4ff"), white = new THREE.Color("#ffffff"), c3 = new THREE.Color();
+  for (let c = 0; c < nx; c++) for (let r = 0; r < 7; r++) {
+    const o = val(c, r); pos.push(X(c), o * hs, Z(r));
+    c3.copy(lo).lerp(hi, clamp((o - q05) / Math.max(1, q95 - q05), 0, 1)); if ((grid[c][r] ?? -1) >= n - 14) c3.lerp(white, 0.35); colr.push(c3.r, c3.g, c3.b);
+  }
+  for (let c = 0; c < nx - 1; c++) for (let r = 0; r < 6; r++) { const a = c * 7 + r, b = (c + 1) * 7 + r, e = c * 7 + r + 1, f = (c + 1) * 7 + r + 1; idx.push(a, e, b, b, e, f); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(colr, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: THREE.DoubleSide })); sc.add(mesh);
+  sc.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.05 })));
+  sc.add(floor(34, -0.02));
+  const cS = Math.floor((n - 14 + off) / 7);
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(X(nx - 1) - X(cS) + sx, 6 * sz + 0.5), new THREE.MeshBasicMaterial({ color: KUMO, transparent: true, opacity: 0.12, depthWrite: false }));
+  strip.rotation.x = -Math.PI / 2; strip.position.set((X(cS) + X(nx - 1)) / 2, -0.01, 0); sc.add(strip);
+  const sl = sprite("last 14 days", { h: 0.24, color: "#a9b4ff" }); sl.position.set((X(cS) + X(nx - 1)) / 2, 0.05, Z(6) + 0.6); sc.add(sl);
+  ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].forEach((d, r) => { const s = sprite(d, { h: 0.24, color: "#8d8da6", align: "right" }); s.position.set(X(0) - 0.7, 0.05, Z(r)); sc.add(s); });
+  let lastM = -1; for (let c = 0; c < nx; c++) { const i = grid[c][0] ?? grid[c][6]; if (i == null) continue; const d = dt0(SEIS[i].iso); if (d.getUTCMonth() !== lastM) { lastM = d.getUTCMonth(); if (lastM % 2 === 0) { const s = sprite(`${MON[lastM]} '${String(d.getUTCFullYear()).slice(2)}`, { h: 0.22, color: "#6c6c86" }); s.position.set(X(c), 0.05, Z(6) + 0.6); sc.add(s); } } }
+  const pinGeo = new THREE.CylinderGeometry(0.012, 0.012, 1, 6); pinGeo.translate(0, 0.5, 0);
+  v.heads = [];
+  SEIS.forEach((d, i) => {
+    if (!d.kind) return; const k = i + off, c = Math.floor(k / 7), r = k % 7, y = d.orders * hs;
+    const pin = new THREE.Mesh(pinGeo, new THREE.MeshBasicMaterial({ color: 0xdfe3ff, transparent: true, opacity: 0.7 })); pin.position.set(X(c), y, Z(r)); pin.scale.y = 1.1; sc.add(pin);
+    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), new THREE.MeshBasicMaterial({ color: 0xdfe3ff })); hd.position.set(X(c), y + 1.1, Z(r)); hd.userData = { i }; sc.add(hd); v.heads.push(hd);
+    const gw = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW_TEX, color: KUMO, ...ADD, opacity: 0.8 })); gw.position.copy(hd.position); gw.scale.setScalar(0.45); sc.add(gw); hd.userData.glow = gw;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 40), new THREE.MeshBasicMaterial({ color: 0xc3c9ff, transparent: true, side: THREE.DoubleSide, depthWrite: false, depthTest: false })); ring.rotation.x = -Math.PI / 2; ring.position.set(X(c), y + 0.02, Z(r)); sc.add(ring); hd.userData.ring = ring;
+  });
+  v.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200); v.camera.position.set(-1.5, 7.5, 11);
+  v.controls = controlsFor(v.camera, new THREE.Vector3(0, 0.6, 0), { polar: [15, 82] });
+  v.fitPts = () => boxPts(X(0) - 1.2, X(nx - 1) + 0.3, 0, 2.4 + 1.2, Z(0) - 0.3, Z(6) + 0.9);
+  v.frame = (dt, t) => { for (const h of v.heads) { const k = 0.5 + 0.5 * Math.sin(t * 2.6 + h.userData.i); h.userData.glow.scale.setScalar(0.35 + 0.25 * k); const u = (t / 2.2 + h.userData.i * 0.1) % 1; h.userData.ring.scale.setScalar(0.08 + u * 0.4); h.userData.ring.material.opacity = (1 - u) * 0.8; } };
+  const pickI = (p) => {
+    const h = p && hit(v, p, [...v.heads, mesh]); if (!h) return null; if (h.object !== mesh) return h.object.userData.i;
+    const c = clamp(Math.round(h.point.x / sx + (nx - 1) / 2), 0, nx - 1), r = clamp(Math.round(h.point.z / sz + 3), 0, 6); return grid[c][r];
+  };
+  v.hover = (p) => { const i = pickI(p); gl.style.cursor = i != null ? "pointer" : "grab"; if (i != null) { const d = SEIS[i]; showTip(`<b>${day(d.iso)} ${dt0(d.iso).getUTCFullYear()}</b> · ${d.orders} orders${d.kind ? ` · <span style="color:#c3c9ff">unusual: ${KIND_TXT[d.kind]}</span>` : ""}`, p); } else hideTip(); };
+  v.click = (p) => { const i = pickI(p); if (i == null) return hideDetail(); hideTip(); showDetail(seisCard(i), p); };
+  return v;
+}
+
+// ================================================================ round 4: shapes and landscapes with motion
+function productCard(q) {
+  const over = q.f[2] > q.stock, tr = TRACK[q.title];
+  return `<h3>${q.title}</h3><div class="sub">${q.type} · all locations</div>` + row(`Stock now ${SRC.s}`, `${q.stock} units`) + row(`Likely sells, next 14 days ${SRC.k("Relational")}`, `${q.f[0]}–${q.f[2]} units`) + row("Most likely", `about ${q.f[1]}`) +
+    row(`Top of range vs stock ${SRC.m}`, over ? `${q.f[2] - q.stock} above stock` : `${q.stock - q.f[2]} under stock`) + row(`Sold, last 28 days ${SRC.s}`, `${q.daily.reduce((a, b) => a + b, 0)} units`) +
+    (tr ? row(`Last check, 13–27 Nov ${SRC.k("Relational")}`, tr === "inside" ? "sold inside the range" : `sold ${tr} the range`) : "") +
+    '<div class="note">The ridge is Kumo\'s range drawn as a hill: highest where the amount is most likely, wider when Kumo is less sure. Violet = the part past your stock (white post). Each ridge is scaled to its own product.</div>';
+}
+function dayCard(q) {
+  const us = usual(q.iso, "revenue");
+  return q.real ? `<h3>${day(q.iso)}</h3><div class="sub">Whole shop</div>` + row(`Money in ${SRC.s}`, eur(q.v)) + row(`Orders ${SRC.s}`, q.o)
+    : `<h3>${day(q.iso)}</h3><div class="sub">Whole shop · coming day</div>` + row(`Money in ${SRC.k("Forecast")} ${SRC.x}`, `about ${eur(q.lo)}–${eur(q.hi)}`) + (us ? row(`Usual on a ${DOW[dow(q.iso)]} ${SRC.m}`, `${eur(us[0])}–${eur(us[1])}`) : "") +
+      '<div class="note">Kumo Forecast is the one model that may predict a whole-shop series (product ranges are never added up). It gives one value per day; the width of the ribbon is a sample range until a range method is chosen.</div>';
+}
+const glowSprite = (color, s, op = 0.8) => { const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW_TEX, color, ...ADD, opacity: op })); g.scale.setScalar(s); return g; };
+
+// ---- Relational: Range ridges (real Kumo ranges vs real stock, as a ridgeline landscape)
+function buildRidges() {
+  const v = { kind: "3d", scene: new THREE.Scene() }; const sc = v.scene; sc.fog = new THREE.Fog(0x070710, 16, 44); lights(sc);
+  const list = D.products.filter((p) => p.f).map((p) => ({ ...p, room: p.stock - p.f[2] })).sort((a, b) => b.room - a.room);
+  const n = list.length, Wx = 11, dz = 0.7, Hm = 2.1, S = 160, Zr = (i) => (i - (n - 1) / 2) * dz;
+  const deep = new THREE.Color("#090a1a"), deepTop = new THREE.Color("#171a3c"), vio = new THREE.Color("#3a43a8"), hot = new THREE.Color("#c3c9ff");
+  sc.add(floor(40, 0));
+  v.rows = []; v.pick = [];
+  list.forEach((p, i) => {
+    const top = Math.max(p.stock, p.f[2]) * 1.2, X = (u) => -Wx / 2 + (u / top) * Wx, z = Zr(i);
+    const sL = Math.max(0.6, (p.f[1] - p.f[0]) / 1.2816), sR = Math.max(0.6, (p.f[2] - p.f[1]) / 1.2816);
+    const dens = (u) => Math.exp(-0.5 * ((u - p.f[1]) / (u < p.f[1] ? sL : sR)) ** 2);
+    const pos = [], col = [], idx = [], crest = [];
+    for (let k = 0; k <= S; k++) {
+      const u = (k / S) * top, x = X(u), h = 0.02 + dens(u) * Hm, over = u > p.stock;
+      pos.push(x, 0, z, x, h, z); const b = over ? vio : deep, t = over ? hot : deepTop; col.push(b.r, b.g, b.b, t.r, t.g, t.b);
+      crest.push(new THREE.Vector3(x, h, z + 0.002));
+      if (k < S) { const a = k * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
+    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })); mesh.userData = { p }; sc.add(mesh); v.pick.push(mesh);
+    sc.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(crest), new THREE.LineBasicMaterial({ color: p.room < 0 ? 0xffffff : 0xb9c1ff, transparent: true, opacity: 0.95 })));
+    const xs = X(p.stock), hs0 = 0.02 + dens(p.stock) * Hm + 0.25;
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.028, 1, 0.028), new THREE.MeshBasicMaterial({ color: 0xffffff })); post.scale.y = hs0; post.position.set(xs, hs0 / 2, z + 0.004); sc.add(post);
+    const cap = glowSprite(0xffffff, 0.16, 0.9); cap.position.set(xs, hs0, z + 0.004); sc.add(cap);
+    const lb = sprite(p.title, { h: 0.24, color: p.room < 0 ? "#ffffff" : "#b9b9cf", weight: p.room < 0 ? 600 : 500, align: "right" }); lb.position.set(-Wx / 2 - 0.25, 0.14, z); sc.add(lb);
+    const rl = sprite(`${p.f[0]}–${p.f[2]} · stock ${p.stock}`, { h: 0.2, color: "#8d8da6", align: "left" }); rl.position.set(Wx / 2 + 0.2, 0.12, z); sc.add(rl);
+    const glints = [0, 1].map(() => { const g = glowSprite(0xdfe3ff, 0.14, 0.9); sc.add(g); return g; });
+    v.rows.push({ crest, glints, ph: i * 0.37 });
+  });
+  v.camera = new THREE.PerspectiveCamera(36, 1, 0.1, 200); v.camera.position.set(0, 6.4, 11);
+  v.controls = controlsFor(v.camera, new THREE.Vector3(0, 0.4, 0), { polar: [25, 82] });
+  v.fitPts = () => [0, n - 1].flatMap((i) => [new THREE.Vector3(-Wx / 2 - 1.7, 0, Zr(i)), new THREE.Vector3(Wx / 2 + 1.9, 0, Zr(i)), new THREE.Vector3(0, Hm + 0.3, Zr(i))]);
+  v.frame = (dt, t) => { for (const r of v.rows) r.glints.forEach((g, j) => { const u = ((t * 0.07 + r.ph + j * 0.5) % 1), k = Math.floor(u * (r.crest.length - 1)); g.position.copy(r.crest[k]); g.material.opacity = 0.9 * Math.sin(Math.PI * u); }); };
+  v.hover = (p) => { const h = p && hit(v, p, v.pick); gl.style.cursor = h ? "pointer" : "grab"; if (h) { const q = h.object.userData.p; showTip(`<b>${q.title}</b><br>Stock ${q.stock} · Kumo likely sells ${q.f[0]}–${q.f[2]}`, p); } else hideTip(); };
+  v.click = (p) => { const h = hit(v, p, v.pick); if (!h) return hideDetail(); hideTip(); showDetail(productCard(h.object.userData.p), p); };
+  return v;
+}
+
+// ---- Relational: Gravity well (chance a customer orders again, sample bands)
+function buildWell() {
+  const v = { kind: "3d", scene: new THREE.Scene() }; const sc = v.scene; sc.fog = new THREE.Fog(0x070710, 14, 34); lights(sc);
+  const Rmax = 7, depth = (r) => -2.6 / (1 + (r / 1.3) ** 2), zone = { high: [1.35, 2.6], medium: [2.95, 4.4], low: [4.75, 6.6] };
+  const gp = [];
+  for (let rr = 0.6; rr <= Rmax + 0.01; rr += 0.4) for (let k = 0; k < 96; k++) { const a = (k / 96) * Math.PI * 2, b = ((k + 1) / 96) * Math.PI * 2; gp.push(new THREE.Vector3(Math.cos(a) * rr, depth(rr), Math.sin(a) * rr), new THREE.Vector3(Math.cos(b) * rr, depth(rr), Math.sin(b) * rr)); }
+  for (let k = 0; k < 48; k++) { const a = (k / 48) * Math.PI * 2; for (let rr = 0.6; rr < Rmax - 0.01; rr += 0.2) gp.push(new THREE.Vector3(Math.cos(a) * rr, depth(rr), Math.sin(a) * rr), new THREE.Vector3(Math.cos(a) * (rr + 0.2), depth(rr + 0.2), Math.sin(a) * (rr + 0.2))); }
+  sc.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(gp), new THREE.LineBasicMaterial({ color: 0x7c8cff, transparent: true, opacity: 0.15 })));
+  for (const b of BANDS) for (const rr of zone[b]) { const l = circleLine(rr, new THREE.Color(BAND[b]), 0.45, depth(rr) + 0.01); sc.add(l); }
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.42, 40, 28), new THREE.MeshStandardMaterial({ color: 0xc3c9ff, emissive: new THREE.Color(KUMO), emissiveIntensity: 0.5, roughness: 0.4 }));
+  core.position.y = depth(0.6) - 0.05; sc.add(core); const cg = glowSprite(KUMO, 2.2, 0.55); cg.position.copy(core.position); sc.add(cg);
+  const cl = sprite("Your shop", { h: 0.28, color: "#dfe3ff" }); cl.position.set(0, core.position.y - 0.7, 0); sc.add(cl);
+  for (const b of BANDS) { const r = (zone[b][0] + zone[b][1]) / 2, n = CUST.filter((c) => c.band === b).length; const s = sprite(`${cap1(b)} · ${n}`, { h: 0.3, color: BAND[b], weight: 600, bg: "rgba(8,8,18,.82)" }); s.position.set(r * 0.72, depth(r) + 0.4, r * 0.72); sc.add(s); }
+  const R = rng(13), N = CUST.length, T = 7;
+  v.parts = CUST.map((c) => { const [a0, a1] = zone[c.band], r = a0 + R() * (a1 - a0); return { c, r, a: R() * Math.PI * 2, w: 1.1 * Math.pow(r, -1.5) }; });
+  const inst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 12, 10), new THREE.MeshBasicMaterial(), N);
+  v.parts.forEach((p, i) => inst.setColorAt(i, new THREE.Color(BAND[p.c.band]))); inst.instanceColor.needsUpdate = true; inst.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -1, 0), 8); sc.add(inst);
+  const tpos = new Float32Array(N * T * 6), tcol = new Float32Array(N * T * 6);
+  v.parts.forEach((p, i) => { const c = new THREE.Color(BAND[p.c.band]); for (let j = 0; j < T; j++) for (let e = 0; e < 2; e++) { const f = 1 - (j + e) / T, o = (i * T + j) * 6 + e * 3; tcol[o] = c.r * f; tcol[o + 1] = c.g * f; tcol[o + 2] = c.b * f; } });
+  const tg = new THREE.BufferGeometry(); tg.setAttribute("position", new THREE.BufferAttribute(tpos, 3)); tg.setAttribute("color", new THREE.BufferAttribute(tcol, 3));
+  sc.add(new THREE.LineSegments(tg, new THREE.LineBasicMaterial({ vertexColors: true, ...ADD, opacity: 0.9 })));
+  v.mark = glowSprite(0xffffff, 0.45, 0); sc.add(v.mark);
+  const m4 = new THREE.Matrix4(), P = (r, a) => new THREE.Vector3(Math.cos(a) * r, depth(r) + 0.08, Math.sin(a) * r);
+  v.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200); v.camera.position.set(0, 6.5, 11);
+  v.controls = controlsFor(v.camera, new THREE.Vector3(0, -1, 0), { polar: [15, 80] });
+  const anchor = new THREE.Object3D(); sc.add(anchor);
+  v.fitPts = () => [...ringPts(anchor, Rmax + 0.2, [0.1], 24), new THREE.Vector3(0, -3.3, 0)];
+  v.hold = false; v.sel = null;
+  v.frame = (dt) => {
+    v.parts.forEach((p, i) => {
+      if (!v.hold && !REDUCED) p.a += p.w * dt;
+      const q = P(p.r, p.a); m4.makeTranslation(q.x, q.y, q.z); inst.setMatrixAt(i, m4);
+      for (let j = 0; j < T; j++) { const a0 = P(p.r, p.a - j * p.w * 0.12), a1 = P(p.r, p.a - (j + 1) * p.w * 0.12), o = (i * T + j) * 6; tpos.set([a0.x, a0.y, a0.z, a1.x, a1.y, a1.z], o); }
+    });
+    inst.instanceMatrix.needsUpdate = true; tg.attributes.position.needsUpdate = true;
+    if (v.sel) { v.mark.position.copy(P(v.sel.r, v.sel.a)); v.mark.material.opacity = 0.9; } else v.mark.material.opacity = 0;
+  };
+  v.hover = (p) => { const h = p && hit(v, p, [inst]); v.hold = !!h || !!v.sel; gl.style.cursor = h ? "pointer" : "grab"; if (h) { const c = v.parts[h.instanceId].c; showTip(`<b>Customer ${c.code}</b> · ${c.city ?? "–"}<br>${chipBand(c.band)} <span style="color:#8d8da6">orders again, next 14 days</span>`, p); } else hideTip(); };
+  v.click = (p) => {
+    const h = hit(v, p, [inst]); if (!h) { v.sel = null; v.hold = false; return hideDetail(); }
+    const pt = v.parts[h.instanceId], c = pt.c; v.sel = pt; v.hold = true; hideTip();
+    showDetail(`<h3>Customer ${c.code}</h3><div class="sub">${c.city ?? "–"}</div>` + row(`Orders ${SRC.s}`, `${c.orders} · last ${day(c.last)}`) + row(`Spent ${SRC.s}`, eur(c.spent)) + row(`Orders again, next 14 days ${SRC.k("Relational")} ${SRC.x}`, chipBand(c.band)) +
+      '<div class="note">The closer a customer orbits to your shop, the higher Kumo\'s chance they order again in the next 14 days. Kumo gets customer ids, orders and products only. Sample bands: this question needs its own test first.</div>', p);
+  };
+  v.onClose = () => { v.sel = null; v.hold = false; };
+  return v;
+}
+
+// ---- Tabular: Risk delta (orders flow down a river that splits by return-risk band, sample bands)
+function ribbonGeo(curve, w, S = 140) {
+  const pos = [], uv = [], idx = [];
+  for (let k = 0; k <= S; k++) { const t = k / S, p = curve.getPoint(t), tg = curve.getTangent(t), l = Math.hypot(tg.x, tg.z) || 1, nx = -tg.z / l, nz = tg.x / l;
+    pos.push(p.x + (nx * w) / 2, p.y, p.z + (nz * w) / 2, p.x - (nx * w) / 2, p.y, p.z - (nz * w) / 2); uv.push(t, 0, t, 1); if (k < S) { const a = k * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g;
+}
+const waterMat = (color, freq = 50) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime: { value: 0 }, uCol: { value: new THREE.Color(color) }, uF: { value: freq } },
+  vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+  fragmentShader: "varying vec2 vUv; uniform float uTime, uF; uniform vec3 uCol; void main(){ float e = smoothstep(0.0,0.2,vUv.y)*smoothstep(0.0,0.2,1.0-vUv.y); float s = 0.5+0.5*sin(vUv.x*uF - uTime*3.5 + sin(vUv.y*8.0+uTime)*1.2); gl_FragColor = vec4(uCol*(0.6+0.6*s), (0.45+0.35*s)*e); }" });
+function landAround(paths, bx, bz, hMax = 1.1) { // dark faceted hills that keep clear of the given polylines
+  const nx = 110, nz = 64, g = new THREE.PlaneGeometry(bx, bz, nx, nz); g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position, col = [], lo = new THREE.Color("#0b0c1f"), hi = new THREE.Color("#2a2f66"), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); let d = 1e9; for (const q of paths) d = Math.min(d, (q.x - x) ** 2 + (q.z - z) ** 2); d = Math.sqrt(d);
+    const h = clamp(d - 0.9, 0, 3) * 0.32 * (0.65 + 0.35 * Math.sin(x * 0.9 + z * 0.6) * Math.cos(z * 1.1 - x * 0.3)); const y = Math.min(hMax, h) - 0.03; p.setY(i, y); c.copy(lo).lerp(hi, y / hMax); col.push(c.r, c.g, c.b); }
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+  return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true }));
+}
+function buildDelta() {
+  const v = { kind: "3d", scene: new THREE.Scene() }; const sc = v.scene; sc.fog = new THREE.Fog(0x070710, 16, 40); lights(sc);
+  const Z = { low: -2.9, medium: 0, high: 2.9 }, cnt = CNT(ORD3), maxT = Math.max(...ORD3.map((o) => o.total));
+  const main = new THREE.CatmullRomCurve3([new THREE.Vector3(-9, 0.02, 0.3), new THREE.Vector3(-6.5, 0.02, 0.9), new THREE.Vector3(-3.5, 0.02, -0.5), new THREE.Vector3(-1, 0.02, 0)]);
+  const ch = {}; for (const b of BANDS) ch[b] = new THREE.CatmullRomCurve3([new THREE.Vector3(-1, 0.02, 0), new THREE.Vector3(1.4, 0.02, Z[b] * 0.4), new THREE.Vector3(4, 0.02, Z[b] * 0.92), new THREE.Vector3(6.3, 0.02, Z[b])]);
+  const width = (b) => 0.35 + Math.sqrt(cnt[b] / ORD3.length) * 1.0, mainW = 1.45, pools = {};
+  v.waters = [];
+  const addWater = (geo, color, f) => { const m = new THREE.Mesh(geo, waterMat(color, f)); m.renderOrder = 3; sc.add(m); v.waters.push(m); };
+  addWater(ribbonGeo(main, mainW), "#9aa0c8", 40);
+  for (const b of BANDS) {
+    addWater(ribbonGeo(ch[b], width(b)), BAND[b], 40);
+    const pr = 0.55 + Math.sqrt(cnt[b] / ORD3.length) * 1.0, end = ch[b].getPoint(1), pc = new THREE.Vector3(end.x + pr * 0.8, 0.02, end.z);
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(pr, 48), waterMat(BAND[b], 18)); pool.rotation.x = -Math.PI / 2; pool.position.copy(pc); pool.renderOrder = 3; sc.add(pool); v.waters.push(pool);
+    const val = ORD3.filter((o) => o.band === b).reduce((a, o) => a + o.total, 0);
+    const lb = sprite(`${cap1(b)} return risk · ${cnt[b]} · ${eur(val)}`, { h: 0.38, color: b === "low" ? "#8fb3e8" : BAND[b], weight: 600, bg: "rgba(8,8,18,.85)" }); lb.position.set(pc.x + pr + 0.3, 0.5, pc.z); lb.center.set(0, 0.5); lb.material.depthTest = false; lb.material.fog = false; lb.renderOrder = 9; sc.add(lb);
+    pools[b] = pc;
+  }
+  const src = sprite(`Orders, last 3 days · ${ORD3.length}`, { h: 0.38, color: "#c9c9d8", bg: "rgba(8,8,18,.8)" }); src.position.set(-8.6, 0.6, -0.6); src.material.depthTest = false; src.material.fog = false; src.renderOrder = 9; sc.add(src);
+  const path = [...main.getPoints(40), ...BANDS.flatMap((b) => ch[b].getPoints(40)), ...BANDS.map((b) => pools[b])];
+  sc.add(landAround(path, 24, 14));
+  const R = rng(31); v.orders = [];
+  const perp = (curve, t) => { const tg = curve.getTangent(t), l = Math.hypot(tg.x, tg.z) || 1; return new THREE.Vector3(-tg.z / l, 0, tg.x / l); };
+  ORD3.forEach((o) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.05 + Math.sqrt(o.total / maxT) * 0.09, 14, 10), new THREE.MeshStandardMaterial({ color: BAND[o.band], emissive: new THREE.Color(BAND[o.band]), emissiveIntensity: o.band === "high" ? 0.7 : 0.25, transparent: true }));
+    m.userData = { o, seed: R(), lat: R() - 0.5, s: 0 }; sc.add(m); v.orders.push(m);
+  });
+  v.camera = new THREE.PerspectiveCamera(36, 1, 0.1, 200); v.camera.position.set(-1.5, 9.5, 11);
+  v.controls = controlsFor(v.camera, new THREE.Vector3(0, 0, 0), { polar: [15, 78] });
+  v.fitPts = () => boxPts(-9.8, 12.2, 0, 1.0, -4.4, 4.4);
+  v.hold = false; v.clock = 0;
+  v.frame = (dt, t) => {
+    for (const w of v.waters) w.material.uniforms.uTime.value = t;
+    if (!v.hold) v.clock += dt;
+    for (const m of v.orders) {
+      const u = m.userData, s = (v.clock * 0.055 + u.seed) % 1, b = u.o.band; let p;
+      if (s < 0.42) { const k = s / 0.42; p = main.getPoint(k).add(perp(main, k).multiplyScalar(u.lat * mainW * 0.6)); }
+      else if (s < 0.9) { const k = (s - 0.42) / 0.48; p = ch[b].getPoint(k).add(perp(ch[b], k).multiplyScalar(u.lat * width(b) * 0.6)); }
+      else { const k = (s - 0.9) / 0.1, a = u.seed * 20; p = ch[b].getPoint(1).lerp(pools[b], k).add(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)).multiplyScalar(k * 0.5)); }
+      p.y = 0.1 + Math.sin(t * 2 + u.seed * 9) * 0.02; m.position.copy(p); m.material.opacity = s < 0.04 ? s / 0.04 : s > 0.96 ? (1 - s) / 0.04 : 1;
+    }
+  };
+  v.hover = (p) => { const h = p && hit(v, p, v.orders); v.hold = !!h || detail.classList.contains("on"); gl.style.cursor = h ? "pointer" : "grab"; if (h) { const o = h.object.userData.o; showTip(`<b>Order ${o.code}</b> · ${eur(o.total)} · ${o.city ?? ""}<br>${chipBand(o.band)} <span style="color:#8d8da6">return risk</span>`, p); } else hideTip(); };
+  v.click = (p) => { const h = hit(v, p, v.orders); if (!h) { v.hold = false; return hideDetail(); } v.hold = true; hideTip(); showDetail(orderCard(h.object.userData.o), p); };
+  v.onClose = () => { v.hold = false; };
+  return v;
+}
+
+// ---- Tabular: Order landscape (hills per ship-to city, orders land as pins, sample bands)
+function buildLand() {
+  const v = { kind: "3d", scene: new THREE.Scene() }; const sc = v.scene; sc.fog = new THREE.Fog(0x070710, 16, 42); lights(sc);
+  const cp = {}; for (const d of D.dots) { const c = (cp[d.city] ||= { n: 0, lat: 0, lng: 0 }); c.n++; c.lat += d.lat; c.lng += d.lng; }
+  const by = {}; ORD3.forEach((o) => { if (o.city && cp[o.city]) (by[o.city] ||= []).push(o); });
+  const cities = Object.entries(by).map(([c, l]) => ({ c, l, lat: cp[c].lat / cp[c].n, lng: cp[c].lng / cp[c].n }));
+  const lat0 = cities.reduce((a, c) => a + c.lat, 0) / cities.length, lng0 = cities.reduce((a, c) => a + c.lng, 0) / cities.length, cosl = Math.cos((lat0 * Math.PI) / 180);
+  cities.forEach((c) => { c.x0 = (c.lng - lng0) * cosl; c.z0 = -(c.lat - lat0); });
+  const span = Math.max(...cities.map((c) => Math.abs(c.x0)), 1), spanZ = Math.max(...cities.map((c) => Math.abs(c.z0)), 1), k = Math.min(6 / span, 3.4 / spanZ);
+  cities.forEach((c) => { c.x = c.x0 * k; c.z = c.z0 * k; });
+  const maxN = Math.max(...cities.map((c) => c.l.length)), sig = 0.75, amp = 1.9 / maxN;
+  const H = (x, z) => cities.reduce((a, c) => a + c.l.length * amp * Math.exp(-((x - c.x) ** 2 + (z - c.z) ** 2) / (2 * sig * sig)), 0) + 0.04 * Math.sin(x * 1.3) * Math.cos(z * 1.7);
+  const bx = 16, bz = 10, g = new THREE.PlaneGeometry(bx, bz, 160, 100); g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position, col = [], lo = new THREE.Color("#0b0c1f"), hi = new THREE.Color("#6f7fe0"), cc = new THREE.Color();
+  for (let i = 0; i < p.count; i++) { const y = H(p.getX(i), p.getZ(i)); p.setY(i, y); cc.copy(lo).lerp(hi, clamp(y / 1.9, 0, 1)); col.push(cc.r, cc.g, cc.b); }
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+  sc.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 })));
+  sc.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.045 })));
+  const R = rng(41), stemGeo = new THREE.CylinderGeometry(0.01, 0.01, 1, 6); stemGeo.translate(0, 0.5, 0);
+  const STEM = { low: 0.12, medium: 0.3, high: 0.6 };
+  v.pins = []; v.heads = [];
+  const placed = [];
+  [...cities].sort((a, b) => b.l.length - a.l.length).forEach((c) => { let lift = 0; for (const q of placed) if (Math.abs(q.x - c.x) < 2.6 && Math.abs(q.z - c.z) < 2.2 && Math.abs(q.y - lift) < 0.4) lift = q.y + 0.45; placed.push({ x: c.x, z: c.z, y: lift }); c.lift = lift; });
+  cities.forEach((c) => {
+    const top = H(c.x, c.z), lb = sprite(`${c.c} · ${c.l.length}`, { h: 0.26, color: "#dfe3ff", bg: "rgba(8,8,18,.75)" }); lb.position.set(c.x, top + 0.75, c.z); lb.material.fog = false; sc.add(lb); (v.labels ||= []).push({ lb, n: c.l.length });
+    c.l.forEach((o) => {
+      const a = R() * Math.PI * 2, r = Math.sqrt(R()) * sig * 0.9, x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r, y = H(x, z), sh = STEM[o.band];
+      const stem = new THREE.Mesh(stemGeo, new THREE.MeshBasicMaterial({ color: BAND[o.band], transparent: true, opacity: 0.7 })); stem.position.set(x, y, z); stem.scale.y = 0.001; sc.add(stem);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), new THREE.MeshBasicMaterial({ color: BAND[o.band] })); head.userData = { o, x, y, z, sh, k: R() * 1.2 }; head.position.set(x, y + 5, z); sc.add(head);
+      if (o.band === "high") { head.userData.glow = glowSprite(BAND.high, 0.3, 0.7); sc.add(head.userData.glow); }
+      head.userData.stem = stem; v.heads.push(head);
+    });
+  });
+  v.camera = new THREE.PerspectiveCamera(36, 1, 0.1, 200); v.camera.position.set(0, 8, 10);
+  v.controls = controlsFor(v.camera, new THREE.Vector3(0, 0.4, 0), { polar: [15, 80], auto: 0.25 });
+  v.fitPts = () => cities.flatMap((c) => [new THREE.Vector3(c.x - 1.4, 0, c.z - 1.4), new THREE.Vector3(c.x + 1.4, 0, c.z + 1.4), new THREE.Vector3(c.x, H(c.x, c.z) + 1.2, c.z)]);
+  v.grow = 0; v.enter = () => { v.grow = 0; }; v.replay = () => { v.grow = 0; };
+  v.labels.sort((a, b) => b.n - a.n);
+  v.frame = (dt, t) => {
+    const cam = v.camera, kept = [], ppu = H0 => H0 / (2 * Math.tan((cam.fov * Math.PI) / 360));
+    for (const L of v.labels) { // hide a city label when it would sit on top of a bigger city's label
+      const SW = stage.clientWidth, SH = stage.clientHeight, q = L.lb.position.clone().project(cam), d = cam.position.distanceTo(L.lb.position), sx = (q.x * 0.5 + 0.5) * SW, sy = (-q.y * 0.5 + 0.5) * SH, k = ppu(SH) / d;
+      const w = L.lb.scale.x * k, h = L.lb.scale.y * k, box = [sx - w / 2, sy - h / 2, sx + w / 2, sy + h / 2];
+      const clash = kept.some((b) => box[0] < b[2] + 4 && box[2] > b[0] - 4 && box[1] < b[3] + 2 && box[3] > b[1] - 2);
+      if (!clash) kept.push(box); L.lb.material.opacity += ((clash ? 0 : 1) - L.lb.material.opacity) * Math.min(1, dt * 8); L.lb.visible = L.lb.material.opacity > 0.02;
+    }
+    v.grow = Math.min(4, v.grow + dt);
+    for (const h of v.heads) { const u = h.userData, f = clamp((v.grow - u.k) / 0.9, 0, 1), land = f * f, g2 = ease(clamp((v.grow - u.k - 0.9) / 0.6, 0, 1));
+      const yHead = f < 1 ? u.y + 5 * (1 - land) : u.y + u.sh * g2; h.position.y = yHead; u.stem.scale.y = Math.max(0.001, u.sh * g2);
+      if (u.glow) { u.glow.position.copy(h.position); u.glow.material.opacity = g2 * (0.45 + 0.3 * Math.sin(t * 2.5 + u.k * 9)); } }
+  };
+  v.hover = (p) => { const h = p && hit(v, p, v.heads); gl.style.cursor = h ? "pointer" : "grab"; if (h) { const o = h.object.userData.o; showTip(`<b>Order ${o.code}</b> · ${eur(o.total)} · ${o.city}<br>${chipBand(o.band)} <span style="color:#8d8da6">return risk</span>`, p); } else hideTip(); };
+  v.click = (p) => { const h = hit(v, p, v.heads); if (!h) { v.controls.autoRotate = !REDUCED; return hideDetail(); } v.controls.autoRotate = false; hideTip(); showDetail(orderCard(h.object.userData.o), p); };
+  v.onClose = () => { v.controls.autoRotate = !REDUCED; };
+  return v;
+}
+
+// ---- Forecast: Time ribbon (money in per day; past = Shopify, next 14 days = Kumo Forecast, sample)
+function buildRibbon() {
+  const v = { kind: "3d", scene: new THREE.Scene() }; const sc = v.scene; sc.fog = new THREE.Fog(0x070710, 18, 44); lights(sc);
+  const pts = past28.map((s) => ({ iso: s.d, v: s.revenue, o: s.orders, real: true })).concat(FC.map((f) => ({ iso: f.iso, v: f.rev, lo: f.rlo, hi: f.rhi, real: false })));
+  const n = pts.length, Wx = 17, maxV = Math.max(...pts.map((p) => p.hi ?? p.v)), hs = 4.6 / maxV, X = (i) => -Wx / 2 + (i / (n - 1)) * Wx, Zw = (x) => 0.75 * Math.sin(x * 0.33);
+  const arr = (key) => pts.map((p, i) => (key === "v" || p.real || i === 27 ? p.v : p[key]) * hs);
+  const mid = arr("v"), lo = arr("lo"), hi = arr("hi");
+  const at = (a, f) => { const i = clamp(Math.floor(f), 0, n - 2), t = f - i, p0 = a[Math.max(0, i - 1)], p1 = a[i], p2 = a[i + 1], p3 = a[Math.min(n - 1, i + 2)]; return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t); };
+  const strip = (f0, f1, half, S) => { const pos = [], uv = [], idx = []; for (let k = 0; k <= S; k++) { const f = f0 + ((f1 - f0) * k) / S, x = -Wx / 2 + (f / (n - 1)) * Wx, z = Zw(x), m = at(mid, f); const top = half ? m + half : at(hi, f), bot = half ? m - half : at(lo, f);
+      pos.push(x, bot, z, x, top, z); uv.push(k / S, 0, k / S, 1); if (k < S) { const a = k * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
+  sc.add(floor(40, 0));
+  sc.add(new THREE.Mesh(strip(0, 27, 0.1, 220), new THREE.MeshStandardMaterial({ color: 0xc9cde8, roughness: 0.4, side: THREE.DoubleSide, emissive: new THREE.Color("#5c63a8"), emissiveIntensity: 0.25 })));
+  const fmat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime: { value: 0 } },
+    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+    fragmentShader: "varying vec2 vUv; uniform float uTime; void main(){ float c = 1.0 - abs(vUv.y - 0.5) * 2.0; float s = 0.5 + 0.5 * sin(vUv.x * 40.0 - uTime * 2.5); vec3 col = mix(vec3(0.33,0.38,0.95), vec3(0.85,0.88,1.0), c * c); gl_FragColor = vec4(col, (0.18 + 0.6 * c * c) * (0.8 + 0.2 * s)); }" });
+  v.fut = new THREE.Mesh(strip(27, n - 1, 0, 160), fmat); v.fut.renderOrder = 3; sc.add(v.fut);
+  const midLine = []; for (let k = 0; k <= 300; k++) { const f = (k / 300) * (n - 1), x = -Wx / 2 + (f / (n - 1)) * Wx; midLine.push(new THREE.Vector3(x, at(mid, f), Zw(x))); }
+  const sh = []; for (const q of midLine) sh.push(new THREE.Vector3(q.x, 0.01, q.z));
+  sc.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(sh), new THREE.LineBasicMaterial({ color: 0x7c8cff, transparent: true, opacity: 0.25 })));
+  const xT = X(27), gate = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(xT, 0, Zw(xT) - 1.1), new THREE.Vector3(xT, 5.2, Zw(xT) - 1.1), new THREE.Vector3(xT, 5.2, Zw(xT) + 1.1), new THREE.Vector3(xT, 0, Zw(xT) + 1.1)]), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 })); sc.add(gate);
+  const tl = sprite("today", { h: 0.3, color: "#ffffff" }); tl.position.set(xT, 5.5, Zw(xT)); sc.add(tl);
+  const fl = sprite("next 14 days · Kumo Forecast · sample", { h: 0.26, color: "#a9b4ff" }); fl.position.set((X(27) + X(n - 1)) / 2, 5.5, Zw((X(27) + X(n - 1)) / 2)); sc.add(fl);
+  for (let i = 0; i < n; i += 7) { const s = sprite(day(pts[i].iso).split(" ").slice(1).join(" "), { h: 0.24, color: "#8d8da6" }); s.position.set(X(i), 0.12, Zw(X(i)) + 1.3); sc.add(s); }
+  v.glints = Array.from({ length: 26 }, (_, j) => { const g = glowSprite(0xdfe3ff, 0.18, 0.9); sc.add(g); return { g, ph: j / 26 }; });
+  v.slices = pts.map((p, i) => { const m = new THREE.Mesh(unitBox, pickMat); m.scale.set(Wx / (n - 1), 5.6, 2.4); m.position.set(X(i), 0, Zw(X(i))); m.userData = { i }; sc.add(m); return m; });
+  v.dot = glowSprite(0xffffff, 0.35, 0); sc.add(v.dot);
+  v.camera = new THREE.PerspectiveCamera(36, 1, 0.1, 200); v.camera.position.set(-3.5, 5, 12.5);
+  v.controls = controlsFor(v.camera, new THREE.Vector3(0, 2.2, 0), { polar: [25, 88] });
+  v.fitPts = () => boxPts(-Wx / 2 - 0.4, Wx / 2 + 0.4, 0, 5.7, -1.2, 1.6);
+  v.frame = (dt, t) => { fmat.uniforms.uTime.value = t; for (const { g, ph } of v.glints) { const u = (t * 0.05 + ph) % 1, q = midLine[Math.floor(u * (midLine.length - 1))]; g.position.copy(q); g.material.opacity = 0.85 * Math.sin(Math.PI * u); } };
+  const pickI = (p) => { const h = p && hit(v, p, v.slices); return h ? h.object.userData.i : null; };
+  v.hover = (p) => { const i = pickI(p); gl.style.cursor = i != null ? "pointer" : "grab";
+    if (i != null) { const q = pts[i]; v.dot.position.set(X(i), mid[i], Zw(X(i))); v.dot.material.opacity = 1; showTip(q.real ? `<b>${day(q.iso)}</b> · ${eur(q.v)} · ${q.o} orders <span class="src">Shopify</span>` : `<b>${day(q.iso)}</b> · about ${eur(q.lo)}–${eur(q.hi)} <span class="stag">sample</span>`, p); } else { v.dot.material.opacity = 0; hideTip(); } };
+  v.click = (p) => { const i = pickI(p); if (i == null) return hideDetail(); hideTip(); showDetail(dayCard(pts[i]), p); };
+  return v;
+}
+
+// ---- Anomaly: Ripple lake (512 days along the lake; unusual days drop in as ripples, sample)
+function buildLake() {
+  const v = { kind: "3d", scene: new THREE.Scene() }; const sc = v.scene; sc.fog = new THREE.Fog(0x070710, 16, 40); lights(sc);
+  const n = SEIS.length, Lx = 16, Lz = 8, X = (i) => -Lx / 2 + 0.6 + (i / (n - 1)) * (Lx - 1.2), R = rng(23);
+  const alerts = SEIS.map((d, i) => ({ d, i })).filter((x) => x.d.kind).slice(0, 8);
+  alerts.forEach((a) => { a.x = X(a.i); a.z = (R() - 0.5) * 4.4; a.ph = R() * 7; });
+  const uR = Array.from({ length: 8 }, (_, k) => (alerts[k] ? new THREE.Vector3(alerts[k].x, alerts[k].z, alerts[k].ph) : new THREE.Vector3(0, 0, 0)));
+  const uni = { uTime: { value: 0 }, uR: { value: uR }, uN: { value: alerts.length } };
+  const hgt = `uniform float uTime; uniform vec3 uR[8]; uniform int uN;
+    float hgt(vec2 p){ float h = 0.0; for (int i = 0; i < 8; i++) { if (i >= uN) break; float tau = mod(uTime + uR[i].z, 7.0); float d = length(p - uR[i].xy); float fr = tau * 1.5;
+      h += 0.3 * exp(-pow((d - fr) / 1.0, 2.0)) * exp(-tau * 0.3) * cos((d - fr) * 5.5); } return h; }`;
+  const vs = `${hgt} varying float vH; varying vec3 vN; varying vec2 vP;
+    void main(){ vec2 p = position.xz; float h = hgt(p), e = 0.06; float dx = hgt(p + vec2(e,0.0)) - hgt(p - vec2(e,0.0)), dz = hgt(p + vec2(0.0,e)) - hgt(p - vec2(0.0,e));
+      vN = normalize(vec3(-dx, 2.0 * e, -dz)); vH = h; vP = p; gl_Position = projectionMatrix * modelViewMatrix * vec4(p.x, h, p.y, 1.0); }`;
+  const fs = `varying float vH; varying vec3 vN; varying vec2 vP; uniform float uWire;
+    void main(){ vec3 l = normalize(vec3(0.3, 1.0, 0.5)); float d = max(dot(vN, l), 0.0); float sp = pow(max(dot(reflect(-l, vN), vec3(0.0,0.6,0.8)), 0.0), 18.0);
+      vec3 base = mix(vec3(0.03,0.035,0.09), vec3(0.42,0.47,1.0), clamp(vH * 2.6 + 0.12, 0.0, 1.0));
+      float edge = smoothstep(0.0, 1.2, ${(Lx / 2).toFixed(1)} - abs(vP.x)) * smoothstep(0.0, 1.0, ${(Lz / 2).toFixed(1)} - abs(vP.y));
+      vec3 c = base * (0.55 + 0.6 * d) + sp * vec3(0.75, 0.8, 1.0) * 0.6; gl_FragColor = vec4(uWire > 0.5 ? vec3(0.75,0.8,1.0) : c, (uWire > 0.5 ? 0.06 : 0.92) * edge); }`;
+  const geo = new THREE.PlaneGeometry(Lx, Lz, 220, 110); geo.rotateX(-Math.PI / 2);
+  const mk = (wire) => new THREE.ShaderMaterial({ uniforms: { ...uni, uWire: { value: wire ? 1 : 0 } }, vertexShader: vs, fragmentShader: fs, transparent: true, wireframe: wire, depthWrite: !wire });
+  const lake = new THREE.Mesh(geo, mk(false)), wire = new THREE.Mesh(geo, mk(true)); sc.add(lake, wire); v.mats = [lake.material, wire.material];
+  sc.add(floor(36, -0.3));
+  const zF = Lz / 2 + 0.5;
+  sc.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(X(0), 0.02, zF), new THREE.Vector3(X(n - 1), 0.02, zF)]), new THREE.LineBasicMaterial({ color: 0x7c8cff, transparent: true, opacity: 0.4 })));
+  const l14 = new THREE.Mesh(new THREE.BoxGeometry(X(n - 1) - X(n - 14), 0.02, 0.08), new THREE.MeshBasicMaterial({ color: 0xc3c9ff })); l14.position.set((X(n - 1) + X(n - 14)) / 2, 0.03, zF); sc.add(l14);
+  const tl = sprite("today", { h: 0.26, color: "#ffffff", align: "left" }); tl.position.set(X(n - 1) + 0.15, 0.12, zF); sc.add(tl);
+  let lm = -1; SEIS.forEach((d, i) => { const dd = dt0(d.iso); if (dd.getUTCDate() === 1 && dd.getUTCMonth() !== lm) { lm = dd.getUTCMonth(); if (lm % 2 === 0) { const s = sprite(`${MON[lm]} '${String(dd.getUTCFullYear()).slice(2)}`, { h: 0.22, color: "#6c6c86" }); s.position.set(X(i), 0.12, zF + 0.4); sc.add(s); } } });
+  v.stones = alerts.map((a) => {
+    const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.2), new THREE.MeshBasicMaterial({ color: 0xeef0ff })); st.position.set(a.x, 0.75, a.z); st.userData = { i: a.i, a }; sc.add(st);
+    const g = glowSprite(KUMO, 1.1, 0.8); g.position.copy(st.position); sc.add(g); st.userData.glow = g;
+    const dl = sprite(`${day(a.d.iso)} · ${KIND_TXT[a.d.kind]}`, { h: 0.22, color: "#c3c9ff", bg: "rgba(8,8,18,.7)" }); dl.position.set(a.x, 1.3, a.z); sc.add(dl); st.userData.dl = dl;
+    const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a.x, 0.02, zF), new THREE.Vector3(a.x, 0.02, a.z)]), new THREE.LineDashedMaterial({ color: 0x7c8cff, dashSize: 0.1, gapSize: 0.1, transparent: true, opacity: 0.35 })); ln.computeLineDistances(); sc.add(ln);
+    return st;
+  });
+  v.camera = new THREE.PerspectiveCamera(36, 1, 0.1, 200); v.camera.position.set(0, 7.5, 10.5);
+  v.controls = controlsFor(v.camera, new THREE.Vector3(0, 0, 0.6), { polar: [15, 78] });
+  v.fitPts = () => [new THREE.Vector3(-Lx / 2, 0, -Lz / 2), new THREE.Vector3(Lx / 2, 0, -Lz / 2), new THREE.Vector3(-Lx / 2, 0, zF + 0.5), new THREE.Vector3(Lx / 2 + 0.8, 0, zF + 0.5), new THREE.Vector3(0, 1.6, -Lz / 2)];
+  v.frame = (dt, t) => {
+    for (const m of v.mats) m.uniforms.uTime.value = t;
+    for (const s of v.stones) { const a = s.userData.a, tau = (t + a.ph) % 7, hitK = tau < 0.6 ? 1 - tau / 0.6 : 0; s.position.y = 0.75 + Math.sin(t * 1.4 + a.ph) * 0.08; s.rotation.y = t * 0.8 + a.ph;
+      s.userData.glow.position.copy(s.position); s.userData.dl.position.y = s.position.y + 0.5; s.userData.glow.scale.setScalar(1.0 + hitK * 1.4); s.userData.glow.material.opacity = 0.55 + hitK * 0.4; }
+  };
+  v.hover = (p) => { const h = p && hit(v, p, v.stones); gl.style.cursor = h ? "pointer" : "grab"; if (h) { const d = SEIS[h.object.userData.i]; showTip(`<b>${day(d.iso)} ${dt0(d.iso).getUTCFullYear()}</b> · ${d.orders} orders · <span style="color:#c3c9ff">unusual: ${KIND_TXT[d.kind]}</span>`, p); } else hideTip(); };
+  v.click = (p) => { const h = hit(v, p, v.stones); if (!h) return hideDetail(); hideTip(); showDetail(seisCard(h.object.userData.i), p); };
+  return v;
+}
+
+// ================================================================ registry
+const CNT = (list) => Object.fromEntries(BANDS.map((b) => [b, list.filter((x) => x.band === b).length]));
+const CC = CNT(CUST);
+const VIEWS = [
+  { id: "ridges", model: "Relational", name: "Range ridges", build: buildRidges,
+    see: "Each product is a mountain ridge drawn from Kumo's range for the next 14 days: the peak is the most likely amount, a wide ridge means Kumo is less sure. The white post is your stock; the part of the ridge past it glows violet.",
+    returns: "Quantiles per product (0.005–0.995) for the 14 days together", real: "Stock and Kumo ranges for 15 products (demo shop)", sample: "–", where: "Products (Skyline, product page)",
+    hint: "Drag to turn · hover or click a ridge", legend: [["Kumo range · peak = most likely", "#b9c1ff", "line"], ["Past your stock", KUMO, "dot"], ["Stock", "#ffffff", "line"]] },
+  { id: "wheel", model: "Relational", name: "Next-buy wheel", build: buildWheel,
+    see: "Products sit around a wheel, grouped by type. Grey chords on the floor join products bought in the same order; violet arcs jump from a product to what customers buy next, ranked by Kumo.",
+    returns: "A ranked list per product or customer (Kumo's ranking task)", real: "Products, sales and bought-together pairs, last 90 days (demo shop)", sample: "The bought-next arcs (ranking not run yet)", where: "Products galaxy, People",
+    hint: "Hover a product · click for its card", legend: [["Bought together · Shopify", "#9aa0c8", "line"], ["Bought next · Kumo", KUMO, "dash", true]] },
+  { id: "well", model: "Relational", name: "Gravity well", build: buildWell,
+    see: "Your shop sits at the bottom of a gravity well and every customer orbits it. The higher Kumo's chance they order again in the next 14 days, the closer and faster they circle; low-chance customers drift slowly on the rim.",
+    returns: "A chance per customer (yes/no), shown as low / medium / high", real: "Customers, cities, orders and spend (demo shop)", sample: "The bands (this question needs its own test)", where: "People",
+    hint: "Hover a customer to pause · click for the card", legend: [[`High · ${CC.high}`, BAND.high, "dot", true], [`Medium · ${CC.medium}`, BAND.medium, "dot", true], [`Low · ${CC.low}`, BAND.low, "dot", true]] },
+  { id: "delta", model: "Tabular", name: "Risk delta", build: buildDelta,
+    see: "Orders float down a river through a dark landscape. Where it splits, Kumo's return risk sends each order into its channel, and the channels end in pools: low, medium and high. Bigger orders are bigger drops.",
+    returns: "A chance per row of one flat table (one row per order)", real: "Orders of the last 3 days and their values (demo shop)", sample: "The return-risk bands", where: "Returns, Cash (chargeback risk)",
+    hint: "Hover an order to pause · click for the order", legend: [["Low", BAND.low, "dot", true], ["Medium", BAND.medium, "dot", true], ["High", BAND.high, "dot", true]] },
+  { id: "land", model: "Tabular", name: "Order landscape", build: buildLand,
+    see: "A landscape of where orders ship: every city rises as a hill, taller with more orders. Orders rain down onto their city as pins; the higher Kumo's return risk, the taller the pin, and high-risk pins glow.",
+    returns: "A chance per row (one row per order)", real: "Orders of the last 3 days and their ship-to cities (demo shop)", sample: "The return-risk bands", where: "Returns, Command",
+    hint: "Drag to turn · click a pin", legend: [["Low", BAND.low, "dot", true], ["Medium", BAND.medium, "dot", true], ["High", BAND.high, "dot", true]], replay: true },
+  { id: "dayring", model: "Forecast", name: "Day ring", build: buildDayRing, globe: true,
+    see: "Fourteen towers stand in a ring around the globe, one per coming day; height = orders Kumo Forecast expects for the whole shop. Tomorrow is the outlined tower in front.",
+    returns: "One value per day for 14 days, for a whole-shop series", real: "Your locations on the globe; the weekday shape of your orders", sample: "Every tower (Forecast needs 256+ days and the GPU host) and the lighter range caps", where: "Command",
+    hint: "Drag to turn · click a tower", legend: [["Orders per day · Kumo Forecast", "#8e9bff", "dot", true], ["Range cap", KUMO, "dot", true], ["Store", KIND.store, "dot"], ["Warehouse", KIND.warehouse, "dot"]] },
+  { id: "ribbon", model: "Forecast", name: "Time ribbon", build: buildRibbon,
+    see: "Money in per day as one ribbon flowing through time. Up to today it is a thin solid band (what came in); through the today gate it opens into a glowing violet ribbon whose height is Kumo Forecast's range for each coming day.",
+    returns: "One value per day for 14 days, for a whole-shop series", real: "Money in and orders per day, last 28 days (demo shop)", sample: "The coming 14 days", where: "Cash",
+    hint: "Hover along the ribbon · click a day", legend: [["Money in · Shopify", "#c9cde8", "line"], ["Kumo Forecast", "#8e9bff", "dot", true]] },
+  { id: "lake", model: "Anomaly", name: "Ripple lake", build: buildLake,
+    see: "512 days run along the shore of a dark lake, today on the right. Every day Kumo Anomaly calls unusual floats above the water at its date and keeps dropping ripples into the lake.",
+    returns: "Per day over 512 days: a score and unusual yes/no", real: "–", sample: "All of it (the demo shop has 60 days; Kumo Anomaly needs the GPU host)", where: "Pulse",
+    hint: "Drag to turn · click a floating stone", legend: [["Unusual day · Kumo Anomaly", "#dfe3ff", "dot", true], ["Last 14 days", "#c3c9ff", "line"]] },
+  { id: "terrain", model: "Anomaly", name: "Order terrain", build: buildTerrain,
+    see: "Orders per day as a landscape: weeks run left to right, weekdays front to back. The weekly rhythm makes ridges; Kumo Anomaly pins the days that break it, like the crater where orders stopped.",
+    returns: "Per day over 512 days: a score and unusual yes/no", real: "–", sample: "All of it (same reason as the spiral)", where: "Pulse, Cash",
+    hint: "Drag to turn · hover the land · click a pin", legend: [["Orders per day (height)", "#a9b4ff", "dot", true], ["Unusual day · Kumo Anomaly", "#dfe3ff", "line", true]] },
+  { id: "weather", model: "All four", name: "Kumo weather", build: buildWeather, globe: true,
+    see: "All models on one globe: Forecast as the ring of coming days, Anomaly as a ripple over your region on an unusual day, Relational as flows from each location to the cities its customers live in.",
+    returns: "Forecast per day · Anomaly per day · Relational per location", real: "Locations and customer cities (demo shop)", sample: "Flow strength, the ring and the unusual day", where: "Command (one map layer)",
+    hint: "Toggle each model in the chips · drag to turn", legend: [] },
+];
+const GROUPS = ["Relational", "Tabular", "Forecast", "Anomaly", "All four"];
+const built = {};
+let cur = null, curId = null, last = performance.now() / 1000, t0 = last;
+
+function renderNav() {
+  $("#nav").innerHTML = GROUPS.map((g) => `<div class="grp"><span>${g === "All four" ? "Together" : "Kumo " + g}</span><div class="seg">${VIEWS.filter((v) => v.model === g).map((v) => `<button data-v="${v.id}" class="${v.id === curId ? "on" : ""}">${v.name}</button>`).join("")}</div></div>`).join("");
+  $("#nav").querySelectorAll("button").forEach((b) => (b.onclick = () => show(b.dataset.v)));
+  $("#nav").querySelector("button.on")?.scrollIntoView({ block: "nearest", inline: "center" });
+}
+function renderCap(meta) {
+  cap.className = capOpen || !fixedCap() ? "" : "min";
+  cap.innerHTML = `<div class="ch"><span class="model">${meta.model === "All four" ? "Kumo · all four models" : "Kumo " + meta.model}</span><button id="capx">${capOpen || !fixedCap() ? "Hide" : "About " + meta.name}</button></div>
+    <div class="body"><h2>${meta.name}</h2><p>${meta.see}</p><dl><dt>Kumo returns</dt><dd>${meta.returns}</dd><dt>Real</dt><dd>${meta.real}</dd><dt>Sample</dt><dd>${meta.sample}</dd><dt>Would live on</dt><dd>${meta.where}</dd></dl><div class="hint">${meta.hint}</div></div>`;
+  $("#capx").onclick = () => { capOpen = !capOpen; renderCap(meta); requestAnimationFrame(() => { cur?.resize?.(); if (cur) frame3d(cur); }); };
+}
+function renderLegend(meta) {
+  let h = meta.legend.map(([label, col, kind, sample]) => `<span class="chip${sample ? " sample" : ""}"><span class="sw ${kind === "dash" ? "dash" : kind === "dot" ? "dot" : ""}" style="${kind === "dot" ? "background:" + col : "border-color:" + col}"></span>${label}${sample ? ' <span class="stag">sample</span>' : ""}</span>`).join("");
+  if (meta.id === "weather") h = [["forecast", "Forecast · ring of coming days", "#8e9bff"], ["anomaly", "Anomaly · ripple on an unusual day", "#c3c9ff"], ["relational", "Relational · flows to customer cities", KIND.warehouse]].map(([k, l, c]) => `<button class="chip tog sample${cur?.layers?.[k] === false ? " off" : ""}" data-l="${k}"><span class="sw dot" style="background:${c}"></span>${l} <span class="stag">sample</span></button>`).join("");
+  if (meta.replay) h += `<button class="chip btn" id="replay">↻ Replay</button>`;
+  legend.innerHTML = h;
+  legend.querySelectorAll(".tog").forEach((b) => (b.onclick = () => { const k = b.dataset.l; cur.layers[k] = !cur.layers[k]; b.classList.toggle("off", !cur.layers[k]); }));
+  const rp = $("#replay"); if (rp) rp.onclick = () => cur.replay?.();
+}
+async function show(id) {
+  const meta = VIEWS.find((v) => v.id === id) || VIEWS[0];
+  hideDetail(); hideTip();
+  if (cur) { cur.leave?.(); if (cur.controls) cur.controls.enabled = false; }
+  curId = meta.id; history.replaceState(null, "", "#" + meta.id);
+  renderNav(); renderCap(meta);
+  if (meta.globe && !WORLD) { $("#loading").style.display = "grid"; await worldReady; if (curId !== meta.id) return; }
+  $("#loading").style.display = "none";
+  built[meta.id] ||= meta.build();
+  cur = built[meta.id]; cur.meta = meta;
+  renderLegend(meta);
+  gl.style.display = cur.kind === "3d" ? "block" : "none";
+  c2.style.display = cur.kind === "2d" ? "block" : "none";
+  htmlLayer.style.display = cur.kind === "html" ? "block" : "none";
+  c2.style.pointerEvents = cur.kind === "2d" ? "auto" : "none";
+  if (cur.controls) cur.controls.enabled = true;
+  ctx.clearRect(0, 0, W, H);
+  cur._ready = false;
+  const me = cur;
+  requestAnimationFrame(() => { if (cur !== me) return; frame3d(me); me.enter?.(); me._ready = true; });
+}
+const step = (d) => { const i = VIEWS.findIndex((v) => v.id === curId); show(VIEWS[(i + d + VIEWS.length) % VIEWS.length].id); };
+$("#prev").onclick = () => step(-1); $("#next").onclick = () => step(1);
+addEventListener("keydown", (e) => { if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1); else if (e.key === "Escape") hideDetail(); });
+
+// pointer: hover and click (a drag of 5 px or more turns the 3D view instead of clicking)
+let down = null;
+const local = (e) => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+stage.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
+stage.addEventListener("pointerup", (e) => { if (!down || !cur) return; const moved = Math.hypot(e.clientX - down[0], e.clientY - down[1]); down = null; if (moved < 5) cur.click?.(local(e), e); });
+stage.addEventListener("pointermove", (e) => { if (cur && !(e.buttons & 1)) cur.hover?.(local(e)); });
+stage.addEventListener("pointerleave", () => { cur?.hover?.(null); hideTip(); });
+
+new ResizeObserver(resize).observe(stage);
+addEventListener("resize", () => { if (cur) renderCap(cur.meta); });
+resize();
+function tick() {
+  const now = performance.now() / 1000, dt = Math.min(0.1, now - last); last = now;
+  if (cur && cur._ready) {
+    cur.frame?.(dt, now - t0);
+    if (cur.kind === "3d") { cur.controls?.update(); renderer.render(cur.scene, cur.camera); }
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+await show((location.hash || "#ridges").slice(1));
+window.__kv = { show, views: VIEWS.map((v) => v.id), cur: () => cur };
+</script>
+</body>
+</html>
