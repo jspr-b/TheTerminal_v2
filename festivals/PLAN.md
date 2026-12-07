@@ -88,3 +88,4 @@ Test #30, #31 and #34 directly, because totals were Kumo's weak spot.
 - Are the right panel and bottom drawer on the map page only? Assumed yes.
 
 - 2026-12-02 status review: `planning/status-review-SR0001` (what exists, what is missing, ordered plan, owner decisions).
+- 2026-12-02 first real test: `planning/first-real-test-FR0001` (level A silent pilot vs level B merchant uses it, owner tasks).

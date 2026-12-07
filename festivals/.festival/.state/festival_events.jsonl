@@ -141,3 +141,4 @@
 {"ts":"2026-12-01T13:50:23.087014Z","event":"move","id":"PB0001","from":"planning","to":"ready"}
 {"ts":"2026-12-01T13:50:23.226127Z","event":"move","id":"PB0001","from":"ready","to":"active"}
 {"ts":"2026-12-02T19:13:53.571067Z","event":"create","id":"SR0001","name":"status-review","status":"planning"}
+{"ts":"2026-12-02T22:30:17.586532Z","event":"create","id":"FR0001","name":"first-real-test","status":"planning"}
