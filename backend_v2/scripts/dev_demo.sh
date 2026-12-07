@@ -38,4 +38,6 @@ printf 'NEXT_PUBLIC_DEV_TOKEN=%s\nNEXT_PUBLIC_DEV_MERCHANT=%s\nNEXT_PUBLIC_SHOW_
 mv "$ENVF.tmp" "$ENVF"
 if [ "${DEMO_DATA:-}" = "uci" ]; then echo "Demo data ready: UCI Online Retail II (real UK shop). Start the app: cd frontend && npm run dev"; else echo "Demo data ready (made-up). Start the app: cd frontend && npm run dev"; fi
 # Only the DB and JWT settings above: keys in .env (Nango, NVIDIA, GPU) still apply if present.
+# People page: Kumo customer questions have not run yet; locally they show a marked sample (production never sets this).
+export PEOPLE_SAMPLE_KUMO=1
 .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000

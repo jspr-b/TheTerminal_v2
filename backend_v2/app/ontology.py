@@ -84,9 +84,10 @@ class OntologyService:
                left join inventory_levels i on i.merchant_id = v.merchant_id and i.variant_id = v.id
                where p.merchant_id = %s group by p.id, p.title, i.location_id order by p.title""", (merchant_id,))
         forecasts, stale = await self.latest_demand_forecasts(merchant_id)
+        none_state = "too_few_sales" if await self.demand_run_done(merchant_id) else "not_run"
         products: dict[UUID, dict] = {}
         for r in rows:
-            item = products.setdefault(r["id"], {"id": r["id"], "title": r["title"], "units": 0, "by_location": [], "forecast_state": "too_few_sales", "forecast": None})
+            item = products.setdefault(r["id"], {"id": r["id"], "title": r["title"], "units": 0, "by_location": [], "forecast_state": none_state, "forecast": None})
             if r["location_id"] is not None:
                 item["units"] += r["units"]
                 item["by_location"].append({"location_id": r["location_id"], "units": r["units"]})
@@ -95,6 +96,12 @@ class OntologyService:
                 item["forecast"] = forecasts[pid]
                 item["forecast_state"] = "stale" if forecasts[pid]["stale"] else "forecast"
         return {"locations": locations, "products": list(products.values())}
+
+    async def demand_run_done(self, merchant_id: UUID) -> bool:
+        """Whether any Kumo demand run ever finished for this shop. Without one, a missing range means "not run yet", not "too few sales"."""
+        row = await self._one("select 1 as x from kumo_runs where merchant_id = %s and query_name = %s and status in ('done', 'skipped') limit 1",
+                              (merchant_id, DEMAND_QUERY))
+        return row is not None
 
     async def latest_demand_forecasts(self, merchant_id: UUID) -> tuple[dict[UUID, dict], bool]:
         """Ranges from the latest finished demand run. Stale when a later run failed or the run is older than STALE_AFTER."""
@@ -193,6 +200,7 @@ class OntologyService:
 
     async def product_detail(self, merchant_id: UUID, product_id: UUID, days: int = 28) -> dict | None:
         """One product: exact stock per location, the latest Kumo range, exact daily sales. None if not this merchant's."""
+        none_state = "too_few_sales" if await self.demand_run_done(merchant_id) else "not_run"
         product = await self._one("select id, title, product_type from products where merchant_id = %s and id = %s", (merchant_id, product_id))
         if product is None:
             return None
@@ -236,7 +244,7 @@ class OntologyService:
                  and pr.generated_at + make_interval(days => pr.horizon_days) <= now()
                order by pr.generated_at desc limit 6""", (merchant_id, product_id, DEMAND_QUERY))
         return {**product, "units": units, "by_location": stock, "sales": sales, "forecast": forecast,
-                "forecast_state": ("stale" if forecast["stale"] else "forecast") if forecast else "too_few_sales",
+                "forecast_state": ("stale" if forecast["stale"] else "forecast") if forecast else none_state,
                 "sold_14d": sum(s["units"] for s in sales[-14:]), "sellout": sellout(units, forecast) if forecast and known else None,
                 "by_variant": variants if known else [{**v, "units": None} for v in variants], "bought_together": together, "track_record": record}
 
@@ -492,6 +500,7 @@ class OntologyService:
 
     async def products_overview(self, merchant_id: UUID, days: int = 28) -> list[dict]:
         """Every product: exact stock and daily sales for 28 days, the latest Kumo range, and sell-out (our math)."""
+        none_state = "too_few_sales" if await self.demand_run_done(merchant_id) else "not_run"
         products = await self._all("select id, title, product_type from products where merchant_id = %s order by title", (merchant_id,))
         stock = {r["product_id"]: r["units"] for r in await self._all(
             """select v.product_id, coalesce(sum(i.available), 0)::int as units from product_variants v
@@ -512,7 +521,7 @@ class OntologyService:
         for p in products:
             units, daily, forecast = stock.get(p["id"], 0) if known else None, sales.get(p["id"], [0] * days), forecasts.get(p["id"])
             out.append({**p, "units": units, "sold_14d": sum(daily[-14:]), "sales_28d": daily, "forecast": forecast,
-                        "forecast_state": ("stale" if forecast["stale"] else "forecast") if forecast else "too_few_sales",
+                        "forecast_state": ("stale" if forecast["stale"] else "forecast") if forecast else none_state,
                         "sellout": sellout(units, forecast) if forecast and known else None})
         return out
 

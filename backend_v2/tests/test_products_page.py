@@ -82,7 +82,7 @@ def test_overview_has_stock_recent_sales_and_no_forecast_yet(client, shops, db):
     (p,) = overview(client, a).json()["products"]
     assert (p["title"], p["units"], p["sold_14d"]) == ("a shirt", 7, 6)
     assert len(p["sales_28d"]) == 28 and sum(p["sales_28d"]) == 6
-    assert p["forecast_state"] == "too_few_sales" and p["forecast"] is None and p["sellout"] is None
+    assert p["forecast_state"] == "not_run" and p["forecast"] is None and p["sellout"] is None
 
 
 def test_overview_adds_sellout_to_a_forecast(client, shops, db):  # noqa: F811

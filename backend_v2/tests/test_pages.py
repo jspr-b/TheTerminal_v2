@@ -146,7 +146,7 @@ def test_product_page_has_stock_per_location_and_daily_sales(client, shops, db):
     body = client.get(f"/merchants/{a.merchant}/products/{pid}", headers=auth(a.user)).json()
     assert body["title"] == "a shirt" and body["units"] == 7
     assert [(loc["name"], loc["units"]) for loc in body["by_location"]] == [("a warehouse", 7)]
-    assert body["forecast_state"] == "too_few_sales" and body["forecast"] is None
+    assert body["forecast_state"] == "not_run" and body["forecast"] is None
     assert len(body["sales"]) == 28 and sum(d["units"] for d in body["sales"]) == 6
     assert body["sales"] == sorted(body["sales"], key=lambda d: d["date"])
 

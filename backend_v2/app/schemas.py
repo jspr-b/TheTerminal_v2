@@ -71,8 +71,8 @@ class CommandProduct(BaseModel):
     units: int
     by_location: list[LocationStock]
     # forecast: fresh Kumo range. stale: the last range, Kumo's latest run failed.
-    # too_few_sales: no number at all.
-    forecast_state: Literal["forecast", "stale", "too_few_sales"]
+    # too_few_sales: no number at all. not_run: Kumo has never finished a demand run for this shop.
+    forecast_state: Literal["forecast", "stale", "too_few_sales", "not_run"]
     forecast: ForecastRange | None
 
 
@@ -268,7 +268,7 @@ class OverviewProduct(BaseModel):
     units: int | None  # None: the shop has no stock data (e.g. UCI), not 0
     sold_14d: int
     sales_28d: list[int]
-    forecast_state: Literal["forecast", "stale", "too_few_sales"]
+    forecast_state: Literal["forecast", "stale", "too_few_sales", "not_run"]
     forecast: ForecastRange | None
     sellout: Sellout | None
 
@@ -328,7 +328,7 @@ class ProductDetail(BaseModel):
     product_type: str | None
     units: int | None  # None: the shop has no stock data (e.g. UCI), not 0
     by_location: list[ProductLocationStock]
-    forecast_state: Literal["forecast", "stale", "too_few_sales"]
+    forecast_state: Literal["forecast", "stale", "too_few_sales", "not_run"]
     forecast: ForecastRange | None
     sales: list[DaySales]  # exact Shopify units per day, oldest first, zeros included
     sold_14d: int

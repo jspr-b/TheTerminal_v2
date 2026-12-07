@@ -128,7 +128,7 @@ def test_forecasts_show_only_for_own_merchant(client, shops, kumo, db):  # noqa:
     add_recent_orders(db, a, 3)
     forecast(client, a)
     assert product_view(client, a)["forecast_state"] == "forecast"
-    assert product_view(client, b)["forecast_state"] == "too_few_sales"
+    assert product_view(client, b)["forecast_state"] == "not_run"  # b never had a Kumo run
     assert db.execute("select count(*) from predictions where merchant_id = %s", (b.merchant,)).fetchone()[0] == 0
 
 

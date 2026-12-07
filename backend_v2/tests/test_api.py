@@ -167,7 +167,7 @@ def test_command_shows_only_own_stock(client, shops):
     assert [l["name"] for l in body["locations"]] == ["a warehouse"]
     assert [p["title"] for p in body["products"]] == ["a shirt"]
     assert body["locations"][0]["units"] == 7 and body["products"][0]["units"] == 7
-    assert body["products"][0]["forecast_state"] == "too_few_sales"
+    assert body["products"][0]["forecast_state"] == "not_run"  # no Kumo run yet: never blame the sales
 
 
 def test_second_import_adds_nothing(client, shops, db):

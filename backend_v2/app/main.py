@@ -1,12 +1,13 @@
+import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 import jwt
 from pydantic import BaseModel
-from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request, status
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Query, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg.rows import dict_row
@@ -22,6 +23,7 @@ from .kumo_local import LocalKumo
 from .nango import NangoClient, RecordSource
 from .onboarding import NangoAuth, NangoAuthClient, connect_shop, import_then_forecast, normalize_shop
 from .ontology import MIN_SHARED_ORDERS, PAIR_DAYS, OntologyService
+from . import people
 from .schemas import CommandOut, Connections, CustomerRegions, ForecastStarted, Health, ImportJobOut, ImportStarted, LocationOut, OrderCities, PageState, ProductDetail, ProductOut, ProductPairs, ProductsOverview, StoreSummary, DataSource, TrackRecord, CityCustomers, CustomerDots, CustomerCard
 
 logging.basicConfig(level=logging.INFO)
@@ -33,7 +35,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     pool = AsyncConnectionPool(get_settings().database_url, open=False, kwargs={"row_factory": dict_row})
     await pool.open(wait=True)
     app.state.service = OntologyService(pool)
+    # People page: build its cache in the background so the first visit is fast (never blocks start-up)
+    warm = asyncio.create_task(people.warm(app.state.service, get_settings().people_sample_kumo))
     yield
+    warm.cancel()
     await pool.close()
 
 
@@ -304,6 +309,79 @@ async def customer_card(merchant: Merchant, svc: Service, customer_id: UUID) -> 
     if card is None:
         raise HTTPException(status_code=404, detail="Customer not found")
     return card
+
+
+# ---------------- People page (docs/people-panels.md). Kumo parts are "not_run" unless PEOPLE_SAMPLE_KUMO=1 (local only).
+Window = Literal["all", "12m", "6m"]
+Theme = Literal["repeat", "spend", "range", "first90"]
+Tab = Literal["overview", "return", "products", "customers", "why"]
+Days = Annotated[int, Query(ge=1, le=14)]
+
+
+def _people_meta(base: people.Base) -> dict:
+    return {"sample_kumo": base.sample, "kumo_state": "sample" if base.sample else "not_run", "today": str(base.today), "min_count": people.MIN_COUNT}
+
+
+@app.get("/merchants/{merchant_id}/people/funnel")
+async def people_funnel(merchant: Merchant, svc: Service, settings: SettingsDep, theme: Theme = "repeat", window: Window = Query("all", alias="from")) -> dict:
+    """Funnel steps for one theme (exact Shopify counts) plus Kumo headline numbers per step; dock cards for every theme."""
+    base = await people.load(svc, merchant, settings.people_sample_kumo)
+    steps = people.funnel(base, theme, window)
+    dock = []
+    for tid, t in people.THEMES.items():
+        st = people.funnel(base, tid, window)
+        dock.append({"id": tid, "name": t["name"], "q": t["q"], "hero": t["hero"], "first": st[0]["reached"], "second": st[1]["reached"] if len(st) > 1 else 0})
+    out = [{k: v for k, v in s.items() if k != "ids"} | people.summary(base, s["ids"]) | {"likely_next_step": people.likely_next_step(base, s["ids"]) if i + 1 < len(steps) else None}
+           for i, s in enumerate(steps)]
+    return {**_people_meta(base), "theme": theme, "window": window, "name": people.THEMES[theme]["name"], "hero": people.THEMES[theme]["hero"], "steps": out, "themes": dock}
+
+
+@app.get("/merchants/{merchant_id}/people/globe")
+async def people_globe(merchant: Merchant, svc: Service, settings: SettingsDep, window: Window = Query("all", alias="from")) -> dict:
+    """Customers per country (countries with fewer than 5 customers are not listed) plus Kumo headline numbers per country."""
+    base = await people.load(svc, merchant, settings.people_sample_kumo)
+    groups = people.country_groups(base, window)
+    shown = sum(len(g["ids"]) for g in groups)
+    total = sum(1 for c in base.cust.values() if people._in_window(base, c, window))
+    return {**_people_meta(base), "window": window, "hidden": total - shown,
+            "countries": [{"iso": g["iso"], "name": g["name"], **people.summary(base, g["ids"])} for g in groups]}
+
+
+@app.get("/merchants/{merchant_id}/people/steps/{theme}/{step}/{tab}")
+async def people_step_tab(merchant: Merchant, svc: Service, settings: SettingsDep, theme: Theme, step: int, tab: Tab,
+                          window: Window = Query("all", alias="from"), days: Days = 14) -> dict:
+    """One tab of the step panel: the customers who reached this step and not the next one."""
+    base = await people.load(svc, merchant, settings.people_sample_kumo)
+    steps = people.funnel(base, theme, window)
+    if not 0 <= step < len(steps):
+        raise HTTPException(status_code=404, detail="No such step")
+    s = steps[step]
+    if s["stuck"] < people.MIN_COUNT:
+        return {**_people_meta(base), "state": "too_few", "group": {"customers": s["stuck"]}, "sections": []}
+    return {**_people_meta(base), "state": "ready", "group": people.summary(base, s["ids"]),
+            "sections": people.sections(base, s["ids"], "steps", tab, {"days": days})}
+
+
+@app.get("/merchants/{merchant_id}/people/countries/{iso}/dots")
+async def people_country_dots(merchant: Merchant, svc: Service, settings: SettingsDep, iso: str, window: Window = Query("all", alias="from"), days: Days = 14) -> dict:
+    """Country zoom: one dot per customer at their ship-to point (merchant only, never sent to NVIDIA)."""
+    base = await people.load(svc, merchant, settings.people_sample_kumo)
+    g = next((g for g in people.country_groups(base, window) if g["iso"] == iso.upper()), None)
+    if g is None:
+        raise HTTPException(status_code=404, detail="No such country")
+    return {**_people_meta(base), "dots": people.dots(base, g["ids"], days)}
+
+
+@app.get("/merchants/{merchant_id}/people/countries/{iso}/{tab}")
+async def people_country_tab(merchant: Merchant, svc: Service, settings: SettingsDep, iso: str, tab: Tab,
+                             window: Window = Query("all", alias="from"), days: Days = 14) -> dict:
+    """One tab of the country panel."""
+    base = await people.load(svc, merchant, settings.people_sample_kumo)
+    g = next((g for g in people.country_groups(base, window) if g["iso"] == iso.upper()), None)
+    if g is None:
+        raise HTTPException(status_code=404, detail="No such country")
+    return {**_people_meta(base), "state": "ready", "group": {"name": g["name"], **people.summary(base, g["ids"])},
+            "sections": people.sections(base, g["ids"], "countries", tab, {"days": days})}
 
 
 @app.get("/merchants/{merchant_id}/connections", response_model=Connections)

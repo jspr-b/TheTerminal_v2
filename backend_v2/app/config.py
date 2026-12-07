@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     # The GPU worker (gpu_worker/) for Kumo Forecast and Kumo Anomaly. Unset: those sections say "needs GPU".
     kumo_gpu_url: str | None = None
     kumo_gpu_anomaly_url: str | None = None  # the Anomaly container; defaults to kumo_gpu_url
+    # People page: fill the Kumo parts with a marked sample until the Kumo customer questions run. Local development only
+    # (dev_demo sets it); production never does, so there those parts say "Kumo has not run this yet".
+    people_sample_kumo: bool = False
     cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 
 
