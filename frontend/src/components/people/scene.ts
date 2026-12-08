@@ -269,14 +269,38 @@ export class PeopleScene {
     });
     const mat = pointsMaterial(this.renderer.getPixelRatio(), 2.6);
     sc.add(new THREE.Points(pointsGeometry(P, C, A, RS), mat));
-    // flow: customers moving down to the next step
-    const FN = 500, fpos = new Float32Array(FN * 3), fs = Array.from({ length: FN }, () => [Math.random(), Math.random() * 6.283, Math.random()]);
+    // flow: customers pour in from all around above the mouth, spread over its whole width, and drift towards the middle
+    // as the funnel narrows; the ones that go on to the last step leave through the bottom in a thin stream.
+    // Each particle stops in a step in the same share as customers did, so the stream thins step by step.
+    const bot = top - n * (H + GAP), YS = top + 1.3;
+    const wallAt = (yy: number) => {
+      if (yy >= top) return segs[0].r0 + (yy - top) * 0.8; // wider above the mouth: they come in from all around
+      const d = top - yy, k = Math.floor(d / (H + GAP));
+      if (k >= n) return segs[n - 1].r1 * Math.max(0.3, 1 - (bot - yy) * 0.45); // the spout below the last step
+      const f = (d - k * (H + GAP)) / H;
+      return f >= 1 ? segs[k].r1 : segs[k].r0 + (segs[k].r1 - segs[k].r0) * f;
+    };
+    // where a particle stops: inside step k, or below the funnel (k = n) for those who reached the last step
+    const stopY = (k: number) => (k >= n ? bot - 1.3 : top - k * (H + GAP) - H * (0.3 + Math.random() * 0.55));
+    // a particle's share of the picture is 1 / its path length, so weight by customers × path length: the number of
+    // particles you see at any height then follows the number of customers who got that far
+    const wts = Array.from({ length: n + 1 }, (_, k) => {
+      const who = k >= n ? steps[n - 1].reached : k === n - 1 ? 0 : Math.max(0, steps[k].reached - steps[k + 1].reached);
+      return who * (YS + 0.4 - (k >= n ? bot - 1.3 : top - k * (H + GAP) - H * 0.6));
+    });
+    const wsum = wts.reduce((a, b) => a + b, 0) || 1;
+    const pickStop = () => { let q = Math.random() * wsum; for (let k = 0; k <= n; k++) { q -= wts[k]; if (q < 0) return k; } return n; };
+    const FN = 1100, fpos = new Float32Array(FN * 3), fcol = new Float32Array(FN * 3);
+    const flow = Array.from({ length: FN }, () => {
+      const k = pickStop(), yS = YS + Math.random() * 0.5;
+      return { a: Math.random() * 6.283, f0: Math.sqrt(Math.random()) * 0.9, yS, len: yS - stopY(k), out: k >= n, v: 0.3 + Math.random() * 0.25, ph: Math.random() };
+    });
     const fg = new THREE.BufferGeometry();
     fg.setAttribute("position", new THREE.BufferAttribute(fpos, 3));
-    const fmat = new THREE.PointsMaterial({ color: 0xe6dcff, size: 0.05, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8 });
+    fg.setAttribute("color", new THREE.BufferAttribute(fcol, 3));
+    const fmat = new THREE.PointsMaterial({ color: 0xe6dcff, vertexColors: true, size: 0.05, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.85 });
     sc.add(new THREE.Points(fg, fmat));
-    const bot = top - n * (H + GAP);
-    const radAt = (yy: number) => { const k = Math.min(n - 1, Math.max(0, Math.floor((top - yy) / (H + GAP)))); return Math.min(segs[k].r0, segs[k].r1) * 0.35; };
+    const sstep = (a: number, b: number, x: number) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
     this.controls.minDistance = 3;
     this.controls.maxDistance = 40;
     const els = steps.map((_, i) => { const el = document.createElement("div"); el.className = "pp-lb"; el.dataset.i = String(i); this.labels.appendChild(el); return el; });
@@ -325,11 +349,16 @@ export class PeopleScene {
         mat.uniforms.uTime.value = t;
         mat.uniforms.uExp.value += (expT - mat.uniforms.uExp.value) * 0.06;
         for (let k = 0; k < FN; k++) {
-          const [s0, a, w] = fs[k], u = (s0 + t * 0.035 * (0.6 + w)) % 1, yy = top - u * (top - bot), r = radAt(yy) * Math.sqrt(w);
-          fpos[k * 3] = Math.cos(a + t * 0.3) * r; fpos[k * 3 + 1] = yy; fpos[k * 3 + 2] = Math.sin(a + t * 0.3) * r;
+          const p = flow[k], u = (p.ph + (t * p.v) / p.len) % 1, yy = p.yS - u * p.len;
+          const g = Math.min(1, Math.max(0, (YS - yy) / (YS - bot))); // how far down the whole funnel, 0..1
+          const r = wallAt(yy) * p.f0 * (1 - 0.7 * g ** 1.3), a = p.a + t * 0.12 + g * 2.4; // closer to the middle and a slow swirl as it goes down
+          fpos[k * 3] = Math.cos(a) * r; fpos[k * 3 + 1] = yy; fpos[k * 3 + 2] = Math.sin(a) * r;
+          const b = sstep(0, 0.12, u) * (1 - sstep(p.out ? 0.75 : 0.8, 1, u)); // fade in above the mouth, fade out where it stops
+          fcol[k * 3] = fcol[k * 3 + 1] = fcol[k * 3 + 2] = b;
         }
         fg.attributes.position.needsUpdate = true;
-        fmat.opacity = this.sel == null ? 0.8 : 0.12;
+        fg.attributes.color.needsUpdate = true;
+        fmat.opacity = this.sel == null ? 0.85 : 0.12;
       },
       place: () => {
         anchors.forEach((v, i) => {

@@ -79,4 +79,5 @@ button.pp-card:hover{border-color:#41447a;transform:translateY(-2px)}.pp-card.on
 .pp-row.off{opacity:.4;pointer-events:none}
 /* showcase: the lit funnel step's label */
 .pp-lb{transition:opacity .5s}
-.pp-lb.spot{border-color:rgba(180,156,255,.75)!important;box-shadow:0 0 18px rgba(124,140,255,.35)}
+.pp-lb.spot{color:#e6e6f2;text-shadow:0 0 14px rgba(180,156,255,.65),0 1px 8px #000}
+.pp-lb.spot .d{color:#b4b4c8}
